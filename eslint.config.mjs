@@ -76,4 +76,6 @@ export default createConfigForNuxt(
     'unicorn/consistent-function-scoping': 'off',
     'perfectionist/sort-objects': 'off',
     'ts/no-unsafe-function-type': 'off',
+    // @antfu/eslint-config 10: would split every one-line ternary; keep the existing style
+    'antfu/reasonable-newline': 'off',
   })

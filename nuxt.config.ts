@@ -10,7 +10,7 @@ const hasLocalLayers = ['UI', 'Utilities'].every(name => existsSync(resolve(`./p
 export default defineNuxtConfig({
   extends: hasLocalLayers
     ? ['./packages/UI', './packages/Utilities']
-    : ['github:gentlsro/UI#acdfd4f2d486dc007b3b47afaf10b4f5504fa2c1'],
+    : ['github:gentlsro/UI#0dafd5d8abe58e1c3880d563d14806839e51a3c7'],
 
   modules: [
     '@nuxt/image',
