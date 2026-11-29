@@ -18,6 +18,8 @@
     "@floating-ui/vue": "2.0.1",
     "@pinia/nuxt": "1.0.2",
     "@tanstack/vue-virtual": "3.13.36",
+    "@ui-sdk/core": "0.1.0-beta.19",
+    "@ui-sdk/vue": "0.1.0-beta.19",
     "arktype": "2.2.3",
     "axios": "1.20.0",
     "change-case": "5.4.4",
