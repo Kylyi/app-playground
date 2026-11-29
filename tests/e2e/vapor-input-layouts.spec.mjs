@@ -32,7 +32,8 @@ test('input layouts retain label focus, styles, slots and state across renderer 
       await expect(field.locator('.wrapper__body')).toHaveCSS('--layout-body-only', 'body')
       await expect(inheritance.locator('.wrapper__body')).toHaveCSS('--layout-body-only', 'body')
     }
-    await field.locator('label').click()
+    // A label inside sits under the value's line, so its press reaches the input itself
+    await field.locator('label').click({ force: layout === 'label-inside' })
     await expect(input).toBeFocused()
     await expect(page.getByText('Layout tooltip', { exact: true })).toHaveCount(1)
     await expect(page.getByText('Layout tooltip', { exact: true })).toBeVisible()

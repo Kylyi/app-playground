@@ -10,7 +10,7 @@ const hasLocalLayers = ['UI', 'Utilities'].every(name => existsSync(resolve(`./p
 export default defineNuxtConfig({
   extends: hasLocalLayers
     ? ['./packages/UI', './packages/Utilities']
-    : ['github:gentlsro/UI#f2b0bf9d3bd01593919560bc61ed9f461a4ce954'],
+    : ['github:gentlsro/UI#acdfd4f2d486dc007b3b47afaf10b4f5504fa2c1'],
 
   modules: [
     '@nuxt/image',
@@ -104,6 +104,7 @@ export default defineNuxtConfig({
         'vite-plugin-vue-tracer/client/overlay',
         'xlsx',
         'zod',
+        'zod/v4/core',
       ],
     },
     resolve: {
