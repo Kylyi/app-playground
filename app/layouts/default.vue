@@ -176,6 +176,7 @@ const groups: { label: string, examples: Example[] }[] = [
       { label: 'Dialog · anchor', path: '/vapor-dialog-anchor' },
       { label: 'Menu a Tooltip · anchors', path: '/vapor-overlay-anchors' },
       { label: 'MenuProxy · sloty a fallback', path: '/vapor-menu-proxy' },
+      { label: 'Menu · slot trigger', path: '/vapor-menu-trigger' },
       { label: 'MenuConfirmation · focus', path: '/vapor-menu-confirmation' },
       { label: 'Reference target', path: '/vapor-floating-target' },
       { label: 'Zavírání overlayů', path: '/vapor-hide' },
