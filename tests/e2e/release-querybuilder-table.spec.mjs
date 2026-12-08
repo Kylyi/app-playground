@@ -4,7 +4,6 @@ import { assertRendererDiagnostics } from './renderer-diagnostics.mjs'
 assertRendererDiagnostics(test)
 
 const PAGE = '/cs-CZ/release-querybuilder-table'
-const ACTIVE = /(?:^|\s)is-active(?:\s|$)/
 const GROUP_4 = ['Item 4', 'Item 12', 'Item 20', 'Item 28']
 
 async function open(page, query) {
@@ -106,7 +105,7 @@ test('Table query builder dialog discards edits closed without Apply', async ({ 
   await row.locator('.qb-item__content-value input').fill('Item 5')
   await closeAll(page)
 
-  await expect(button).not.toHaveClass(ACTIVE)
+  await expect(button).not.toHaveAttribute('data-active')
   dialog = await openDialog(page)
   await expect(userRoot(dialog).locator('li.qb-item')).toHaveCount(0)
   await expect(userRoot(dialog)).toContainText('Zatím žádné podmínky')
@@ -117,7 +116,7 @@ test('Table query builder dialog discards edits closed without Apply', async ({ 
   await second.locator('.qb-item__content-value input').fill('Item 6')
   await dialog.getByRole('button', { name: 'Aplikovat', exact: true }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(button).toHaveClass(ACTIVE)
+  await expect(button).toHaveAttribute('data-active')
   await expect.poll(async () => (await lastRequest(fixture)).qb).toBe('and([name].[stw].[Item 6])')
   // The discarded Item 5 was never requested
   expect(await requestedQueries(fixture)).toEqual(['and([name].[stw].[Item 6])'])
@@ -151,7 +150,7 @@ test('Table query builder dialog edits and removes column filters', async ({ pag
   await expect(dialog).toHaveCount(0)
   await expectNames(fixture, GROUP_4)
   expect(await lastRequest(fixture)).toEqual({ qb: null, filters: '[group].[eq].[Group 4]' })
-  await expect(page.locator('.qb-dialog-btn')).not.toHaveClass(ACTIVE)
+  await expect(page.locator('.qb-dialog-btn')).not.toHaveAttribute('data-active')
 })
 
 test('Table query builder dialog removes one of two column filters created without ids', async ({ page }) => {

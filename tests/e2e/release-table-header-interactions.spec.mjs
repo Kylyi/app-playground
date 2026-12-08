@@ -68,9 +68,9 @@ test('column menu sorting replaces the sort, reaches loadData and marks the head
   await columnMenu(page).locator('[data-cy="sort-asc"]').click()
   await expect.poll(async () => (await lastPayload(fixture)).orderBy)
     .toEqual([{ field: 'name', direction: 'asc', sortOrder: 1 }])
-  await expect(name).toHaveClass(cls('is-sorted'))
+  await expect(name).toHaveAttribute('data-sorted')
   await expect(name.locator('[data-cy="sort-outline"] .icon')).toHaveClass(cls('i-lucide:arrow-up'))
-  await expect(columnMenu(page).locator('[data-cy="sort-asc"]')).toHaveClass(cls('is-active'))
+  await expect(columnMenu(page).locator('[data-cy="sort-asc"]')).toHaveAttribute('aria-pressed', 'true')
   await closeMenu(page, name)
 
   // A plain click on another column replaces the sort instead of joining it
@@ -78,9 +78,9 @@ test('column menu sorting replaces the sort, reaches loadData and marks the head
   await columnMenu(page).locator('[data-cy="sort-desc"]').click()
   await expect.poll(async () => (await lastPayload(fixture)).orderBy)
     .toEqual([{ field: 'qty', direction: 'desc', sortOrder: 1 }])
-  await expect(qty).toHaveClass(cls('is-sorted'))
+  await expect(qty).toHaveAttribute('data-sorted')
   await expect(qty.locator('[data-cy="sort-outline"] .icon')).toHaveClass(cls('i-lucide:arrow-down'))
-  await expect(name).not.toHaveClass(cls('is-sorted'))
+  await expect(name).not.toHaveAttribute('data-sorted')
   await expect(name.locator('[data-cy="sort-outline"]')).toHaveCount(0)
   // The single sort shows no order number
   await expect(qty.locator('.filter-btn__sort-order')).toHaveCount(0)
@@ -88,7 +88,7 @@ test('column menu sorting replaces the sort, reaches loadData and marks the head
 
   await columnMenu(page).getByRole('button', { name: 'Zrušit řazení' }).click()
   await expect.poll(async () => (await lastPayload(fixture)).orderBy).toEqual([])
-  await expect(qty).not.toHaveClass(cls('is-sorted'))
+  await expect(qty).not.toHaveAttribute('data-sorted')
   await expect(qty.locator('[data-cy="sort-outline"]')).toHaveCount(0)
   await expect.poll(() => renderedNames(fixture)).toEqual(ROWS.map(row => row.name))
 })
@@ -115,7 +115,7 @@ test('shift-click joins the multi-sort and numbers the sorted columns', async ({
   await name.click({ modifiers: ['Shift'] })
   await expect.poll(async () => (await lastPayload(fixture)).orderBy)
     .toEqual([{ field: 'qty', direction: 'desc', sortOrder: 1 }])
-  await expect(name).not.toHaveClass(cls('is-sorted'))
+  await expect(name).not.toHaveAttribute('data-sorted')
 })
 
 // !SECTION
@@ -135,7 +135,7 @@ test('column menu filter applies after typing, survives reopening and prunes emp
   await page.keyboard.type('Ch')
   await expect.poll(async () => (await lastPayload(fixture)).columnFilters)
     .toEqual([{ field: 'name', comparator: 'stw', value: 'Ch' }])
-  await expect(name).toHaveClass(cls('is-filtered'))
+  await expect(name).toHaveAttribute('data-filtered')
   await expect.poll(() => renderedNames(fixture)).toEqual(['Charlie'])
 
   await closeMenu(page, name)
@@ -164,7 +164,7 @@ test('column menu filter applies after typing, survives reopening and prunes emp
   await menu.getByRole('button', { name: 'Zrušit filtr' }).click()
   await expect.poll(async () => (await lastPayload(fixture)).columnFilters).toEqual([])
   await closeMenu(page, name)
-  await expect(name).not.toHaveClass(cls('is-filtered'))
+  await expect(name).not.toHaveAttribute('data-filtered')
   await expect.poll(() => renderedNames(fixture)).toEqual(ROWS.map(row => row.name))
 
   // An added filter takes the focus and keeps it while its value is typed
@@ -206,7 +206,7 @@ test('top search, filter chips and remove-filters change what loadData receives'
   await chip.locator('.table-filter-chip__remove').click()
   await expect.poll(async () => (await lastPayload(fixture)).columnFilters).toEqual([])
   await expect(chip).toHaveCount(0)
-  await expect(name).not.toHaveClass(cls('is-filtered'))
+  await expect(name).not.toHaveAttribute('data-filtered')
   await expect.poll(() => renderedNames(fixture)).toEqual(ROWS.map(row => row.name))
 
   // A filter without matches shows the custom empty slot; remove-all brings the rows back
@@ -319,10 +319,10 @@ function tableQuery(page) {
 }
 
 async function expectRestoredSortAndFilter(fixture) {
-  await expect(filterBtn(fixture, 'name')).toHaveClass(cls('is-sorted'))
+  await expect(filterBtn(fixture, 'name')).toHaveAttribute('data-sorted')
   await expect(filterBtn(fixture, 'name').locator('[data-cy="sort-outline"] .icon')).toHaveClass(cls('i-lucide:arrow-down'))
-  await expect(filterBtn(fixture, 'city')).toHaveClass(cls('is-filtered'))
-  await expect(filterBtn(fixture, 'qty')).toHaveClass(cls('is-filtered'))
+  await expect(filterBtn(fixture, 'city')).toHaveAttribute('data-filtered')
+  await expect(filterBtn(fixture, 'qty')).toHaveAttribute('data-filtered')
   await expect.poll(() => lastPayload(fixture)).toEqual({
     search: '',
     orderBy: [{ field: 'name', direction: 'desc', sortOrder: 1 }],
@@ -340,7 +340,7 @@ async function sortAndFilterThroughMenus(page, fixture) {
   await closeMenu(page, name)
   await city.click()
   await page.locator('.filtering .qb-item__content-value input').fill('Pra')
-  await expect(city).toHaveClass(cls('is-filtered'))
+  await expect(city).toHaveAttribute('data-filtered')
   await closeMenu(page, city)
 
   // A comparator changed after the value must apply on its own, not only in the selector
@@ -352,7 +352,7 @@ async function sortAndFilterThroughMenus(page, fixture) {
     .toEqual([RESTORED_FILTERS[0], { field: 'qty', comparator: 'eq', value: 5 }])
   await page.locator('.filtering [data-cy="comparator"] [data-slot="control"]').click()
   await page.locator('.selector-menu:visible').getByText('Větší než', { exact: true }).click()
-  await expect(qty).toHaveClass(cls('is-filtered'))
+  await expect(qty).toHaveAttribute('data-filtered')
   await expect.poll(async () => (await lastPayload(fixture)).columnFilters).toEqual(RESTORED_FILTERS)
   await closeMenu(page, qty)
   await expect.poll(() => tableQuery(page)).toMatchObject({
@@ -389,10 +389,10 @@ test('the default URL config round-trips sort and filters and the server renders
     const server = await context.newPage()
     await server.goto(sharedUrl)
     await expect(server.locator('.th[data-column="name"] [data-cy="sort-outline"] .icon')).toHaveClass(cls('i-lucide:arrow-down'))
-    await expect(server.locator('.th[data-column="name"] .filter-btn')).toHaveClass(cls('is-sorted'))
-    await expect(server.locator('.th[data-column="city"] .filter-btn')).toHaveClass(cls('is-filtered'))
-    await expect(server.locator('.th[data-column="qty"] .filter-btn')).toHaveClass(cls('is-filtered'))
-    await expect(server.locator('.th[data-column="qty"] .filter-btn')).not.toHaveClass(cls('is-sorted'))
+    await expect(server.locator('.th[data-column="name"] .filter-btn')).toHaveAttribute('data-sorted')
+    await expect(server.locator('.th[data-column="city"] .filter-btn')).toHaveAttribute('data-filtered')
+    await expect(server.locator('.th[data-column="qty"] .filter-btn')).toHaveAttribute('data-filtered')
+    await expect(server.locator('.th[data-column="qty"] .filter-btn')).not.toHaveAttribute('data-sorted')
   } finally {
     await context.close()
   }
@@ -469,7 +469,7 @@ test('saved state alone restores sort, filters and columns when the URL has no t
   // So does the saved state alone
   await page.goto(`${PAGE}?url=true`)
   await expect(fixture).toHaveAttribute('data-ready', 'true')
-  await expect(filterBtn(fixture, 'name')).toHaveClass(cls('is-sorted'))
+  await expect(filterBtn(fixture, 'name')).toHaveAttribute('data-sorted')
   await expect.poll(() => lastPayload(fixture)).toEqual({
     search: '',
     orderBy: [{ field: 'name', direction: 'desc', sortOrder: 1 }],

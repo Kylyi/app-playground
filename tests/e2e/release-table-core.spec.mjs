@@ -163,7 +163,7 @@ test('Static-rows Table in another browser time zone hydrates its instant cells 
   try {
     // The server HTML holds the chip and the total in its own zone, so the hydrating client must match it
     const html = await (await context.request.get(`${PAGE}?static=true&zone=true`)).text()
-    const serverText = html.match(/table-filter-chip__value"[^>]*>([^<]+)</)?.[1]
+    const serverText = html.match(/table-filter-chip__value[^"]*"[^>]*>([^<]+)</)?.[1]
     expect(serverText).toMatch(/^2[01]\.11\.2026 \d{2}:\d{2}$/)
     test.skip(serverText === browserText, 'the server runs in the browser zone, so there is nothing to reconcile')
     expect(html).toContain(`Latest</span><span class="font-semibold">${serverText}<`)
@@ -247,7 +247,7 @@ test('Table ready during setup restores its saved sort and page after hydration 
   // The server renders the default state, the client restores the saved one once mounted
   await page.reload()
   await expect(page.getByTestId('table-core')).toHaveAttribute('data-ready', 'true')
-  await expect(table.locator('.th[data-column="name"] .filter-btn')).toHaveClass(/(?:^|\s)is-sorted(?:\s|$)/)
+  await expect(table.locator('.th[data-column="name"] .filter-btn')).toHaveAttribute('data-sorted')
   // Give the restore's watchers and a stray fetch time to run
   await page.waitForTimeout(300)
   await expect(page.getByTestId('current-page')).toHaveText('3')
@@ -272,7 +272,7 @@ test('Table restores a saved page size other than the default together with its 
   // Give the restore's watchers time to run
   await page.waitForTimeout(300)
   await expect(page.getByTestId('current-page')).toHaveText('3')
-  await expect(table.locator('.table-pagination .is-active')).toHaveText('3')
+  await expect(table.locator('.table-pagination [aria-current="page"]')).toHaveText('3')
   expect(await pageLabels(table)).toEqual(['1', '2', '3', '4'])
   expect(await savedQuery()).toContain('skip=50')
 
@@ -316,13 +316,13 @@ test('Table server pagination requests and replaces each page and returns the sc
   await expect(table.locator('.virtual-scroll__row[data-key="0"]')).toHaveCount(0)
   await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBe(0)
   await expect(first).toBeEnabled()
-  await expect(table.locator('.table-pagination .is-active')).toHaveText('2')
+  await expect(table.locator('.table-pagination [aria-current="page"]')).toHaveText('2')
   await expect(table.locator('.total-rows')).toContainText('11 - 20')
 
   // The window follows the current page
   for (const label of ['3', '4', '5']) {
     await table.locator('.table-pagination').getByRole('button', { name: label, exact: true }).click()
-    await expect(table.locator('.table-pagination .is-active')).toHaveText(label)
+    await expect(table.locator('.table-pagination [aria-current="page"]')).toHaveText(label)
   }
   expect(await pageLabels(table)).toEqual(['4', '5', '6', '...', '9'])
   await expectIds(page, range(40, 50))
@@ -354,7 +354,7 @@ test('Table page size choice reaches the fetch and keeps the first visible row',
   // Row 80 is on page 4 of the 25-row pages (a reset to page 1 would lose it)
   expect(request).toMatchObject({ skip: 75, take: 25 })
   await expectIds(page, range(75, 83))
-  await expect(pagination.locator('.is-active')).toHaveText('4')
+  await expect(pagination.locator('[aria-current="page"]')).toHaveText('4')
   expect(await pageLabels(table)).toEqual(['1', '2', '3', '4'])
 })
 
@@ -380,7 +380,7 @@ test('Table search is debounced, refetches from page 1, shows its loader and fol
   expect(requests.at(-1)).toMatchObject({ skip: 0, take: 10, search: 'Item 4' })
   expect(requests.at(-1).at - Number(await page.getByTestId('last-input-at').textContent())).toBeGreaterThanOrEqual(480)
   await expect(page.getByTestId('search-model')).toHaveText('"Item 4"')
-  await expect(pagination.locator('.is-active')).toHaveText('1')
+  await expect(pagination.locator('[aria-current="page"]')).toHaveText('1')
   await expect(table.locator('.total-rows')).toContainText('11')
 
   // The input shows a loader while its fetch runs
@@ -460,7 +460,7 @@ test('Table restores search and page from the URL on the server and the client',
   // The table pushes the restored search to its v-model
   await expect(page.getByTestId('search-model')).toHaveText('"Item 4"')
   await expect(page.getByTestId('search-model-after')).toHaveText('"Item 4"')
-  await expect(table.locator('.table-pagination .is-active')).toHaveText('2')
+  await expect(table.locator('.table-pagination [aria-current="page"]')).toHaveText('2')
   expect(await read(page, 'requests')).toHaveLength(1)
 
   // The table writes its query in place, keeping foreign params, the localized path and the hash
@@ -490,7 +490,7 @@ test('Table restores a URL page size other than the default together with its pa
   await expectIds(page, range(50, 75))
   expect((await settledRequests(page)).map(({ skip, take }) => ({ skip, take }))).toEqual([{ skip: 50, take: 25 }])
   await expect(page.getByTestId('current-page')).toHaveText('3')
-  await expect(table.locator('.table-pagination .is-active')).toHaveText('3')
+  await expect(table.locator('.table-pagination [aria-current="page"]')).toHaveText('3')
   expect(await pageLabels(table)).toEqual(['1', '2', '3', '4'])
 })
 
@@ -514,7 +514,7 @@ test('Table reads its URL through a custom modifiers extractor', async ({ page }
   await expectIds(page, range(20, 30))
   expect(await settledRequests(page)).toEqual([expect.objectContaining({ skip: 20, take: 10, search: 'Item' })])
   await expect(page.getByTestId('current-page')).toHaveText('3')
-  await expect(table.locator('.table-pagination .is-active')).toHaveText('3')
+  await expect(table.locator('.table-pagination [aria-current="page"]')).toHaveText('3')
   // The other parts still come from the default extractors
   await expect(table.locator('input[name="_search"]')).toHaveValue('Item')
 })

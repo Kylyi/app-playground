@@ -50,12 +50,12 @@ test('Table and Pivot follow replaced configuration objects', async ({ page }) =
   for (let index = 0; index < 3; index++) {
     await expect(page.locator('.pivot-content')).toHaveCSS('background-color', 'rgb(250, 230, 210)')
     await pagination.locator('button').last().click()
-    await expect(pagination.locator('.is-active')).toHaveText('10')
+    await expect(pagination.locator('[aria-current="page"]')).toHaveText('10')
     await page.getByRole('button', { name: 'Replace configurations' }).click()
     await expect(page.locator('.pivot-content')).toHaveCSS('background-color', 'rgb(210, 230, 250)')
     await expect(pagination.getByRole('button', { name: '4', exact: true })).toBeVisible()
     // The previous last page is clamped to the new last page.
-    await expect(pagination.locator('.is-active')).toHaveText('4')
+    await expect(pagination.locator('[aria-current="page"]')).toHaveText('4')
     await page.getByRole('button', { name: 'Replace configurations' }).click()
   }
   await expect(page.getByRole('link', { name: 'Table a Pivot · změny konfigurace', exact: true }))
@@ -153,9 +153,9 @@ test('Table migrated filterChips control remains interactive', async ({ page }) 
 
   const table = page.getByTestId('table')
   await expect(table.locator('.table-pagination')).toBeVisible()
-  await expect(table.locator('.table-pagination .is-active')).toHaveText('1')
+  await expect(table.locator('.table-pagination [aria-current="page"]')).toHaveText('1')
   await table.locator('.table-pagination button').last().click()
-  await expect(table.locator('.table-pagination .is-active')).toHaveText('10')
+  await expect(table.locator('.table-pagination [aria-current="page"]')).toHaveText('10')
 
   await expect(table.locator('.table-filter-chip')).toContainText('Item 4')
   // The preset column filter offers the remove-filters control

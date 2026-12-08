@@ -1402,6 +1402,15 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
   - The header cell slot's `ui` is `{ headerCellInner }` (a class string; before
     `{ headerInnerCellClass, headerCellInnerStyle }`). The selected row uses the
     `selected` role colour.
+  - **Breaking: the toolbar, header menu and pagination state classes also became
+    attributes.** The header filter button `.filter-btn` stays; its `.is-filtered`,
+    `.is-sorted` and `.is-open` → `[data-filtered]`, `[data-sorted]`, `[data-open]`.
+    A sort option and the freeze button `.is-active` → `[aria-pressed="true"]`. The
+    current page button `.is-active` → `[aria-current="page"]`, and the pagination's
+    `.has-pagination` is removed (the bar is `invisible` without pagination, as before).
+    The QueryBuilder toolbar button `.is-active` → `[data-active]`. The hook classes of
+    the filter chips (`.table-filter-chip__label`, `__comparator`, `__value`,
+    `__remove`) and the column dialog (`.columns__left`, `.columns__right`) stay.
 
 Konkrétní důkazy pro uzavřené auditní body B–G jsou ve
 [závěrečném kontraktním záznamu](research/vapor-final-contract-audit.md#coverage-of-the-remaining-audit-gates)
