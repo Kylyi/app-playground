@@ -163,7 +163,7 @@ onScopeDispose(() => releasePendingPage.value?.())
         threshold: 10,
         overscan: { top: 64, bottom: 96 },
       }"
-      :ui="{ containerClass: ({ defaults }) => [defaults.all, fullscreen ? 'min-h-0 w-full flex-1' : 'w-600px h-300px'] }"
+      :ui="{ base: fullscreen ? 'min-h-0 w-full flex-1' : 'w-600px h-300px' }"
     >
       <template #name="{ row }">
         <div :style="{ height: expanded && row.id % 5 === 0 ? '96px' : '32px' }">

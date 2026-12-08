@@ -29,7 +29,7 @@ onMounted(() => ready.value = true)
       :split-rows="[]"
       :auto-fit="{ onInit: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{ containerClass: ({ defaults }) => [defaults.all, 'w-600px min-h-180px'] }"
+      :ui="{ base: 'w-600px min-h-180px' }"
     />
     <Pivot
       :data="rows"

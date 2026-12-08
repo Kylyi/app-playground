@@ -105,13 +105,7 @@ onMounted(() => ready.value = true)
       :split-rows="props.responsive ? [{ breakpoint: 560, count: 2 }, { breakpoint: 960, count: 1 }] : []"
       :auto-fit="{ onInit: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{
-        containerClass: ({ defaults }) => [
-          defaults.all,
-          'w-full h-420px',
-          props.responsive && route.query.small === 'true' ? 'max-w-390px' : 'max-w-1000px',
-        ],
-      }"
+      :ui="{ base: ['w-full h-420px', props.responsive && route.query.small === 'true' ? 'max-w-390px' : 'max-w-1000px'].join(' ') }"
     >
       <template
         v-if="rowMode"

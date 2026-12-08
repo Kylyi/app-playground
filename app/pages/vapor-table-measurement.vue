@@ -10,7 +10,7 @@ async function fitLegacyColumn() {
     rows: [row, row],
     tableMinColWidth: 0,
     autofitConfig: { mode: 'fit' },
-    ui: { cellClass: () => '' },
+    ui: { cell: 'px-0' },
     slotRenderFnc: ({ index, refreshDataFnc }) => {
       refreshDataFnc()
 

@@ -116,7 +116,7 @@ onMounted(() => ready.value = true)
         :pagination-config="{ enabled: false }"
         :auto-fit="{ onInit: false }"
         :modifiers="{ useUrl: false, autoSaveSchema: false }"
-        :ui="{ containerClass: ({ defaults }) => [defaults.all, 'w-full h-420px'] }"
+        :ui="{ base: 'w-full h-420px' }"
       />
       <Table
         v-else
@@ -131,7 +131,7 @@ onMounted(() => ready.value = true)
         :split-rows="[]"
         :auto-fit="{ onInit: false }"
         :modifiers="{ useUrl, autoSaveSchema: useUrl }"
-        :ui="{ containerClass: ({ defaults }) => [defaults.all, 'w-800px h-360px'] }"
+        :ui="{ base: 'w-800px h-360px' }"
       >
         <template
           v-if="controls"

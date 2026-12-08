@@ -49,7 +49,7 @@ function columnMenu(page) {
 }
 
 function renderedNames(fixture) {
-  return fixture.locator('.tr.is-row .td[data-field="name"]').allTextContents()
+  return fixture.locator('.tr[data-view="row"] .td[data-field="name"]').allTextContents()
 }
 
 async function closeMenu(page, button) {
@@ -233,7 +233,7 @@ function rowCheckbox(fixture, id) {
 }
 
 function rowEl(fixture, id) {
-  return fixture.locator(`.tr.is-row:has(> .td[data-key="${id}"])`)
+  return fixture.locator(`.tr[data-view="row"]:has(> .td[data-key="${id}"])`)
 }
 
 test('multi selection adds and removes rows in v-model:selection and marks them', async ({ page }) => {
@@ -241,14 +241,14 @@ test('multi selection adds and removes rows in v-model:selection and marks them'
   await rowCheckbox(fixture, 1).click()
   await rowCheckbox(fixture, 3).click()
   await expect.poll(() => selection(fixture)).toEqual([ROWS[0], ROWS[2]])
-  await expect(rowEl(fixture, 1)).toHaveClass(cls('is-selected'))
-  await expect(rowEl(fixture, 3)).toHaveClass(cls('is-selected'))
-  await expect(rowEl(fixture, 2)).not.toHaveClass(cls('is-selected'))
+  await expect(rowEl(fixture, 1)).toHaveAttribute('data-selected')
+  await expect(rowEl(fixture, 3)).toHaveAttribute('data-selected')
+  await expect(rowEl(fixture, 2)).not.toHaveAttribute('data-selected')
 
   await rowCheckbox(fixture, 1).click()
   await expect.poll(() => selection(fixture)).toEqual([ROWS[2]])
-  await expect(rowEl(fixture, 1)).not.toHaveClass(cls('is-selected'))
-  await expect(rowEl(fixture, 3)).toHaveClass(cls('is-selected'))
+  await expect(rowEl(fixture, 1)).not.toHaveAttribute('data-selected')
+  await expect(rowEl(fixture, 3)).toHaveAttribute('data-selected')
 })
 
 test('single selection replaces the selected row with an object', async ({ page }) => {
@@ -257,11 +257,11 @@ test('single selection replaces the selected row with an object', async ({ page 
   await expect.poll(() => selection(fixture)).toEqual(ROWS[0])
   await rowCheckbox(fixture, 2).click()
   await expect.poll(() => selection(fixture)).toEqual(ROWS[1])
-  await expect(rowEl(fixture, 2)).toHaveClass(cls('is-selected'))
-  await expect(rowEl(fixture, 1)).not.toHaveClass(cls('is-selected'))
+  await expect(rowEl(fixture, 2)).toHaveAttribute('data-selected')
+  await expect(rowEl(fixture, 1)).not.toHaveAttribute('data-selected')
   await rowCheckbox(fixture, 2).click()
   await expect.poll(() => selection(fixture)).toBeNull()
-  await expect(fixture.locator('.tr.is-selected')).toHaveCount(0)
+  await expect(fixture.locator('.tr[data-selected]')).toHaveCount(0)
 })
 
 test('emitKey selection holds keys and the header checkbox follows the model', async ({ page }) => {
@@ -276,12 +276,12 @@ test('emitKey selection holds keys and the header checkbox follows the model', a
 
   await header.click()
   await expect.poll(() => selection(fixture)).toEqual(ROWS.map(row => row.id))
-  await expect(fixture.locator('.tr.is-selected')).toHaveCount(ROWS.length)
+  await expect(fixture.locator('.tr[data-selected]')).toHaveCount(ROWS.length)
   await expect(header).toHaveAttribute('aria-checked', 'true')
 
   await header.click()
   await expect.poll(() => selection(fixture)).toEqual([])
-  await expect(fixture.locator('.tr.is-selected')).toHaveCount(0)
+  await expect(fixture.locator('.tr[data-selected]')).toHaveCount(0)
   await expect(header).toHaveAttribute('aria-checked', 'false')
 })
 

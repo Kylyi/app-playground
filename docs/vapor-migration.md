@@ -1360,6 +1360,48 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
   - Accessibility: the And / Or / negation toggles carry `aria-pressed`, the negation
     button has an `aria-label`, the collapse button `aria-expanded`, the inline brackets
     are `aria-hidden`.
+- [x] G14 — Table on Tailwind 4 and a `tv()` theme (2026-12-08) (`tableTheme` in
+  `table.theme.ts`). No behaviour was removed.
+  - **Breaking: the Table `ui` prop is a map of class strings** over the theme's slots
+    (`base`, `top`, `toolbar`, `toolbarBtn`, `header`, `headerCell`, `headerCellInner`,
+    `content`, `row`, `rowCard`, `alternateRow`, `rowActions`, `cell`, `cellInner`,
+    `link`, `cardCell`, `cardLabel`, `cardValue`, `totals`, `totalsCell`, `bottom`,
+    `empty`, `loading`, `skeleton`, …), merged over the theme with tailwind-merge and
+    resolved once per table (before: callbacks per row and cell). A class that conflicts
+    with a default replaces it: `:ui="{ cell: 'px-0' }"` drops the cell padding.
+    `containerClass: ({ defaults }) => [defaults.all, 'h-80']` → `ui: { base: 'h-80' }`.
+  - **The per-row and per-cell callbacks moved:** `ui.rowClass({ row })` /
+    `ui.rowStyle({ row })` → the top-level `rowClass(row)` / `rowStyle(row)` props;
+    a cell class or style for one column → the column's `cellClass` / `cellStyle`
+    (both take the row), `headerClass` / `headerStyle`, `totalsCellClass` /
+    `totalsCellStyle`. The `*Style` callbacks of `ui` (`containerStyle`, `contentStyle`,
+    `headerStyle`, `headerCellStyle`, `headerCellInnerStyle`, `cellStyle`,
+    `cellInnerStyle`, `topStyle`, `toolbarStyle`, `bottomStyle`, `totalsCellStyle`) and
+    the per-cell `ui.cellClass` / `ui.cellInnerClass` / `ui.headerCellClass` callbacks
+    are removed: use a class in `ui`, a `style` on the Table, or the column props.
+    `TABLE_DEFAULT_PROPS` is removed.
+  - **Breaking: state classes became `data-*` attributes.** The hook classes (`.tr`,
+    `.td`, `.th`, `.td-label`, `.td-value`, `.tr-split`, `.table-header`,
+    `.table-content`, `.table-top*`, `.table-bottom__*`, `.table-totals`,
+    `.th__totals-inner`, `.total-rows`, `.table-empty`, `.table-loading`,
+    `.table-skeleton`, `.row-actions`, `.row-link`, `.cell-edit-btn`, `.copy-btn`,
+    `.edit-btn`, `.active-edit-cell`, `.splitter`, `.table-toolbar-btn`) and
+    `data-field` / `data-key` / `data-column` stay. On the root: `separator--*` →
+    `[data-separator]`, `.is-bordered` → `[data-bordered]`, `.can-scroll-left/right` →
+    `[data-scroll-left]` / `[data-scroll-right]`. On a row: `.is-row` / `.is-card` →
+    `[data-view="row"]` / `[data-view="card"]`, `.is-selected`, `.is-selectable`,
+    `.is-clickable`, `.is-editable`, `.is-even`, `.has-row-link` → `[data-selected]`,
+    `[data-selectable]`, `[data-clickable]`, `[data-editable]`, `[data-even]`,
+    `[data-row-link]`; `.tr-split.is-card-editing` → `[data-card-editing]`. On a cell:
+    `.is-numeric`, `.is-editable`, `.is-editing`, `.is-cell-selected`, `.is-frozen`,
+    `.is-frozen-edge` → `[data-numeric]`, `[data-editable]`, `[data-editing]`,
+    `[data-cell-selected]`, `[data-frozen]`, `[data-frozen-edge]`; a header cell's
+    `.is-helper-col` / `.is-last` → `[data-helper]` / `[data-last]`; `.splitter--last` →
+    `[data-last]`; the totals label cell `.is-label` → `[data-label]`. Every part
+    carries `data-slot`.
+  - The header cell slot's `ui` is `{ headerCellInner }` (a class string; before
+    `{ headerInnerCellClass, headerCellInnerStyle }`). The selected row uses the
+    `selected` role colour.
 
 Konkrétní důkazy pro uzavřené auditní body B–G jsou ve
 [závěrečném kontraktním záznamu](research/vapor-final-contract-audit.md#coverage-of-the-remaining-audit-gates)

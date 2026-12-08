@@ -55,7 +55,7 @@ onMounted(() => ready.value = true)
       :split-rows="[]"
       :auto-fit="{ onInit: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{ containerClass: ({ defaults }) => [defaults.all, 'w-full max-w-1000px h-360px'] }"
+      :ui="{ base: 'w-full max-w-1000px h-360px' }"
     >
       <template
         v-if="rowMode"

@@ -35,7 +35,7 @@ onMounted(() => ready.value = true)
       :split-rows="[]"
       :auto-fit="{ onInit: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{ containerClass: ({ defaults }) => [defaults.all, 'w-full max-w-600px h-240px'] }"
+      :ui="{ base: 'w-full max-w-600px h-240px' }"
       @select:columns="handleColumns"
     />
     <output data-testid="table-columns-visible">{{ visible || 'none' }}</output>

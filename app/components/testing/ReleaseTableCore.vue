@@ -276,7 +276,7 @@ onMounted(() => {
       :pagination-config
       :modifiers
       :scroller-config="{ rowHeight: 32 }"
-      :ui="{ containerClass: ({ defaults }) => [defaults.all, 'w-600px h-300px'] }"
+      :ui="{ base: 'w-600px h-300px' }"
     >
       <template
         v-if="isEmpty"

@@ -26,8 +26,8 @@ function tableWidth(scope) {
 async function expectLayout(scope, { cards, rows, labels }) {
   if (!cards) {
     await expect(scope.locator('.tr-split')).toHaveCount(0)
-    await expect(scope.locator('.tr.is-row')).toHaveCount(rows)
-    await expect(scope.locator('.tr.is-card')).toHaveCount(0)
+    await expect(scope.locator('.tr[data-view="row"]')).toHaveCount(rows)
+    await expect(scope.locator('.tr[data-view="card"]')).toHaveCount(0)
     await expect(scope.locator('.td-label')).toHaveCount(0)
     // Row mode resizes columns through the header splitters
     await expect(scope.locator('.table-header .splitter')).not.toHaveCount(0)
@@ -37,15 +37,15 @@ async function expectLayout(scope, { cards, rows, labels }) {
 
   const splits = scope.locator('.tr-split')
   await expect(splits).toHaveCount(Math.ceil(rows / cards))
-  await expect(scope.locator('.tr.is-row')).toHaveCount(0)
-  await expect(scope.locator('.tr.is-card')).toHaveCount(rows)
+  await expect(scope.locator('.tr[data-view="row"]')).toHaveCount(0)
+  await expect(scope.locator('.tr[data-view="card"]')).toHaveCount(rows)
   await expect(splits.first()).toHaveCSS('--cols', String(cards))
-  await expect(splits.first().locator('.tr.is-card')).toHaveCount(cards)
-  await expect(splits.first().locator('.tr.is-card').first().locator('.td-label'))
+  await expect(splits.first().locator('.tr[data-view="card"]')).toHaveCount(cards)
+  await expect(splits.first().locator('.tr[data-view="card"]').first().locator('.td-label'))
     .toHaveText(labels.map(label => new RegExp(`^\\s*${label}\\s*$`)))
   await expect(scope.locator('.table-header .splitter')).toHaveCount(0)
 
-  const boxes = await splits.first().locator('.tr.is-card').evaluateAll(els => els.map(el => {
+  const boxes = await splits.first().locator('.tr[data-view="card"]').evaluateAll(els => els.map(el => {
     const { x, y, width } = el.getBoundingClientRect()
 
     return { x, y, width }
@@ -92,7 +92,7 @@ test('a narrow panel shows one card per line', async ({ page }) => {
   expect(await tableWidth(fixture)).toBeLessThanOrEqual(390)
   await expectLayout(fixture, { cards: 1, rows: 5, labels: GRID_LABELS })
   // Card values show the formatted value beside each label
-  const card = fixture.locator('.tr.is-card').first()
+  const card = fixture.locator('.tr[data-view="card"]').first()
   await expect(card.locator('.td[data-field="name"]')).toContainText('Položka 1')
   await expect(card.locator('.td[data-field="quantity"]')).toContainText('10')
 })
@@ -103,7 +103,7 @@ test('server HTML renders table rows that hydrate into cards in a narrow viewpor
     const server = await context.newPage()
     await server.goto(GRID)
     // The server cannot measure the table, so it renders rows
-    await expect(server.locator('.tr.is-row')).toHaveCount(5)
+    await expect(server.locator('.tr[data-view="row"]')).toHaveCount(5)
     await expect(server.locator('.tr-split')).toHaveCount(0)
     await expect(server.locator('.td[data-key="1"][data-field="name"]')).toHaveText('Položka 1')
     for (const [label, href] of [

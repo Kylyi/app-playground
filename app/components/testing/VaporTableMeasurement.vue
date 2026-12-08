@@ -32,7 +32,7 @@ const columns = [
   new TableColumn({ field: 'enabled', label: 'Enabled', dataType: 'boolean', width: '90px' }),
 ]
 const plainCol = new TableColumn({ field: 'width', dataType: 'number' })
-const noPadding = { cellClass: () => '' }
+const noPadding = { cell: 'px-0' }
 provide('table-measurement-context', { offset, active, measurementActive })
 onMounted(() => ready.value = true)
 

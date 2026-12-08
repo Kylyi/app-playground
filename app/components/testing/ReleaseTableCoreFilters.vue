@@ -63,7 +63,7 @@ onMounted(() => ready.value = true)
       :auto-fit="{ onInit: false }"
       :pagination-config="{ enabled: false }"
       :modifiers="{ useUrl: true, autoSaveSchema: false }"
-      :ui="{ containerClass: ({ defaults }) => [defaults.all, 'w-600px h-300px'] }"
+      :ui="{ base: 'w-600px h-300px' }"
     />
   </section>
 </template>

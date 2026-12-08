@@ -134,7 +134,7 @@ onMounted(measure)
       :split-rows="[]"
       :auto-fit="{ onInit: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{ cellClass: ({ defaults }) => [defaults.all, monoCells ? 'font-mono' : ''] }"
+      :ui="{ cell: monoCells ? 'font-mono' : '' }"
       separator="cell"
       style="height: 300px"
       :style="{ maxWidth: narrowTable ? '640px' : undefined }"

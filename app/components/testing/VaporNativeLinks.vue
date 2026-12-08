@@ -214,7 +214,7 @@ onMounted(() => ready.value = true)
         :storage-key="null"
         :auto-fit="{ onInit: false }"
         :modifiers="{ useUrl: false, autoSaveSchema: false }"
-        :ui="{ containerStyle: () => ({ height: '180px', width: '340px' }) }"
+        :ui="{ base: 'h-45 w-85' }"
         data-testid="cell-link-table"
       />
       <Table
@@ -228,7 +228,7 @@ onMounted(() => ready.value = true)
         :storage-key="null"
         :auto-fit="{ onInit: false }"
         :modifiers="{ useUrl: false, autoSaveSchema: false }"
-        :ui="{ containerStyle: () => ({ height: '180px', width: '340px' }) }"
+        :ui="{ base: 'h-45 w-85' }"
         data-testid="row-link-table"
       />
       <Table
@@ -242,7 +242,7 @@ onMounted(() => ready.value = true)
         :storage-key="null"
         :auto-fit="{ onInit: false }"
         :modifiers="{ useUrl: false, autoSaveSchema: false }"
-        :ui="{ containerStyle: () => ({ height: '180px', width: '340px' }) }"
+        :ui="{ base: 'h-45 w-85' }"
         data-testid="mixed-link-table"
       />
       <span id="link-anchor">Link anchor</span>

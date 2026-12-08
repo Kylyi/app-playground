@@ -96,7 +96,7 @@ onMounted(() => ready.value = true)
       :auto-fit="{ onInit: false }"
       :pagination-config="{ enabled: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{ containerClass: ({ defaults }) => [defaults.all, 'w-700px h-400px'] }"
+      :ui="{ base: 'w-700px h-400px' }"
     />
   </section>
 </template>

@@ -5,11 +5,6 @@ assertRendererDiagnostics(test)
 
 const PAGE = '/cs-CZ/vapor-table-edit'
 
-/** Matches a whole class name: utility classes such as `[&.is-selected]:…` contain the same words. */
-function cls(name) {
-  return new RegExp(`(?:^|\\s)${name}(?:\\s|$)`)
-}
-
 async function open(page) {
   await page.goto(PAGE)
   await expect(page.getByTestId('table-edit')).toHaveAttribute('data-ready', 'true')
@@ -27,10 +22,10 @@ function editedRows(page) {
 /** The selected cell is outlined, focused and the grid's only tab stop. */
 async function expectSelected(page, id, field) {
   const target = cell(page, id, field)
-  await expect(target).toHaveClass(cls('is-cell-selected'))
+  await expect(target).toHaveAttribute('data-cell-selected')
   await expect(target).toBeFocused()
-  await expect(page.locator('.td.is-cell-selected')).toHaveCount(1)
-  await expect(page.locator('.td.is-editable[tabindex="0"]')).toHaveCount(1)
+  await expect(page.locator('.td[data-cell-selected]')).toHaveCount(1)
+  await expect(page.locator('.td[data-editable][tabindex="0"]')).toHaveCount(1)
   await expect(target).toHaveAttribute('tabindex', '0')
   await expect(target.locator('.active-edit-cell')).toHaveCount(0)
   // No control inside the body (row checkboxes, links, buttons) is a tab stop of its own
@@ -54,9 +49,9 @@ async function expectEditor(page, id, field, value) {
 test('cell selection follows clicks, arrows and Tab focus and skips read-only cells', async ({ page }) => {
   await open(page)
   // Before any selection the first editable cell is the grid's only tab stop
-  await expect(page.locator('.td.is-editable[tabindex="0"]')).toHaveCount(1)
+  await expect(page.locator('.td[data-editable][tabindex="0"]')).toHaveCount(1)
   await expect(cell(page, 1, 'name')).toHaveAttribute('tabindex', '0')
-  await expect(page.locator('.td.is-cell-selected')).toHaveCount(0)
+  await expect(page.locator('.td[data-cell-selected]')).toHaveCount(0)
 
   // Tab from the last header control enters the grid on that cell (after the keyboard-scrollable
   // body, which is a tab stop of its own) and selects it
@@ -156,7 +151,7 @@ test('keyboard editing starts, saves, moves and cancels like a spreadsheet', asy
   // Read-only cells never select or edit
   await cell(page, 3, 'id').dblclick()
   await expect(cell(page, 3, 'id').locator('input')).toHaveCount(0)
-  await expect(cell(page, 3, 'id')).not.toHaveClass(cls('is-cell-selected'))
+  await expect(cell(page, 3, 'id')).not.toHaveAttribute('data-cell-selected')
 })
 
 test('Tab past the last editable cell leaves the grid without editing', async ({ page }) => {
@@ -191,7 +186,7 @@ test('cell editing example renders on the server with its localized links', asyn
     const page = await context.newPage()
     await page.goto(PAGE)
     await expect(cell(page, 1, 'name')).toHaveText('Položka 1')
-    await expect(page.locator('.active-edit-cell, .td.is-cell-selected')).toHaveCount(0)
+    await expect(page.locator('.active-edit-cell, .td[data-cell-selected]')).toHaveCount(0)
     for (const [label, href] of [
       ['Table · editace buněk', '/cs-CZ/vapor-table-edit'],
       ['Table · editace 1 000 řádků', '/cs-CZ/vapor-table-edit?virtual=true'],

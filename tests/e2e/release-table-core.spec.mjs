@@ -166,7 +166,7 @@ test('Static-rows Table in another browser time zone hydrates its instant cells 
     const serverText = html.match(/table-filter-chip__value"[^>]*>([^<]+)</)?.[1]
     expect(serverText).toMatch(/^2[01]\.11\.2026 \d{2}:\d{2}$/)
     test.skip(serverText === browserText, 'the server runs in the browser zone, so there is nothing to reconcile')
-    expect(html).toContain(`Latest</span><span font="semibold">${serverText}<`)
+    expect(html).toContain(`Latest</span><span class="font-semibold">${serverText}<`)
 
     const page = await context.newPage()
     // Vapor rewrites a `v-html` total while hydrating instead of reporting a mismatch, so record every

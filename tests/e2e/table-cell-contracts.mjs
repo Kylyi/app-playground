@@ -8,7 +8,7 @@ export async function assertTableCellSlots(page) {
   for (const card of [false, true]) {
     if (card) {
       await page.getByRole('button', { name: 'Toggle card view', exact: true }).click()
-      await expect(table.locator('.tr.is-card')).toHaveCount(2)
+      await expect(table.locator('.tr[data-view="card"]')).toHaveCount(2)
     }
     await expect(contracts).toHaveCount(2)
     await page.getByRole('button', { name: 'Toggle cell slot content', exact: true }).click()

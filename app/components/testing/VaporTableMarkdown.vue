@@ -66,7 +66,7 @@ const columns = [
       :auto-fit="{ onInit: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
       :scroller-config="{ rowHeight: 48, initialRowsRenderCount: 6, overscan: { top: 160, bottom: 240 } }"
-      :ui="{ containerClass: ({ defaults }) => [defaults.all, 'w-full max-w-1000px h-600px'] }"
+      :ui="{ base: 'w-full max-w-1000px h-600px' }"
     >
       <template #description="{ value }">
         <ComarkTableCell :value="String(value ?? '')" />
