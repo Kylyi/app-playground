@@ -14,7 +14,9 @@ async function openPage(page) {
 
 function borderOf(page) {
   return page.getByTestId('release-theme-input')
-    .evaluate(element => element.closest('.wrapper').style.getPropertyValue('--borderColorBase'))
+    .evaluate(element => getComputedStyle(
+      element.closest('[data-slot="input-wrapper"]').querySelector('[data-slot="border"]'),
+    ).borderTopColor)
 }
 
 async function themeCookie(context) {

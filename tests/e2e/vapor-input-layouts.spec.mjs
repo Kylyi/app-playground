@@ -14,12 +14,12 @@ test('input layouts retain label focus, styles, slots and state across renderer 
     await page.getByLabel('Layout', { exact: true }).selectOption(layout)
     await expect(field).toContainText('Layout hint')
     await expect(field.locator('.input-wrapper-border')).toHaveCSS('border-radius', '12px')
-    // Root siblings inherit the wrapper variables; contentStyle stays on the body.
+    // Root siblings inherit the wrapper variables; a ui.body class stays on the body.
     for (const radius of ['18px', '12px']) {
       await page.getByRole('button', { name: 'Resize radius', exact: true }).click()
       await expect(field.locator('.input-wrapper-border')).toHaveCSS('border-radius', radius)
-      for (const target of [field, field.locator('.marker'), inheritance, inheritance.locator('.marker'), inheritance.getByTestId('layout-menu')]) {
-        await expect(target).toHaveCSS('--borderRadius', radius)
+      for (const target of [field, field.locator('[data-slot="marker"]'), inheritance, inheritance.locator('[data-slot="marker"]'), inheritance.getByTestId('layout-menu')]) {
+        await expect(target).toHaveCSS('--input-radius', radius)
         await expect(target).toHaveCSS('--layout-body-only', '')
       }
       await expect(field.locator('.wrapper__body')).toHaveCSS('--layout-body-only', 'body')

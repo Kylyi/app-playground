@@ -67,11 +67,11 @@ test('nested form errors, drawers and action confirmations remain readable', asy
   await form.getByRole('button', { name: 'Uložit', exact: true }).click()
   for (const name of ['name', 'city', 'zip']) {
     const field = form.getByTestId(`${name}-field`)
-    await expect(field.locator('.has-error')).toHaveCount(1)
+    await expect(field).toHaveAttribute('data-invalid', '')
     await expect(field.locator('span.align-middle')).toBeVisible()
     await expect(field.locator('span.align-middle')).not.toHaveText('')
   }
-  await expect(page.getByTestId('form-billing').locator('.has-error')).toHaveCount(0)
+  await expect(page.getByTestId('form-billing').locator('[data-slot="input-wrapper"][data-invalid]')).toHaveCount(0)
   await captureState({ page, testInfo, target: form, state: 'form-nested-errors', families: ['Form', 'Inputs'] })
 
   const actions = await open(page, 'vapor-action-primitives', 'action-primitives-example')

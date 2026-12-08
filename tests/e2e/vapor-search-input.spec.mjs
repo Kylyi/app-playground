@@ -8,7 +8,7 @@ test('SearchInput synchronizes external models and restores slot fallbacks', asy
   await expect(page.getByTestId('search-input-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('search-input-field')
   const input = field.locator('input')
-  const icon = field.locator('[i-carbon\\:search]')
+  const icon = field.locator('.i-carbon\\:search')
   await expect(input).toHaveValue('Alpha')
   await expect(icon).toBeVisible()
   await expect(input).toHaveAttribute('placeholder', 'Search value')
@@ -64,7 +64,7 @@ test('SearchInput renders its fallback icon and attrs in SSR with localized navi
     const field = page.getByTestId('search-input-field')
     await expect(field.locator('input')).toHaveValue('Alpha')
     await expect(field.locator('input')).toHaveAttribute('placeholder', 'Search value')
-    await expect(field.locator('[i-carbon\\:search]')).toBeVisible()
+    await expect(field.locator('.i-carbon\\:search')).toBeVisible()
     await expect(page.getByRole('link', { name: 'SearchInput · model a sloty', exact: true }))
       .toHaveAttribute('href', '/cs-CZ/vapor-search-input')
   } finally {

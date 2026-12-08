@@ -158,7 +158,7 @@ test.describe('Form keyboard submit in a validated consumer', () => {
       // the validation errors
       await field(base, 'name').press('Enter')
       await settle(page)
-      await expect(page.locator('.has-error')).toHaveCount(0)
+      await expect(page.locator('[data-slot="input-wrapper"][data-invalid]')).toHaveCount(0)
 
       await fillValid(base)
       await field(base, 'zip').press(key)
@@ -171,7 +171,7 @@ test.describe('Form keyboard submit in a validated consumer', () => {
       await settle(page)
       await expect(base.getByTestId('submissions')).toHaveText('1')
       await expect(billing.getByTestId('submissions')).toHaveText('0')
-      await expect(billing.locator('.has-error')).toHaveCount(0)
+      await expect(billing.locator('[data-slot="input-wrapper"][data-invalid]')).toHaveCount(0)
       expect(page.url()).toBe(url)
     })
   }

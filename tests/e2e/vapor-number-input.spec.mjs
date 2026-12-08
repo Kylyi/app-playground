@@ -21,7 +21,7 @@ test('XS cells defer edits, discard drafts and commit once on Enter then blur', 
   const field = page.getByTestId('number-input-field')
   const input = field.locator('input')
   const value = page.getByTestId('number-input-value')
-  await expect(field).toHaveClass(/(?:^|\s)is-cell(?:\s|$)/)
+  await expect(field).toHaveAttribute('data-variant', 'cell')
   await expect(field.locator('.number-input__step')).toHaveCount(0)
   await input.fill('25,75')
   await expect(value).toHaveText('12.5')
@@ -131,7 +131,7 @@ test('exact numbers and the cell variant render during SSR', async ({ browser, b
     await page.goto('/cs-CZ/vapor-number-input?mode=exact')
     await expect(page.getByTestId('number-input-field').locator('input')).toHaveValue('1e-21')
     await page.goto('/cs-CZ/vapor-number-input?mode=cell')
-    await expect(page.getByTestId('number-input-field')).toHaveClass(/(?:^|\s)is-cell(?:\s|$)/)
+    await expect(page.getByTestId('number-input-field')).toHaveAttribute('data-variant', 'cell')
     await expect(page.getByTestId('number-input-field').locator('.number-input__step')).toHaveCount(0)
   } finally {
     await context.close()

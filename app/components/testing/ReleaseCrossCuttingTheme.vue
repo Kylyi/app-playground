@@ -11,9 +11,7 @@ const darkMenuOpen = ref(false)
 
 // The border colour depends on the theme the input renders in
 const inputUi = {
-  borderColor: {
-    base: (dark: boolean) => dark ? 'rgb(1, 2, 3)' : 'rgb(250, 251, 252)',
-  },
+  base: '[--input-border:light-dark(rgb(250,251,252),rgb(1,2,3))]',
 }
 
 // Theme scopes

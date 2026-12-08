@@ -91,12 +91,12 @@ test('a click on the control or the wrapper reaches the consumer once', async ({
 test('the Field placeholder shows while empty and gives way to content', async ({ page }) => {
   await open(page)
   const span = control(page)
-  await expect(span).toHaveClass(/(?:^|\s)is-placeholder(?:\s|$)/)
+  await expect(span).toHaveAttribute('data-placeholder-shown')
   expect(await span.evaluate(element => getComputedStyle(element, '::after').content)).toBe('"Field placeholder"')
 
   await page.getByRole('button', { name: 'Toggle field value', exact: true }).click()
   await expect(page.getByTestId('shell-plain-field-value')).toBeVisible()
-  await expect(span).not.toHaveClass(/(?:^|\s)is-placeholder(?:\s|$)/)
+  await expect(span).not.toHaveAttribute('data-placeholder-shown')
   expect(await span.evaluate(element => getComputedStyle(element, '::after').content)).toBe('none')
 })
 
@@ -107,7 +107,7 @@ test('parent errors reach the Field control as aria-invalid and aria-describedby
   const toggle = page.getByRole('button', { name: 'Toggle field errors', exact: true })
   await toggle.click()
   await expectControlAria(page, true)
-  await expect(page.getByTestId('shell-plain-field').locator('.wrapper__body')).toHaveClass(/(?:^|\s)has-error(?:\s|$)/)
+  await expect(page.getByTestId('shell-plain-field')).toHaveAttribute('data-invalid')
   await toggle.click()
   await expectControlAria(page, false)
 })
@@ -119,7 +119,7 @@ test('the Field control renders its label, aria and errors in server HTML and hy
     const noJs = await context.newPage()
     await noJs.goto(`${PAGE}?errors=1`)
     await expectControlAria(noJs, true)
-    await expect(control(noJs)).toHaveClass(/(?:^|\s)is-placeholder(?:\s|$)/)
+    await expect(control(noJs)).toHaveAttribute('data-placeholder-shown')
     serverId = await control(noJs).getAttribute('id')
   } finally {
     await context.close()

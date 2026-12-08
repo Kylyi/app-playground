@@ -107,7 +107,6 @@ async function expectDescribedByResolves(page, input) {
 
 async function expectErrors(page, field, on) {
   const input = field.locator('input')
-  const body = field.locator('.wrapper__body')
   const id = await input.getAttribute('id')
   expect(id).toBeTruthy()
 
@@ -120,13 +119,13 @@ async function expectErrors(page, field, on) {
     }
     await expect(container.locator('b, img')).toHaveCount(0)
     await expect(field.locator('b, img')).toHaveCount(0)
-    await expect(body).toHaveClass(classPattern('has-error'))
+    await expect(field).toHaveAttribute('data-invalid')
     await expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(await describedByIds(input)).toEqual([`${id}-error`, `${id}-hint`])
   } else {
     await expect(field).not.toContainText('Too long')
     await expect(page.locator(`[id="${id}-error"]`)).toHaveCount(0)
-    await expect(body).not.toHaveClass(classPattern('has-error'))
+    await expect(field).not.toHaveAttribute('data-invalid')
     await expect(input).not.toHaveAttribute('aria-invalid', /.*/)
     expect(await describedByIds(input)).toEqual([`${id}-hint`])
   }
@@ -198,11 +197,7 @@ test('server HTML renders the requested shell and geometry for every layout at b
       const field = page.getByTestId('shell-field')
       await expectShell(field, layout)
       await expect(field.locator('label.label')).toHaveText('Shell label')
-      await expect(field.locator('label.label')).toHaveClass(classPattern({
-        'regular': 'is-regular',
-        'inline': 'is-inline',
-        'label-inside': 'is-inside',
-      }[layout]))
+      await expect(field.locator('label.label')).toHaveAttribute('data-layout', layout)
       await expectGeometry(page, field, layout)
     }
   } finally {
@@ -279,7 +274,7 @@ test('with the default ui, a click on a regular or label-inside label focuses th
 // Errors from the parent
 // ---------------------------------------------------------------------------
 
-test('parent errors show under the field, set has-error and the negative border, and clear', async ({ page }) => {
+test('parent errors show under the field, set data-invalid and the negative border, and clear', async ({ page }) => {
   await open(page)
   const field = page.getByTestId('shell-field')
   const toggle = page.getByRole('button', { name: 'Toggle errors', exact: true })

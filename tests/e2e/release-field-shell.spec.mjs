@@ -62,9 +62,9 @@ async function expectRequiredMarkers(page) {
     const label = page.getByTestId(testId).locator('label.label')
     await expect(label, testId).toHaveCount(1)
     if (required) {
-      await expect(label, testId).toHaveClass(/(?:^|\s)is-required(?:\s|$)/)
+      await expect(label, testId).toHaveAttribute('data-required')
     } else {
-      await expect(label, testId).not.toHaveClass(/(?:^|\s)is-required(?:\s|$)/)
+      await expect(label, testId).not.toHaveAttribute('data-required')
     }
   }
 }

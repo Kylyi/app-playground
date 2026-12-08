@@ -122,11 +122,11 @@ onMounted(() => ready.value = true)
       :loading
       clearable
       :marker="{ text: 'Layout marker' }"
+      focus-input-on-label-click
       :ui="{
-        borderRadius: rounded ? '18px' : '12px',
-        focusInputOnLabelClick: true,
-        inputClass: () => 'font-mono',
-        contentStyle: () => ({ '--layout-body-only': 'body' }),
+        base: rounded ? '[--input-radius:18px]' : '[--input-radius:12px]',
+        control: 'font-mono',
+        body: '[--layout-body-only:body]',
       }"
     >
       <template
@@ -144,8 +144,8 @@ onMounted(() => ready.value = true)
       :layout
       :marker="{ text: 'Wrapper marker' }"
       :ui="{
-        borderRadius: rounded ? '18px' : '12px',
-        contentStyle: () => ({ '--layout-body-only': 'body' }),
+        base: rounded ? '[--input-radius:18px]' : '[--input-radius:12px]',
+        body: '[--layout-body-only:body]',
       }"
     >
       <span>Wrapper slot inheritance</span>
