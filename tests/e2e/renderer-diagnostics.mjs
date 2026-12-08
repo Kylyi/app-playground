@@ -1,7 +1,6 @@
 import process from 'node:process'
 import { setTimeout as delay } from 'node:timers/promises'
 import { expect, test } from '@playwright/test'
-import { escapeRegExp } from 'lodash-es'
 import { captureState } from '../visual/capture-state.mjs'
 
 // ---------------------------------------------------------------------------
@@ -137,7 +136,7 @@ export function allowDiagnostic(pattern, reason) {
     throw new Error('allowDiagnostic() needs a reason that explains why the diagnostic is expected.')
   }
   const testInfo = test.info()
-  const source = pattern instanceof RegExp ? pattern : new RegExp(escapeRegExp(String(pattern)))
+  const source = pattern instanceof RegExp ? pattern : new RegExp(String(pattern).replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'))
   // Global and sticky flags would make repeated test() calls stateful.
   const rule = { pattern: new RegExp(source.source, source.flags.replace(/[gy]/g, '')), reason }
   allowancesByTest.set(testInfo, [...(allowancesByTest.get(testInfo) ?? []), rule])

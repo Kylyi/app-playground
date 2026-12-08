@@ -90,7 +90,6 @@ export default defineNuxtConfig({
         'errx',
         'fuse.js',
         'image-meta',
-        'lodash-es',
         'nostics',
         'nostics/formatters/ansi',
         'nostics/reporters/dev',

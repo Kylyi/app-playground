@@ -21,10 +21,10 @@ Use `bunx --no-install eslint <affected-files>` and `bun run typecheck` for affe
 
 - Prefer `type`, separate `import type`, inference when clear, and `unknown` over `any`.
 - Use at most 3 function parameters (prefer 2); beyond that use an `options` object.
-- Use lodash-es `isNil` / `!isNil` for null-or-undefined checks instead of loose equality.
+- Use the Utilities `isNil` / `!isNil` (auto-imported) for null-or-undefined checks instead of loose equality.
 - Prefer wrapping near 80 columns; Vue's configured limit is 120.
 - Require curly braces. Use 1tbs; the documented blank-line-before-`else` exception is accepted for long branches. See the examples reference; do not generalize the exception to unrelated lint rules.
-- Reuse lodash-es, VueUse, and internal Utilities when suitable; prefer idiomatic ECMAScript built-ins over equivalent library helpers.
+- Reuse VueUse and internal Utilities (`get`, `set`, `has`, `pick`, `omit`, `isNil`, `isEmpty`, `isEqual`, `merge`, `klona` for deep copies) when suitable; prefer idiomatic ECMAScript built-ins otherwise. lodash is not a dependency: do not add it back.
 - Extract real reuse (more than two uses) or meaningful domain concepts. Keep one-off logic near its caller; avoid tiny wrappers that add only indirection.
 - Comments explain intent, tradeoffs, or non-obvious context. Section separators help around 200+ lines; skip heavy segmentation in small files.
 - Conventional Commits for PR/master messages. Human merge workflow prefers squash and rebase; this does not authorize Git mutations.

@@ -1,5 +1,4 @@
 <script setup lang="ts" vapor>
-import { isNil } from 'lodash-es'
 import { useInputMask } from '#layers/ui/app/components/Inputs/functions/useInputMask'
 
 const props = defineProps<{ radix: string, inputVisible: boolean, onAccepted: () => void }>()

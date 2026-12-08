@@ -50,10 +50,6 @@ test('Pivot worker bundle references no globals a worker lacks', () => {
       globals: {
         ...globals.es2025,
         ...globals.worker,
-        // lodash-es probes Node's `global`, `exports` and `module` behind `typeof` checks
-        global: 'readonly',
-        exports: 'readonly',
-        module: 'readonly',
       },
     },
     rules: { 'no-undef': ['error', { typeof: true }] },

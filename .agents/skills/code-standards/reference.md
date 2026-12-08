@@ -15,7 +15,7 @@ Use `bunx --no-install eslint <affected-files>` and `bun run typecheck` for affe
 - Add tests **sparsely**. Skip **vacuous** tests (they cannot fail for a real defect).
 - Each **logical** section in **large** files (~200+ LoC) should be visibly separated, preferably with a short comment. Omit heavy segmentation in small components.
 - Comments are **not** a narration of what the code does—they add **why**, edge cases, or context you cannot read from the code alone.
-- Prefer utility libraries (`lodash-es`, VueUse, the Utilities layer) over hand-rolled helpers, **except** where ECMAScript already has a clear idiom (e.g. native `map`/`filter`—do not use lodash for those).
+- Prefer VueUse and the Utilities layer over hand-rolled helpers, **except** where ECMAScript already has a clear idiom (`[...new Set(items)]` for unique values, `String.prototype.padStart`, `Math.min`/`Math.max` for clamping, `structuredClone` for plain data). lodash is not a dependency; the Utilities layer keeps native `get`, `set`, `has`, `pick`, `omit`, `isNil`, `isEmpty`, `isEqual` and `merge` with lodash's behaviour, and deep copies use `klona` (keeps class instances).
 - Every change should aim for **readability**, **maintainability**, and **performance** together; **consistency** with neighboring code is the tie-breaker.
 
 ---
@@ -140,7 +140,7 @@ Use a variable only when the key is **dynamic** by design (e.g. computed from se
 
 ### `isNil` vs `!= null`
 
-When checking whether a value is **set** (neither `null` nor `undefined`), use lodash-es **`isNil`** / **`!isNil`**. Do not use loose equality with `null`.
+When checking whether a value is **set** (neither `null` nor `undefined`), use the Utilities **`isNil`** / **`!isNil`**. Do not use loose equality with `null`.
 
 **Wrong**:
 
@@ -153,14 +153,12 @@ if (options.temperature != null) {
 **Correct**:
 
 ```ts
-import { isNil } from 'lodash-es'
-
 if (!isNil(options.temperature)) {
   settings.temperature = options.temperature
 }
 ```
 
-In Nuxt apps, **`isNil`** may be auto-imported when neighboring code uses it without a local import; otherwise import from **`lodash-es`**. `isNil(value)` and `value == null` behave the same, but **`isNil`** reads clearly at the call site.
+In the layers and apps **`isNil`** is auto-imported; code bundled without auto-imports (workers) imports it from `#layers/utilities/shared/utils/object-path`. `isNil(value)` and `value == null` behave the same, but **`isNil`** reads clearly at the call site.
 
 ### Vue: shorthand props
 

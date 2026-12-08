@@ -1157,6 +1157,31 @@ k obecnému procházení interních instancí. U wrapperů určit, který elemen
   baseline diagnostics. Full validation is recorded under native input component
   unit tests in `docs/testing.md`.
 
+- [x] F10 — Utility libraries replaced as in gentl-solid (2026-12-08). VueUse and
+  klona stay.
+  - Removed: focus-trap (unused), invert-color (WCAG luminance in `useColors`),
+    mezr (`getBoundingClientRect` plus window scroll, which is what `getRect(el)`
+    computed for its default border box), uuid (`crypto.randomUUID`), sortablejs,
+    dragdoll, eventti and tikki (ui-sdk drag in `functions/pointer-drag.ts`), and
+    xlsx (write-excel-file plus a hand-written CSV writer in
+    `Table/functions/table-export-file.ts`).
+  - lodash is gone, including the module that auto-imported all of lodash-es.
+    The Utilities layer keeps native versions under the same auto-imported names
+    and with lodash's behaviour (recorded tests in
+    `Utilities/test/object-helpers.test.ts`): `get`, `set`, `has`, `toPath`, `pick`,
+    `omit`, `isNil`, `isEmpty`, `isPlainObject`, `isEqual` and `merge`, plus
+    `mergeDeepWith` in place of `mergeWith`. `omit` copies only the objects along a
+    deep path instead of deep-cloning everything.
+  - **Breaking for apps:** every other lodash name is no longer auto-imported.
+    Replace it, or import it from lodash-es after adding the dependency to the app.
+    Common replacements: `cloneDeep` → `klona` (`klona/full` keeps class
+    instances), `uniq` → `[...new Set(items)]`, `padStart`/`trim` → string methods,
+    `clamp` → `Math.min(Math.max(value, min), max)`, `debounce`/`throttle` →
+    VueUse `useDebounceFn`/`useThrottleFn`, `noop` → `() => {}`. The playground app
+    used none of them.
+  - Code bundled without auto-imports (the Pivot worker) imports the helpers from
+    `#layers/utilities/shared/utils/object-path` and `.../merge`.
+
 ## G. Převod komponent a regresní ověření
 
 Úplný seznam rodin je v [inventáři komponent](vapor-components.md). Rodinu odškrtnout
