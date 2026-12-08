@@ -20,7 +20,7 @@ test('FileInputSimple owns chooser clicks and uses explicit focus across scrolle
 
   for (let index = 0; index < 2; index++) {
     const chooserPromise = page.waitForEvent('filechooser')
-    await field.locator('.input-wrapper__regular-append').getByRole('button').click()
+    await field.locator('[data-slot="append"]').getByRole('button').click()
     await (await chooserPromise).setFiles({ name: `file${index}.txt`, mimeType: 'text/plain', buffer: Buffer.from('file') })
     await expect(page.getByTestId('file-simple-names')).toHaveText(`file${index}.txt`)
     await expect(field.locator('[data-slot="chip"]')).toContainText(`file${index}.txt`)

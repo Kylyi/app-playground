@@ -65,7 +65,7 @@ test('a FileInputSimple chip-row arrow scrolls without opening the file chooser'
 
   // The swallow is one-shot: the next plain click still opens the chooser
   const chooser = page.waitForEvent('filechooser')
-  await field.locator('.input-wrapper__regular-append').getByRole('button').click()
+  await field.locator('[data-slot="append"]').getByRole('button').click()
   await chooser
   expect(choosers).toHaveLength(1)
 })
@@ -76,14 +76,14 @@ test('a Selector chip-row arrow scrolls without opening the menu', async ({ page
 
   await pressArrow(page, selector, 'scroll-right')
   await nextFrames(page)
-  await expect(selector).not.toHaveClass(/(?:^|\s)is-active(?:\s|$)/)
+  await expect(selector).not.toHaveAttribute('data-state', 'open')
 
   await holdArrowToEdge(page, selector, 'scroll-right')
   await nextFrames(page)
-  await expect(selector).not.toHaveClass(/(?:^|\s)is-active(?:\s|$)/)
+  await expect(selector).not.toHaveAttribute('data-state', 'open')
 
   await selector.locator('span.control').click({ position: { x: 4, y: 4 } })
-  await expect(selector).toHaveClass(/(?:^|\s)is-active(?:\s|$)/)
+  await expect(selector).toHaveAttribute('data-state', 'open')
 })
 
 test('scroller arrow presses never reach an ancestor click listener', async ({ page }) => {

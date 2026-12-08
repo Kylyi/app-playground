@@ -5,16 +5,7 @@ assertRendererDiagnostics(test)
 
 const PAGE = '/cs-CZ/release-field-shell-wrapper'
 const LAYOUTS = ['regular', 'inline', 'label-inside']
-const SHELL_CLASS = {
-  'regular': 'input-wrapper__regular',
-  'inline': 'input-wrapper__inline',
-  'label-inside': 'input-wrapper__inside',
-}
 const ERROR_TEXTS = ['Too long', '<b>bold</b>', '<img src=x onerror=window.__xss=1>']
-
-function classPattern(name) {
-  return new RegExp(`(?:^|\\s)${name}(?:\\s|$)`)
-}
 
 function shellQuery(options = {}) {
   const query = new URLSearchParams()
@@ -48,14 +39,10 @@ async function box(locator) {
   return { ...rect, right: rect.x + rect.width, bottom: rect.y + rect.height }
 }
 
-/** The shell class: only the requested layout's root renders, the other two are absent */
+/** One body renders, laid out for the requested layout (the root's data-layout) */
 async function expectShell(field, layout) {
-  const body = field.locator('.wrapper__body')
-  await expect(body).toHaveCount(1)
-  await expect(body).toHaveClass(classPattern(SHELL_CLASS[layout]))
-  for (const other of LAYOUTS.filter(mode => mode !== layout)) {
-    await expect(body).not.toHaveClass(classPattern(SHELL_CLASS[other]))
-  }
+  await expect(field.locator('.wrapper__body')).toHaveCount(1)
+  await expect(field).toHaveAttribute('data-layout', layout)
 }
 
 /** Geometry per layout; the label animates while it floats, so every check polls */
@@ -65,7 +52,7 @@ async function expectGeometry(page, field, layout) {
   const viewport = page.viewportSize()
 
   if (layout === 'inline') {
-    const input = field.locator('.input-wrapper__inline-input')
+    const input = field.locator('.input-wrapper-border')
     if (viewport.width >= 768) {
       // Beside the input at md and wider, with the default labelInlineWidth
       await expect.poll(async () => (await box(label)).right <= (await box(input)).x).toBe(true)

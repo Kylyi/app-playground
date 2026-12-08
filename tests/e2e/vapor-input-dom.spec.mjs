@@ -28,7 +28,7 @@ test('input DOM APIs, label alignment and file drop targets survive layout chang
     }
     await expect.poll(async () => {
       const box = await label.boundingBox()
-      const wrapper = await regular.locator('.input-wrapper__regular').boundingBox()
+      const wrapper = await regular.locator('.input-wrapper__body').boundingBox()
 
       return Math.abs(box.x - wrapper.x)
     }).toBeLessThan(2)

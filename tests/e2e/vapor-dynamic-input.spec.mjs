@@ -8,7 +8,7 @@ test('DynamicInput forwards conditional scoped slots and preserves its public in
   await expect(page.getByTestId('dynamic-input-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('dynamic-input-field')
   const input = field.locator('input')
-  const decorations = field.locator('.input-wrapper__regular-prepend > *, .input-wrapper__regular-append > *')
+  const decorations = field.locator('[data-slot="prepend"] > *, [data-slot="append"] > *')
   await expect(input).toHaveValue('Alpha')
   await expect(input).toHaveAttribute('placeholder', 'Dynamic value')
   await expect(decorations).toHaveCount(0)
@@ -47,7 +47,7 @@ test('DynamicInput renders SSR without phantom slots and has localized navigatio
     const field = page.getByTestId('dynamic-input-field')
     await expect(field.locator('input')).toHaveValue('Alpha')
     await expect(field.locator('input')).toHaveAttribute('placeholder', 'Dynamic value')
-    await expect(field.locator('.input-wrapper__regular-prepend > *, .input-wrapper__regular-append > *')).toHaveCount(0)
+    await expect(field.locator('[data-slot="prepend"] > *, [data-slot="append"] > *')).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'DynamicInput · sloty a typy', exact: true }))
       .toHaveAttribute('href', '/cs-CZ/vapor-dynamic-input')
   } finally {

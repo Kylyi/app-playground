@@ -9,7 +9,7 @@ test('filled label stays aligned throughout hydration and prepend resizing', asy
     const sample = () => {
       const wrapper = document.querySelectorAll('[data-testid="prepend-preview"] .wrapper')[1]
       const label = wrapper?.querySelector('label')
-      const body = wrapper?.querySelector('.input-wrapper__regular')
+      const body = wrapper?.querySelector('.input-wrapper__body')
       if (label && body && getComputedStyle(label).position === 'absolute') {
         window.prependOffsets.push(label.getBoundingClientRect().left - body.getBoundingClientRect().left)
       }
@@ -50,7 +50,7 @@ test('empty label still animates horizontally on focus and blur', async ({ page 
     const positions = await wrapper.evaluate(async (element, shouldFocus) => {
       const input = element.querySelector('input')
       const label = element.querySelector('label')
-      const body = element.querySelector('.input-wrapper__regular')
+      const body = element.querySelector('.input-wrapper__body')
       const offset = () => label.getBoundingClientRect().left - body.getBoundingClientRect().left
       const positions = [offset()]
       if (shouldFocus) {
@@ -83,7 +83,7 @@ test('non-stacked labels stay beside prepend until focused or filled', async ({ 
   async function aligned(floating) {
     await expect.poll(async () => wrapper.evaluate((element, floated) => {
       const labelRect = element.querySelector('label').getBoundingClientRect()
-      const target = element.querySelector(floated ? '.input-wrapper__regular' : '.input-wrapper__regular-input')
+      const target = element.querySelector(floated ? '.input-wrapper__body' : '.input-wrapper__input')
 
       return Math.abs(labelRect.left - target.getBoundingClientRect().left)
     }, floating)).toBeLessThan(2)
