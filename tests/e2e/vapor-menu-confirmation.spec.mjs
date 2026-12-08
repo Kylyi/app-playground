@@ -58,7 +58,7 @@ test('touch users can change panels and confirm without a mouse', async ({ brows
     const page = await context.newPage()
     await page.goto('/cs-CZ/vapor-tabs')
     await expect(page.getByTestId('tabs-example')).toHaveAttribute('data-ready', 'true')
-    await page.locator('.tabs-navigation').getByRole('tab', { name: 'Beta', exact: true }).tap()
+    await page.locator('[data-slot="navigation"]').getByRole('tab', { name: 'Beta', exact: true }).tap()
     await expect(page.getByTestId('panel-beta')).toBeVisible()
     await page.getByRole('button', { name: 'Count beta: 0', exact: true }).tap()
     await expect(page.getByTestId('panel-beta')).toContainText('Count beta: 1')
