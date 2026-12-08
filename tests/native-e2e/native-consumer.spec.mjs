@@ -382,7 +382,7 @@ test('native programmatic components preserve injection, update and dispose', as
   await expect(page.locator('.dialog__wrapper')).toHaveCount(0)
   await page.getByTestId('open-native-dialog').click()
   await page.getByTestId('unmount-native-app').evaluate(el => el.click())
-  await expect(page.locator('.dialog__wrapper, .backdrop')).toHaveCount(0)
+  await expect(page.locator('.dialog__wrapper, .floating-overlay')).toHaveCount(0)
   await expect(page.locator('html')).toHaveAttribute('data-native-app', 'false')
   await expect(page.locator('html')).toHaveAttribute('data-listeners-disposed', 'true')
 })

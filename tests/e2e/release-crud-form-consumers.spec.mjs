@@ -81,7 +81,7 @@ test.describe('CrudBtnDelete and CrudBtns', () => {
     await expect(counts).toHaveText('1:0:0:0')
 
     await group.getByRole('button', { name: 'Smazat', exact: true }).click()
-    await expect(page.locator('.menu__content').filter({ hasText: 'Delete from grouped actions?' })).toBeVisible()
+    await expect(page.locator('.menu [data-slot="content"]').filter({ hasText: 'Delete from grouped actions?' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(confirm).toHaveCount(0)
     await expect(counts).toHaveText('1:0:0:0')
