@@ -88,12 +88,12 @@ test.describe('DynamicInput', () => {
     await expect.poll(async () => (await stateOf(page, 'release-dynamic-state')).value).toBe(12)
 
     await page.getByRole('button', { name: 'Use boolean editor', exact: true }).click()
-    const checkbox = field(page).locator('.checkbox__container')
-    await expect(checkbox).toHaveClass(/is-checked/)
+    const checkbox = field(page).locator('[data-slot="checkbox"]')
+    await expect(checkbox).toHaveAttribute('data-state', 'checked')
     await expect(field(page).locator('input.control')).toHaveCount(0)
     const before = (await stateOf(page, 'release-dynamic-state')).emits
     await checkbox.click()
-    await expect(checkbox).not.toHaveClass(/is-checked/)
+    await expect(checkbox).not.toHaveAttribute('data-state', 'checked')
     expect(await stateOf(page, 'release-dynamic-state')).toEqual({ type: 'boolean', value: false, emits: before + 1 })
 
     // Back to text: the editor and its focus API work again
@@ -106,7 +106,7 @@ test.describe('DynamicInput', () => {
   for (const [type, check] of [
     ['string', async page => expect(field(page).locator('input.control')).toHaveValue('Seven')],
     ['number', async page => expect(field(page).locator('input.control[inputmode="numeric"]')).toHaveValue('7')],
-    ['boolean', async page => expect(field(page).locator('.checkbox__container')).toHaveClass(/is-checked/)],
+    ['boolean', async page => expect(field(page).locator('[data-slot="checkbox"]')).toHaveAttribute('data-state', 'checked')],
   ]) {
     test(`the server renders the ${type} editor and hydrates it`, async ({ browser, baseURL, page }) => {
       const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })

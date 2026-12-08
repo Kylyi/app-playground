@@ -144,7 +144,7 @@ test('a plain Checkbox flips by click and Space, ignores Enter, and Tab skips a 
   await checkbox.click()
   await expect(state).toHaveText('true:1')
   await expect(checkbox).toHaveAttribute('aria-checked', 'true')
-  await expect(checkbox).toHaveClass(CHECKED)
+  await expect(checkbox).toHaveAttribute('data-state', 'checked')
   await expect(input).toBeChecked()
 
   await scrollTop(page)
@@ -154,7 +154,7 @@ test('a plain Checkbox flips by click and Space, ignores Enter, and Tab skips a 
   await page.keyboard.press('Space')
   await expect(state).toHaveText('false:2')
   await expect(checkbox).toHaveAttribute('aria-checked', 'false')
-  await expect(checkbox).not.toHaveClass(CHECKED)
+  await expect(checkbox).toHaveAttribute('data-state', 'unchecked')
   await expect(input).not.toBeChecked()
   expect(await scrollY(page)).toBe(0)
 
@@ -185,7 +185,8 @@ test('a readonly Checkbox ignores click and Space; a disabled one is inert and d
   await expect(disabled).toHaveAttribute('aria-disabled', 'true')
   await expect(disabled).toHaveAttribute('tabindex', '-1')
   await expect(input).toBeDisabled()
-  await expect(disabled.locator('.checkbox-focus-helper')).toHaveCount(0)
+  await expect(disabled).toHaveAttribute('data-disabled', 'true')
+  await expect(disabled).not.toHaveClass(/hover:/)
   // aria-disabled fails Playwright's actionability check, so force the real pointer click
   await disabled.click({ force: true })
   await disabled.evaluate(el => el.click())
@@ -290,7 +291,7 @@ async function expectInitialState(page) {
 
   const alpha = page.getByTestId('choice-checkbox-alpha')
   await expect(alpha).toHaveAttribute('aria-checked', 'true')
-  await expect(alpha).toHaveClass(CHECKED)
+  await expect(alpha).toHaveAttribute('data-state', 'checked')
   await expect(alpha.locator('input')).toBeChecked()
   const beta = page.getByTestId('choice-checkbox-beta')
   await expect(beta).toHaveAttribute('aria-checked', 'false')

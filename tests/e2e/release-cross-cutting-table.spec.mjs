@@ -146,16 +146,16 @@ test('the options dialog stores the fit mode in the UI state', async ({ page, co
     return cookie ? JSON.parse(decodeURIComponent(cookie.value)) : undefined
   }
 
-  const checkboxes = dialog.locator('.checkbox__container')
+  const checkboxes = dialog.locator('[data-slot="checkbox"]')
   await checkboxes.nth(0).click()
   await expect.poll(async () => (await uiState())?.table?.fit).toBe('fit')
-  await expect(checkboxes.nth(0)).toHaveClass(/is-checked/)
+  await expect(checkboxes.nth(0)).toHaveAttribute('data-state', 'checked')
 
   // The modes exclude each other
   await checkboxes.nth(1).click()
   await expect.poll(async () => (await uiState())?.table?.fit).toBe('fit-with-header')
-  await expect(checkboxes.nth(0)).not.toHaveClass(/is-checked/)
-  await expect(checkboxes.nth(1)).toHaveClass(/is-checked/)
+  await expect(checkboxes.nth(0)).not.toHaveAttribute('data-state', 'checked')
+  await expect(checkboxes.nth(1)).toHaveAttribute('data-state', 'checked')
 
   // Unchecking the active mode unsets it
   await checkboxes.nth(1).click()

@@ -158,7 +158,7 @@ test('control primitives preserve models, slots, DOM properties and remount', as
 
   // The outputs above belong to the page; the remounted controls must render and handle that state too
   await expect(checkbox).toHaveAttribute('aria-checked', 'true')
-  await expect(checkbox).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+  await expect(checkbox).toHaveAttribute('data-state', 'checked')
   await expect(checkboxInput).toBeChecked()
   await expect(toggle).toHaveAttribute('aria-checked', 'true')
   await expect(toggle).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
@@ -184,7 +184,7 @@ test('control primitives and localized navigation render during SSR', async ({ b
     await expect(page.getByTestId('checkbox-append')).toHaveText('checkbox append')
     const alpha = page.getByTestId('array-checkbox-alpha')
     await expect(alpha).toHaveAttribute('aria-checked', 'true')
-    await expect(alpha).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+    await expect(alpha).toHaveAttribute('data-state', 'checked')
     await expect(alpha.locator('input')).toBeChecked()
     await expect(page.getByTestId('array-checkbox-beta')).toHaveAttribute('aria-checked', 'false')
     await expect(page.getByTestId('array-checkbox-beta').locator('input')).not.toBeChecked()

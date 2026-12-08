@@ -68,7 +68,7 @@ for (const emitKey of [false, true]) {
     // The server renders the selection column, so wait for hydration before clicking it
     await expect(page.getByTestId('table-pivot-dom')).toHaveAttribute('data-ready', 'true')
     const table = page.getByTestId('table')
-    const header = table.locator('.th[data-column="_selectable"] .checkbox')
+    const header = table.locator('.th[data-column="_selectable"] [data-slot="box"]')
     const calls = () => page.getByTestId('select-all-calls').evaluate(el => JSON.parse(el.textContent))
     await header.click()
     await expect.poll(async () => (await calls()).length).toBe(1)
@@ -77,7 +77,7 @@ for (const emitKey of [false, true]) {
     expect(first[0]).toEqual(emitKey ? 0 : { id: 0, name: 'Item 0', group: 'Group 0', value: 1 })
     await header.click()
     expect((await calls())[1]).toEqual([])
-    await table.locator('.tr .checkbox').first().click()
+    await table.locator('.tr [data-slot="box"]').first().click()
     await header.click()
     await expect.poll(async () => (await calls()).length).toBe(3)
     expect((await calls())[2]).toEqual(first)

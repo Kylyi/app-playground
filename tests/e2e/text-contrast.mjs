@@ -3,9 +3,18 @@ import { expect } from '@playwright/test'
 /** Measures default opaque text/surfaces using the W3C sRGB contrast formula. */
 export async function expectTextContrast(target, selectors) {
   const contrasts = await target.evaluate((element, { foreground, backgrounds }) => {
+    // Any computed colour (`rgb()`, `oklab()`, `color(srgb …)` from color-mix) as sRGB bytes, read back from a canvas
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+    const bytes = color => {
+      context.clearRect(0, 0, 1, 1)
+      context.fillStyle = color
+      context.fillRect(0, 0, 1, 1)
+
+      return Array.from(context.getImageData(0, 0, 1, 1).data)
+    }
     const luminance = color => {
-      const channels = color.match(/[\d.]+/g).slice(0, 3).map(value => {
-        const normalized = Number(value) / 255
+      const channels = bytes(color).slice(0, 3).map(value => {
+        const normalized = value / 255
 
         return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4
       })
@@ -18,7 +27,7 @@ export async function expectTextContrast(target, selectors) {
     return backgrounds.map(selector => {
       let surface = selector === ':scope' ? element : element.querySelector(selector)
       let color = getComputedStyle(surface).backgroundColor
-      while (color === 'rgba(0, 0, 0, 0)' && surface.parentElement) {
+      while (bytes(color)[3] === 0 && surface.parentElement) {
         surface = surface.parentElement
         color = getComputedStyle(surface).backgroundColor
       }

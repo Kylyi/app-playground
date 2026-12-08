@@ -90,7 +90,7 @@ test('a null boolean is indeterminate in the server HTML, after hydration and in
 
   await openPage(page)
   await expect(checkbox(page, 6, 'active')).toHaveAttribute('aria-checked', 'mixed')
-  await expect(checkbox(page, 6, 'active')).toHaveClass(/(?:^|\s)is-indeterminate(?:\s|$)/)
+  await expect(checkbox(page, 6, 'active')).toHaveAttribute('data-state', 'indeterminate')
 
   // The boolean editor compares null with the indeterminate value too
   await openPage(page, '?mode=row')
@@ -124,7 +124,7 @@ test('a missing or empty boolean is unchecked in the server HTML, after hydratio
     await page.locator(`[data-row-edit="${id}"]`).click()
     await expect(page.getByRole('button', { name: 'Cancel row', exact: true })).toBeVisible()
     await expect(checkbox(page, id, 'active'), `editor of row ${id}`).toHaveAttribute('aria-checked', 'false')
-    await expect(checkbox(page, id, 'active'), `editor of row ${id}`).not.toHaveClass(/(?:^|\s)is-indeterminate(?:\s|$)/)
+    await expect(checkbox(page, id, 'active'), `editor of row ${id}`).not.toHaveAttribute('data-state', 'indeterminate')
     await page.getByRole('button', { name: 'Cancel row', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Cancel row', exact: true })).toHaveCount(0)
   }
