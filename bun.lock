@@ -22,7 +22,6 @@
         "fuse.js": "7.5.0",
         "h3": "1.15.11",
         "imask": "7.6.1",
-        "invert-color": "3.0.0",
         "jsonwebtoken": "9.0.3",
         "klona": "2.0.6",
         "lodash-es": "4.18.1",
@@ -1599,8 +1598,6 @@
     "inherits": ["inherits@2.0.4", "", {}, "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ=="],
 
     "ini": ["ini@1.3.8", "", {}, "sha512-JV/yugV2uzW5iMRSiZAyDtQd+nxtUnjeLt0acNdw98kKLrvuRVyB80tsREOE7yvGVgalhZ6RNXCmEHkUKBKxew=="],
-
-    "invert-color": ["invert-color@3.0.0", "", {}, "sha512-bs6ciT4mdb3AuK2ooCBvYUUDRl4fNAwqcikdPxb12sRUmMk4oedGFav6LOlQzf9rzlLqruR85kT7UKpciC0ysQ=="],
 
     "ipx": ["ipx@4.1.0", "", { "dependencies": { "sharp": "^0.35.5", "srvx": "^1.0.8" }, "peerDependencies": { "unstorage": "*" }, "optionalPeers": ["unstorage"], "bin": { "ipx": "./dist/cli.mjs" } }, "sha512-3Uk9EaCxvuo0orcwrQVbRO2TwM8oNbpP6hDBtBKwdCWK4SV8Z2sLD+2/iK2DKrNGYuOMyhJNQOORojb5rkkaGg=="],
 
