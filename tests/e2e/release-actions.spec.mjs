@@ -246,15 +246,17 @@ test('ButtonGroup moves the active marking, renders named slots and honours disa
   const left = pill.getByRole('button', { name: 'Left', exact: true })
   const middle = pill.getByRole('button', { name: 'Middle', exact: true })
   const right = pill.getByRole('button', { name: 'Right', exact: true })
-  await expect(left).toHaveClass(/(?:^|\s)bg-primary(?:\s|$)/)
-  await expect(right).not.toHaveClass(/(?:^|\s)bg-primary(?:\s|$)/)
+  await expect(pill).toHaveAttribute('role', 'group')
+  await expect(left).toHaveAttribute('aria-pressed', 'true')
+  await expect(left).toHaveAttribute('data-state', 'on')
+  await expect(right).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByTestId('release-actions-pill-slot')).toHaveText('slot:right')
   await expect(right.getByTestId('release-actions-pill-slot')).toHaveCount(1)
 
   await right.click()
   await expect(value).toHaveText('right')
-  await expect(right).toHaveClass(/(?:^|\s)bg-primary(?:\s|$)/)
-  await expect(left).not.toHaveClass(/(?:^|\s)bg-primary(?:\s|$)/)
+  await expect(right).toHaveAttribute('aria-pressed', 'true')
+  await expect(left).toHaveAttribute('aria-pressed', 'false')
 
   // A per-button `disabled` from `buttons` is kept when the group is enabled
   await expect(middle).toBeDisabled()
@@ -268,7 +270,7 @@ test('ButtonGroup moves the active marking, renders named slots and honours disa
   await expect(value).toHaveText('right')
 })
 
-test('uncontrolled segmented ButtonGroup applies the active class, style and radio state', async ({ page }) => {
+test('uncontrolled segmented ButtonGroup applies the active class, radio state and arrow keys', async ({ page }) => {
   await open(page)
   const group = page.getByTestId('release-actions-segmented')
   await expect(group).toHaveAttribute('role', 'radiogroup')
@@ -278,9 +280,21 @@ test('uncontrolled segmented ButtonGroup applies the active class, style and rad
   await beta.click()
   await expect(beta).toHaveAttribute('aria-checked', 'true')
   await expect(alpha).toHaveAttribute('aria-checked', 'false')
-  await expect(beta).toHaveClass(/(?:^|\s)shadow-sm(?:\s|$)/)
-  await expect(beta).toHaveCSS('outline-color', 'rgb(255, 0, 0)')
-  await expect(alpha).not.toHaveCSS('outline-color', 'rgb(255, 0, 0)')
+  await expect(beta).toHaveAttribute('data-state', 'on')
+  // `ui.active` reaches the active option only
+  await expect(beta).toHaveCSS('outline-style', 'solid')
+  await expect(beta).toHaveCSS('outline-width', '2px')
+  await expect(alpha).not.toHaveCSS('outline-style', 'solid')
+
+  // One tab stop; the arrow keys move the choice and the focus, wrapping around
+  await expect(beta).toHaveAttribute('tabindex', '0')
+  await expect(alpha).toHaveAttribute('tabindex', '-1')
+  await beta.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(alpha).toHaveAttribute('aria-checked', 'true')
+  await expect(alpha).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(alpha).toHaveAttribute('aria-checked', 'false')
 })
 
 test('KeyboardShortcut shows modifiers, the plus sign and the key after a mouse pointerdown', async ({ page }) => {

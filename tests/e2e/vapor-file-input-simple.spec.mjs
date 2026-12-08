@@ -23,10 +23,10 @@ test('FileInputSimple owns chooser clicks and uses explicit focus across scrolle
     await field.locator('.input-wrapper__regular-append').getByRole('button').click()
     await (await chooserPromise).setFiles({ name: `file${index}.txt`, mimeType: 'text/plain', buffer: Buffer.from('file') })
     await expect(page.getByTestId('file-simple-names')).toHaveText(`file${index}.txt`)
-    await expect(field.locator('.chip')).toContainText(`file${index}.txt`)
+    await expect(field.locator('[data-slot="chip"]')).toContainText(`file${index}.txt`)
     for (const mode of ['readonly', 'disabled']) {
       await page.getByRole('button', { name: `Toggle ${mode}`, exact: true }).click()
-      await expect(field.locator('.chip').getByRole('button')).toHaveCount(0)
+      await expect(field.locator('[data-slot="chip"]').getByRole('button')).toHaveCount(0)
       await expect(field.getByRole('button', { name: 'Přidat soubor', exact: true })).toBeDisabled()
       await control.click({ position: { x: 4, y: 4 } })
       // A round trip after the click delivers any chooser it opened; only the
@@ -40,7 +40,7 @@ test('FileInputSimple owns chooser clicks and uses explicit focus across scrolle
     const innerChooser = page.waitForEvent('filechooser')
     await inner.click({ position: { x: bounds.width - 4, y: bounds.height / 2 } })
     await (await innerChooser).setFiles({ name: `file${index}.txt`, mimeType: 'text/plain', buffer: Buffer.from('file') })
-    await field.locator('.chip').getByRole('button').click()
+    await field.locator('[data-slot="chip"]').getByRole('button').click()
     await expect(page.getByTestId('file-simple-names')).toHaveText('empty')
     const contentChooser = page.waitForEvent('filechooser')
     await control.click({ position: { x: 4, y: 4 } })
@@ -54,7 +54,7 @@ test('FileInputSimple owns chooser clicks and uses explicit focus across scrolle
   await page.getByRole('button', { name: 'Toggle input owner', exact: true }).click()
   await control.focus()
   await expect(control).toBeFocused()
-  await expect(field.locator('.chip')).toContainText('content.txt')
+  await expect(field.locator('[data-slot="chip"]')).toContainText('content.txt')
   expect(choosers).toHaveLength(6)
 })
 

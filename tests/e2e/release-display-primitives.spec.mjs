@@ -216,7 +216,8 @@ function computed(locator, pseudo, properties) {
 
 async function expectHorizontalSeparator(page) {
   const separator = page.getByTestId('release-separator')
-  await expect(separator).toHaveClass(/(?:^|\s)is-horizontal(?:\s|$)/)
+  await expect(separator).toHaveAttribute('data-orientation', 'horizontal')
+  await expect(separator).toHaveAttribute('role', 'separator')
   // Host is 320 px wide; inset removes 0.5rem on each side
   await expectBox(separator, { width: 304, height: 62 })
   expect(await computed(separator, null, [
@@ -236,9 +237,9 @@ async function expectHorizontalSeparator(page) {
 
 async function expectSkeleton(page, variant) {
   const skeleton = page.getByTestId('release-skeleton')
-  await expect(skeleton).toHaveClass(new RegExp(`(?:^|\\s)variant--${variant}(?:\\s|$)`))
+  await expect(skeleton).toHaveAttribute('data-variant', variant)
   // Scoped keyframes are hashed, so match the name prefix
-  const keyframes = { wave: /^wave-/, blink: /^fade-/, pulse: /^pulse-/ }[variant]
+  const keyframes = { wave: /^skeleton-wave-/, blink: /^skeleton-fade-/, pulse: /^skeleton-pulse-/ }[variant]
   const animated = await computed(skeleton, variant === 'pulse' ? null : '::after', ['animation-name', 'animation-duration'])
   expect(animated['animation-name']).toMatch(keyframes)
   expect(animated['animation-duration']).toBe('1.2s')
@@ -293,8 +294,8 @@ test.describe('Separator, Skeleton, Heading and Marquee', () => {
 
     await page.getByRole('button', { name: 'Toggle separator orientation', exact: true }).click()
     const separator = page.getByTestId('release-separator')
-    await expect(separator).toHaveClass(/(?:^|\s)is-vertical(?:\s|$)/)
-    await expect(separator).not.toHaveClass(/(?:^|\s)is-horizontal(?:\s|$)/)
+    await expect(separator).toHaveAttribute('data-orientation', 'vertical')
+    await expect(separator).toHaveAttribute('aria-orientation', 'vertical')
     // Host is 64 px high; inset removes 0.25rem at the top and bottom, spaced adds 2 px right padding
     await expectBox(separator, { width: 3, height: 56 })
     expect(await computed(separator, null, ['border-right-width', 'border-bottom-width', 'margin-top'])).toEqual({
@@ -314,7 +315,7 @@ test.describe('Separator, Skeleton, Heading and Marquee', () => {
     await page.getByRole('button', { name: 'Toggle primitives owner', exact: true }).click()
     await expect(page.getByTestId('release-display-primitives-owner')).toHaveCount(0)
     await page.getByRole('button', { name: 'Toggle primitives owner', exact: true }).click()
-    await expect(separator).toHaveClass(/(?:^|\s)is-vertical(?:\s|$)/)
+    await expect(separator).toHaveAttribute('data-orientation', 'vertical')
     await expectBox(separator, { width: 3, height: 56 })
     await expectSkeleton(page, 'pulse')
     await expectHeadings(page)

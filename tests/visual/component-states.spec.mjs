@@ -62,7 +62,7 @@ test('presentation surfaces preserve layout through expanded and loading states'
   await expect(page.getByTestId('presentation-section').locator('h2.section__title')).toHaveText('Presentation section')
   await captureState({ page, testInfo, target, families, state: 'presentation-expanded' })
   await page.getByRole('button', { name: 'Toggle section loading', exact: true }).click()
-  await expect(page.getByTestId('presentation-section').locator('.skeleton')).toBeVisible()
+  await expect(page.getByTestId('presentation-section').locator('[data-slot="skeleton"]')).toBeVisible()
   await page.getByRole('button', { name: 'Toggle separator', exact: true }).click()
   await page.getByLabel('Loader variant', { exact: true }).selectOption('inline')
   await captureState({ page, testInfo, target, families, state: 'presentation-loading' })

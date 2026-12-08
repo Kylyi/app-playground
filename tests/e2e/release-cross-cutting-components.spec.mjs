@@ -129,8 +129,8 @@ test.describe('MiniCard', () => {
     await openPage(page)
     const card = page.getByTestId('release-mini-card')
     await expect(card).toContainText('Release card')
-    await expect(card.locator('.value-container-card__value')).toContainText(/1\s234,5/)
-    await expect(card.locator('.value-container-card__value')).toHaveClass(/is-modified/)
+    await expect(card.locator('[data-slot="value"]')).toContainText(/1\s234,5/)
+    await expect(card.locator('[data-slot="value"]')).toHaveAttribute('data-modified', 'true')
 
     await card.getByRole('button').click()
     const menu = page.locator('.menu', { hasText: /1\s000/ })

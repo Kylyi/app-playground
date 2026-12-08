@@ -71,7 +71,7 @@ test('a single Selector without clearable keeps its value when the selected opti
 test('a multi Selector stays open while picking, renders a chip per value and unselects on a second pick', async ({ page }) => {
   await open(page)
   const field = page.getByTestId('multi-selector')
-  const chips = field.locator('.chip')
+  const chips = field.locator('[data-slot="chip"]')
   await field.locator('.control').click()
   await expect(menu(page)).toHaveCount(1)
 

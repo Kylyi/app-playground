@@ -14,11 +14,11 @@ async function open(page, query = '') {
 async function expectLoading(page, loading) {
   const customLoading = page.getByTestId('field-shell-custom-loading')
   const customSection = page.getByTestId('field-shell-custom-loading-section')
-  const fallbackSkeleton = page.getByTestId('field-shell-fallback-loading-section').locator('.skeleton')
+  const fallbackSkeleton = page.getByTestId('field-shell-fallback-loading-section').locator('[data-slot="skeleton"]')
 
   await expect(page.getByTestId('field-shell-loading-state')).toHaveText(String(loading))
   // The custom #loading content replaces the Skeleton and exists only while loading
-  await expect(customSection.locator('.skeleton')).toHaveCount(0)
+  await expect(customSection.locator('[data-slot="skeleton"]')).toHaveCount(0)
   await expect(customSection).toContainText('Custom loading content')
   await expect(customLoading).toHaveCount(loading ? 1 : 0)
   await expect(fallbackSkeleton).toHaveCount(loading ? 1 : 0)
@@ -41,8 +41,8 @@ async function expectBlankTitles(page) {
 }
 
 async function expectNoBold(page) {
-  const bold = page.getByTestId('field-shell-bold-block').locator('.value-container-card__value')
-  const plain = page.getByTestId('field-shell-no-bold-block').locator('.value-container-card__value')
+  const bold = page.getByTestId('field-shell-bold-block').locator('[data-slot="value"]')
+  const plain = page.getByTestId('field-shell-no-bold-block').locator('[data-slot="value"]')
   await expect(bold).toContainText('Bold value')
   await expect(bold).toHaveClass(/(?:^|\s)font-semibold(?:\s|$)/)
   await expect(plain).toContainText('Plain value')

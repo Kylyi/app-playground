@@ -6,7 +6,7 @@ import { expectCircleFixtureLayout } from './presentation-geometry.mjs'
 assertRendererDiagnostics(test)
 
 function fillRatio(progress) {
-  return progress.locator('.progress-bar__black').evaluate(fill => {
+  return progress.locator('[data-slot="bar"]').evaluate(fill => {
     return fill.getBoundingClientRect().width / fill.parentElement.getBoundingClientRect().width
   })
 }
@@ -48,8 +48,8 @@ test('ProgressBar default label remains readable over both filled and empty surf
   for (const expected of ['Loaded 25%', 'Loaded 70%']) {
     await expect(progress).toContainText(expected)
     await expectTextContrast(progress, {
-      foreground: '.progress-bar__text',
-      backgrounds: ['.progress-bar__white', '.progress-bar__color'],
+      foreground: '[data-slot="label"]',
+      backgrounds: ['[data-slot="track"]', '[data-slot="tint"]'],
     })
     if (expected === 'Loaded 25%') {
       await page.getByRole('button', { name: 'Change progress', exact: true }).click()
@@ -92,14 +92,14 @@ test('presentation primitives update, switch variants and remount without render
   await expect(page.getByTestId('breadcrumbs-append')).toHaveText('Append')
   await expect(page.getByTestId('breadcrumbs-right')).toHaveText('Right')
   await expect(page.getByTestId('presentation-banner')).toContainText('Banner content')
-  await expect(page.getByTestId('presentation-banner').locator('.badge')).toHaveText('1')
+  await expect(page.getByTestId('presentation-banner').locator('[data-slot="badge"]')).toHaveText('1')
   await expect(page.getByTestId('presentation-section')).toContainText('Presentation section')
   await expect(page.getByTestId('presentation-section')).toContainText('Section subtitle')
   await expect(page.getByTestId('section-content')).toHaveText('Section content')
   await expect(page.getByTestId('presentation-section').locator('h6.section__title')).toHaveText('Presentation section')
   await page.getByRole('button', { name: 'Toggle section heading tag', exact: true }).click()
   await expect(page.getByTestId('presentation-section').locator('h2.section__title')).toHaveText('Presentation section')
-  await expect(page.getByTestId('presentation-section').locator('.skeleton')).toHaveCount(0)
+  await expect(page.getByTestId('presentation-section').locator('[data-slot="skeleton"]')).toHaveCount(0)
   await expect(page.getByTestId('presentation-page-title')).toContainText('BeforePresentation titleAfter')
   await expect(page.getByTestId('page-title-below')).toHaveText('Below')
   await expect(page.getByTestId('presentation-collapse')).toHaveAttribute('data-state', 'closed')
@@ -116,8 +116,8 @@ test('presentation primitives update, switch variants and remount without render
   await expect(page.getByTestId('formatter-empty-case')).toHaveText(['Empty', 'Empty', 'Empty', 'Empty', '0', 'false'])
   await expect(page.getByTestId('formatter-empty-previous')).toHaveText('CurrentEmpty')
   await expect(page.getByTestId('formatter-custom-empty')).toHaveText('Empty')
-  await expect(page.getByTestId('presentation-separator')).toHaveClass(/(?:^|\s)is-horizontal(?:\s|$)/)
-  await expect(page.getByTestId('presentation-skeleton')).toHaveClass(/variant--wave/)
+  await expect(page.getByTestId('presentation-separator')).toHaveAttribute('data-orientation', 'horizontal')
+  await expect(page.getByTestId('presentation-skeleton')).toHaveAttribute('data-variant', 'wave')
   // Variants are told apart by their shapes and sizes by the rendered box, not by classes or ids
   const loaderSize = testId => page.getByTestId(testId).evaluate(svg => {
     const { width, height } = svg.getBoundingClientRect()
@@ -131,7 +131,7 @@ test('presentation primitives update, switch variants and remount without render
   expect(await loaderSize('presentation-loader-inline')).toEqual([24, 24])
   await expect(page.getByTestId('presentation-progress')).toContainText('Loaded 25%')
   await page.getByRole('button', { name: 'Toggle progress label', exact: true }).click()
-  await expect(page.getByTestId('presentation-progress').locator('.progress-bar__text')).toHaveCount(0)
+  await expect(page.getByTestId('presentation-progress').locator('[data-slot="label"]')).toHaveCount(0)
   await expect(page.getByTestId('presentation-progress')).toHaveText('')
   await page.getByRole('button', { name: 'Toggle progress label', exact: true }).click()
   await expectProgress(page, 25)
@@ -139,13 +139,13 @@ test('presentation primitives update, switch variants and remount without render
   await expectCircleFixtureLayout(page.getByTestId('presentation-circle'))
 
   await page.getByRole('button', { name: 'Increment banner', exact: true }).click()
-  await expect(page.getByTestId('presentation-banner').locator('.badge')).toHaveText('2')
+  await expect(page.getByTestId('presentation-banner').locator('[data-slot="badge"]')).toHaveText('2')
   await page.getByTestId('presentation-banner').click()
   await expect(page.getByTestId('presentation-banner')).toHaveCount(0)
   await page.getByRole('button', { name: 'Show banner', exact: true }).click()
   await expect(page.getByTestId('presentation-banner')).toContainText('Banner content')
   await page.getByRole('button', { name: 'Toggle section loading', exact: true }).click()
-  await expect(page.getByTestId('presentation-section').locator('.skeleton')).toBeVisible()
+  await expect(page.getByTestId('presentation-section').locator('[data-slot="skeleton"]')).toBeVisible()
   const changeProgress = page.getByRole('button', { name: 'Change progress', exact: true })
   await changeProgress.click()
   await expectProgress(page, 70)
@@ -157,9 +157,9 @@ test('presentation primitives update, switch variants and remount without render
   await expectProgress(page, 70)
 
   await page.getByRole('button', { name: 'Toggle separator', exact: true }).click()
-  await expect(page.getByTestId('presentation-separator')).toHaveClass(/(?:^|\s)is-vertical(?:\s|$)/)
+  await expect(page.getByTestId('presentation-separator')).toHaveAttribute('data-orientation', 'vertical')
   await page.getByLabel('Skeleton variant', { exact: true }).selectOption('blink')
-  await expect(page.getByTestId('presentation-skeleton')).toHaveClass(/variant--blink/)
+  await expect(page.getByTestId('presentation-skeleton')).toHaveAttribute('data-variant', 'blink')
   await page.getByLabel('Loader variant', { exact: true }).selectOption('inline')
   await expect(page.getByTestId('presentation-loader').locator('circle')).toHaveCount(3)
   expect(await loaderSize('presentation-loader')).toEqual([96, 48])
@@ -168,15 +168,15 @@ test('presentation primitives update, switch variants and remount without render
   await expect(page.getByTestId('presentation-owner')).toHaveCount(0)
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
   await expectProgress(page, 70)
-  await expect(page.getByTestId('presentation-banner').locator('.badge')).toHaveText('2')
+  await expect(page.getByTestId('presentation-banner').locator('[data-slot="badge"]')).toHaveText('2')
   await expect(page.getByTestId('presentation-navigation')).toHaveClass(/(?:^|\s)is-sticky(?:\s|$)/)
   await expect(page.getByTestId('navigation-content')).toHaveText('Navigation content')
   await expectBreadcrumbTrail(page)
   await expect(page.getByTestId('breadcrumbs-append')).toHaveText('Append')
   await expect(page.getByTestId('presentation-page-title')).toContainText('BeforePresentation titleAfter')
   await expect(page.getByTestId('page-title-below')).toHaveText('Below')
-  await expect(page.getByTestId('presentation-section').locator('.skeleton')).toBeVisible()
-  await expect(page.getByTestId('presentation-skeleton')).toHaveClass(/variant--blink/)
+  await expect(page.getByTestId('presentation-section').locator('[data-slot="skeleton"]')).toBeVisible()
+  await expect(page.getByTestId('presentation-skeleton')).toHaveAttribute('data-variant', 'blink')
   await expect(page.getByTestId('presentation-collapse')).toHaveAttribute('data-state', 'open')
   await page.getByTestId('presentation-collapse').locator('.collapse__header').click()
   await expect(page.getByTestId('collapse-content')).not.toBeVisible()
@@ -195,7 +195,7 @@ test('presentation primitives and localized navigation render during SSR', async
     await expect(page.getByTestId('presentation-breadcrumbs')).toContainText('Library')
     await expect(page.getByTestId('breadcrumbs-append')).toHaveText('Append')
     await expect(page.getByTestId('presentation-banner')).toContainText('Banner content')
-    await expect(page.getByTestId('presentation-banner').locator('.badge')).toHaveText('1')
+    await expect(page.getByTestId('presentation-banner').locator('[data-slot="badge"]')).toHaveText('1')
     await expect(page.getByTestId('presentation-section')).toContainText('Presentation section')
     await expect(page.getByTestId('section-content')).toHaveText('Section content')
     await expect(page.getByTestId('presentation-section').locator('h6.section__title')).toHaveText('Presentation section')

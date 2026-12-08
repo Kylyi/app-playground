@@ -51,7 +51,7 @@ onMounted(() => ready.value = true)
     <ButtonGroup
       variant="segmented"
       :buttons="segmentedButtons"
-      :ui="{ activeStyle: () => ({ outline: '2px solid rgb(255, 0, 0)' }) }"
+      :ui="{ active: 'outline-2 outline-solid outline-[#f00]' }"
       data-testid="release-actions-segmented"
     />
 

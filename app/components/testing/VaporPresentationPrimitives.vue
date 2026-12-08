@@ -221,7 +221,7 @@ onMounted(() => ready.value = true)
 
       <Heading
         highlighted
-        :ui="{ containerStyle: () => ({ minHeight: '32px' }) }"
+        style="min-height: 32px"
         data-testid="presentation-heading"
       >
         Presentation primitives
@@ -298,7 +298,7 @@ onMounted(() => ready.value = true)
       <Skeleton
         :variant="skeletonVariant"
         :animation-speed="800"
-        :ui="{ containerStyle: () => ({ height: '24px' }) }"
+        style="height: 24px"
         data-testid="presentation-skeleton"
       />
 

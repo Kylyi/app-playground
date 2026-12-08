@@ -58,11 +58,11 @@ onMounted(() => ready.value = true)
       <div flex="~ items-center gap-4">
         <Badge
           :counter="count"
-          :ui="{ containerClass: ({ defaults }) => defaults.inline }"
+          inline
           data-testid="leaf-badge"
         />
         <Badge
-          :ui="{ containerClass: ({ defaults }) => defaults.inline }"
+          inline
           data-testid="leaf-badge-slot"
         >
           custom badge

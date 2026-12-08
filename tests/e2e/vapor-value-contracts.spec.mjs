@@ -8,10 +8,10 @@ function miniCardParts(page) {
   const card = page.getByTestId('mini-card')
 
   return {
-    label: card.locator('.value-container-card-label'),
+    label: card.locator('[data-slot="label"]'),
     // The current value is the modified one; it holds the history button
-    current: card.locator('.value-container-card__value.is-modified'),
-    previous: card.locator('.value-container-card__value:not(.is-modified)'),
+    current: card.locator('[data-slot="value"][data-modified]'),
+    previous: card.locator('[data-slot="previous-value"]'),
   }
 }
 
@@ -33,20 +33,20 @@ test('multi Selector retains numeric zero chips across both layouts, removal and
   await page.goto('/cs-CZ/vapor-value-contracts')
   await expect(page.getByTestId('value-contracts')).toHaveAttribute('data-ready', 'true')
   const selector = page.getByTestId('zero-selector')
-  await expect(selector.locator('.chip')).toContainText('Zero item')
-  await expect(selector.locator('.selector__inner .chip')).toHaveCount(1)
+  await expect(selector.locator('[data-slot="chip"]')).toContainText('Zero item')
+  await expect(selector.locator('.selector__inner [data-slot="chip"]')).toHaveCount(1)
   await expect(selector.locator('.scroller-horizontal')).toHaveCount(0)
   await page.getByRole('button', { name: 'Toggle chip scroller', exact: true }).click()
   // The chips move from the wrapping ScrollArea into the HorizontalScroller
-  await expect(selector.locator('.scroller-horizontal .chip')).toContainText('Zero item')
+  await expect(selector.locator('.scroller-horizontal [data-slot="chip"]')).toContainText('Zero item')
   await expect(selector.locator('.selector__inner')).toHaveCount(0)
-  await selector.locator('.chip').getByRole('button').click()
-  await expect(selector.locator('.chip')).toHaveCount(0)
+  await selector.locator('[data-slot="chip"]').getByRole('button').click()
+  await expect(selector.locator('[data-slot="chip"]')).toHaveCount(0)
   await page.getByRole('button', { name: 'Restore zero chip', exact: true }).click()
-  await expect(selector.locator('.chip')).toContainText('Zero item')
+  await expect(selector.locator('[data-slot="chip"]')).toContainText('Zero item')
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
-  await expect(selector.locator('.chip')).toContainText('Zero item')
+  await expect(selector.locator('[data-slot="chip"]')).toContainText('Zero item')
 })
 
 test('MiniCard and InputBlock preserve fallback, custom readonly slots and editable values', async ({ page }, testInfo) => {

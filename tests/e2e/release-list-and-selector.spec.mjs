@@ -149,11 +149,11 @@ test('no-items-remove hides the chip remove buttons', async ({ page }) => {
   await open(page)
   const plain = page.getByTestId('selector-removable')
   const locked = page.getByTestId('selector-no-remove')
-  await expect(plain.locator('.chip')).toHaveCount(2)
-  await expect(plain.locator('.chip button')).toHaveCount(2)
-  await expect(locked.locator('.chip')).toHaveCount(2)
-  await expect(locked.locator('.chip')).toHaveText([/Bravo/, /Delta/])
-  await expect(locked.locator('.chip button')).toHaveCount(0)
+  await expect(plain.locator('[data-slot="chip"]')).toHaveCount(2)
+  await expect(plain.locator('[data-slot="chip"] button')).toHaveCount(2)
+  await expect(locked.locator('[data-slot="chip"]')).toHaveCount(2)
+  await expect(locked.locator('[data-slot="chip"]')).toHaveText([/Bravo/, /Delta/])
+  await expect(locked.locator('[data-slot="chip"] button')).toHaveCount(0)
 })
 
 test('no-truncate lets the single value wrap and no-append drops the append slot', async ({ page }) => {
