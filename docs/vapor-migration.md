@@ -1324,6 +1324,34 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
     character moves to the next node whose label starts with it. The collapse button is
     out of the tab order (`tabindex="-1"`).
 
+- [x] G13 — QueryBuilder and QueryBuilderInline on Tailwind 4 and a `tv()` theme (2026-12-08)
+  (`queryBuilderTheme` in `query-builder.theme.ts`). No behaviour was removed.
+  - New `ui` prop on QueryBuilder / QueryBuilderInline: a map of class strings over the
+    theme's slots (`base`, `group`, `groupRow`, `item`, `itemCard`, `inline`,
+    `inlineItem`, `inlineItemValue`, `editor`, …), resolved once per builder. Before, the
+    look was scoped SCSS that could only be overridden with deep selectors.
+  - **Breaking: state classes became `data-*` / ARIA attributes.** The hook classes
+    (`.query-builder`, `.query-builder-inline`, `.qb-row`, `.qb-group`, `.qb-group-row`,
+    `.qb-item`, `.qb-item__content-*`, `.qb-item__value`, `.qb-item__remove`,
+    `.qb-group-condition__option`, `.qb-group-negation`, `.qb-group-actions__remove`,
+    `.qb-group-empty`, `.query-builder-move-handler`, `.condition-btn`, `.close-bracket`,
+    `.add-first-condition`, `.qb-item-editor`, `.data-type-icon`) and `data-path` stay.
+    `.is-active` on And / Or → `[aria-pressed="true"]`; `.qb-group-negation.is-negated` →
+    `[aria-pressed="true"]`; the inline `.condition-btn.is-root` / `.is-negated` /
+    `.is-first-child` → `[data-root]` / `[data-negated]` / `[data-first]`; `.is-hovered`,
+    `.is-dragged`, `.is-last-child`, `.is-base` → `[data-hovered]`, `[data-dragged]`,
+    `[data-last]`, `[data-root]`; `.no-drag` / `.no-dragover` → `[data-no-drag]` /
+    `[data-no-dragover]`; `.query-builder.is-collapsed` / `.qb-item.is-smaller-screen` →
+    `[data-compact]` on the builder and on a condition's inputs. The drag preview's
+    `.is-ghost` and `.drop-indicator__icon` are gone (`[data-drag-preview]`,
+    `[data-slot="drop-indicator-icon"]`). `.qb-group-controls` → `[data-slot="controls"]`.
+  - The inline builder's level colours are the `--color-qb-level-0..4` tokens (5, cycled;
+    before 7 named colours from `QUERY_BUILDER_LEVEL_COLORS`, which is removed). The
+    nested condition button uses `primary-ink`.
+  - Accessibility: the And / Or / negation toggles carry `aria-pressed`, the negation
+    button has an `aria-label`, the collapse button `aria-expanded`, the inline brackets
+    are `aria-hidden`.
+
 Konkrétní důkazy pro uzavřené auditní body B–G jsou ve
 [závěrečném kontraktním záznamu](research/vapor-final-contract-audit.md#coverage-of-the-remaining-audit-gates)
 a v [testování](testing.md). Pokrytí významných scénářů není certifikací všech

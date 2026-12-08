@@ -175,7 +175,7 @@ test('Table inline query builder edits and removes column filter chips', async (
   const chips = inline.locator('li.qb-item')
   await expect(chips).toHaveText([/Name\s*rovná se\s*Item 4/, /Group\s*rovná se\s*Group 4/])
   // Column filters always join with AND: their condition is disabled and explains why
-  const condition = inline.locator('.condition-btn.is-root')
+  const condition = inline.locator('.condition-btn[data-root]')
   await expect(condition).toHaveCount(1)
   await expect(condition).toBeDisabled()
   await condition.hover({ force: true })

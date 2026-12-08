@@ -60,7 +60,7 @@ test('QueryBuilder server HTML renders nested groups, their condition and the in
     const builder = server.locator('.query-builder')
     await expect(builder.locator('.qb-item')).toHaveCount(24)
     await expect(builder.locator('.qb-group')).toHaveCount(4)
-    await expect(builder.locator(`${security} .qb-group-condition__option.is-active`)).toHaveText('Nebo')
+    await expect(builder.locator(`${security} .qb-group-condition__option[aria-pressed="true"]`)).toHaveText('Nebo')
     // Every group header has its controls in the server HTML
     await expect(builder.getByRole('button', { name: 'Přidat podmínku', exact: true })).toHaveCount(4)
     await expect(server.getByTestId('inline-builder').locator('.add-first-condition')).toHaveText('Přidat první podmínku')
@@ -82,8 +82,8 @@ test('QueryBuilder server HTML renders nested groups, their condition and the in
   // A hydrated listener flips the server-rendered OR group to AND
   const options = builder.locator(`${security} .qb-group-condition__option`)
   await options.filter({ hasText: /^A$/ }).click()
-  await expect(options.filter({ hasText: /^A$/ })).toHaveClass(/(?:^|\s)is-active(?:\s|$)/)
-  await expect(options.filter({ hasText: 'Nebo' })).not.toHaveClass(/(?:^|\s)is-active(?:\s|$)/)
+  await expect(options.filter({ hasText: /^A$/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(options.filter({ hasText: 'Nebo' })).toHaveAttribute('aria-pressed', 'false')
   await expect.poll(async () => JSON.parse(await page.getByTestId('query-structure').textContent())[0]
     .children[12]
     .children[4]).toMatchObject({ id: 'security', condition: 'AND' })
@@ -98,12 +98,12 @@ test('QueryBuilder server HTML renders the seeded model of the editing fixture',
     await expect(builder.locator('.qb-item')).toHaveCount(7)
     await expect(builder.locator('.qb-group')).toHaveCount(4)
     await expect(itemRow(builder, '0.children.4.children.1').locator('.qb-item__content-value input')).toHaveValue('Payment')
-    await expect(groupRow(builder, '0.children.4').locator('.qb-group-condition__option.is-active')).toHaveText('Nebo')
+    await expect(groupRow(builder, '0.children.4').locator('.qb-group-condition__option[aria-pressed="true"]')).toHaveText('Nebo')
     await expectSummary(page, SEEDED)
     // The inline builder renders its chips and its root condition (three root rows)
     const inline = page.getByTestId('inline-nested')
     await expect(inline.locator('li.qb-item')).toHaveText([/Alpha/, /Xray/, /Yankee/, /Bravo/])
-    await expect(inline.locator('.condition-btn.is-root')).toHaveText('A')
+    await expect(inline.locator('.condition-btn[data-root]')).toHaveText('A')
     // A QueryBuilder without items renders its root group
     await expect(page.getByTestId('empty-builder').locator('.qb-group[data-path="0"]')).toHaveCount(1)
     await expect(page.getByTestId('empty-builder')).toContainText('Zatím žádné podmínky')
@@ -191,7 +191,7 @@ test('QueryBuilder add group appends an empty AND group that accepts conditions'
 
   const added = builder.locator('.qb-group[data-path="0.children.5"]')
   await expect(added.locator('.qb-group-empty')).toHaveText('Zatím žádné podmínky')
-  await expect(groupRow(builder, '0.children.5').locator('.qb-group-condition__option.is-active')).toHaveText('A')
+  await expect(groupRow(builder, '0.children.5').locator('.qb-group-condition__option[aria-pressed="true"]')).toHaveText('A')
   await expect.poll(async () => (await structure(page))[0].children[5])
     .toEqual({ id: 'generated', path: '0.children.5', condition: 'AND', children: [] })
 
@@ -241,14 +241,13 @@ test('QueryBuilder AND/OR toggles the group condition and keeps its negation', a
   const root = groupRow(builder, '0')
   const and = root.locator('.qb-group-condition__option').filter({ hasText: /^A$/ })
   const or = root.locator('.qb-group-condition__option').filter({ hasText: 'Nebo' })
-  const active = /(?:^|\s)is-active(?:\s|$)/
 
   await or.click()
-  await expect(or).toHaveClass(active)
-  await expect(and).not.toHaveClass(active)
+  await expect(or).toHaveAttribute('aria-pressed', 'true')
+  await expect(and).toHaveAttribute('aria-pressed', 'false')
   await expect.poll(async () => (await structure(page))[0].condition).toBe('OR')
   await and.click()
-  await expect(and).toHaveClass(active)
+  await expect(and).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(async () => (await structure(page))[0].condition).toBe('AND')
 
   // The security group starts as OR
@@ -259,12 +258,12 @@ test('QueryBuilder AND/OR toggles the group condition and keeps its negation', a
 
   const negation = root.locator('.qb-group-negation')
   await negation.click()
-  await expect(negation).toHaveClass(/(?:^|\s)is-negated(?:\s|$)/)
+  await expect(negation).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(async () => (await structure(page))[0].condition).toBe('NOT_AND')
   await or.click()
   await expect.poll(async () => (await structure(page))[0].condition).toBe('NOT_OR')
-  await expect(or).toHaveClass(active)
-  await expect(negation).toHaveClass(/(?:^|\s)is-negated(?:\s|$)/)
+  await expect(or).toHaveAttribute('aria-pressed', 'true')
+  await expect(negation).toHaveAttribute('aria-pressed', 'true')
   await negation.click()
   await expect.poll(async () => (await structure(page))[0].condition).toBe('OR')
 })
@@ -273,7 +272,7 @@ test('QueryBuilder without editable is read-only but still collapses', async ({ 
   const builder = await open(page, '?readonly=true')
   await expect(builder.locator('.qb-item')).toHaveCount(7)
   await expect(builder.locator('.query-builder-move-handler')).toHaveCount(0)
-  await expect(builder.locator('.qb-group-controls')).toHaveCount(0)
+  await expect(builder.locator('[data-slot="controls"]')).toHaveCount(0)
   await expect(builder.getByRole('button', { name: /^Přidat/ })).toHaveCount(0)
   await expect(builder.locator('.qb-item__remove, .qb-group-actions__remove')).toHaveCount(0)
   const options = builder.locator('.qb-group-condition__option')
@@ -286,7 +285,7 @@ test('QueryBuilder without editable is read-only but still collapses', async ({ 
   await negation.click({ force: true })
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   expect((await structure(page))[0].condition).toBe('AND')
-  await expect(negation).not.toHaveClass(/(?:^|\s)is-negated(?:\s|$)/)
+  await expect(negation).toHaveAttribute('aria-pressed', 'false')
 
   const alpha = itemRow(builder, '0.children.0')
   await alpha.locator('.qb-item__content-field').click()
@@ -470,7 +469,7 @@ test('QueryBuilderInline remove keeps a group with other conditions and shows th
   const inline = page.getByTestId('inline-nested')
   const testId = 'inline-nested-structure'
   const chip = text => inline.locator('li.qb-item').filter({ hasText: text })
-  await expect(inline.locator('.condition-btn.is-root')).toHaveCount(1)
+  await expect(inline.locator('.condition-btn[data-root]')).toHaveCount(1)
 
   await chip('Xray').getByRole('button', { name: 'Odebrat podmínku Name', exact: true }).click()
   await expectSummary(page, 'root@0[A@0.children.0,G@0.children.1[Y@0.children.1.children.0],B@0.children.2]', testId)
@@ -479,13 +478,13 @@ test('QueryBuilderInline remove keeps a group with other conditions and shows th
 
   await chip('Yankee').getByRole('button', { name: 'Odebrat podmínku Name', exact: true }).click()
   await expectSummary(page, 'root@0[A@0.children.0,B@0.children.1]', testId)
-  await expect(inline.locator('.condition-btn.is-root')).toHaveCount(1)
+  await expect(inline.locator('.condition-btn[data-root]')).toHaveCount(1)
   // The emptied group went; the rendered Bravo chip follows its renumbered model path
   await expect(inline.locator('li.qb-item')).toHaveText([/Alpha/, /Bravo/])
   await expect(chip('Bravo')).toHaveAttribute('data-path', '0.children.1')
 
   await chip('Alpha').getByRole('button', { name: 'Odebrat podmínku Name', exact: true }).click()
   await expectSummary(page, 'root@0[B@0.children.0]', testId)
-  await expect(inline.locator('.condition-btn.is-root')).toHaveCount(0)
+  await expect(inline.locator('.condition-btn[data-root]')).toHaveCount(0)
   await expect(page.locator('.menu:visible')).toHaveCount(0)
 })

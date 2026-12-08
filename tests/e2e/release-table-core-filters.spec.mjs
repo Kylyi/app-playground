@@ -30,19 +30,19 @@ test('Table client filtering compares `in` lists by whole values', async ({ page
 
 test('Table restores a negated query builder group from the URL', async ({ page }) => {
   const fixture = await open(page, 'qb=and([name].[not.eq].[Alpha],[status].[not.eq].[x])')
-  const condition = fixture.locator('.condition-btn.is-root')
+  const condition = fixture.locator('.condition-btn[data-root]')
   await expect(condition).toBeVisible()
-  await expect(condition).not.toHaveClass(/is-negated/)
+  await expect(condition).not.toHaveAttribute('data-negated')
 
   await condition.click()
   await page.locator('.menu').getByText('Negováno').click()
-  await expect(condition).toHaveClass(/is-negated/)
+  await expect(condition).toHaveAttribute('data-negated')
   // The table writes the negated group into the URL after the fetch
   await expect(page).toHaveURL(/[?&]qb=not_and\(/)
 
   await page.reload()
   await expect(fixture).toHaveAttribute('data-ready', 'true')
-  await expect(fixture.locator('.condition-btn.is-root')).toHaveClass(/is-negated/)
+  await expect(fixture.locator('.condition-btn[data-root]')).toHaveAttribute('data-negated')
   await expect.poll(() => lastRequest(fixture)).toMatchObject({
     condition: 'NOT_AND',
     qb: 'not_and([name].[not.eq].[Alpha],[status].[not.eq].[x])',

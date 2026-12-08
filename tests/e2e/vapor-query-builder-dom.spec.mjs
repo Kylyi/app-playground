@@ -154,7 +154,7 @@ test('root drop indicator is not clipped by the QueryBuilder scroll viewport', a
   await page.mouse.move(handle.x + 5, handle.y + 5)
   await page.mouse.down()
   await page.mouse.move(root.x + 10, root.y + 15, { steps: 8 })
-  const icon = page.locator('.drop-indicator__icon')
+  const icon = page.locator('[data-slot="drop-indicator-icon"]')
   await expect(icon).toBeVisible()
   const visibleWidth = await icon.evaluate(el => {
     const rect = el.getBoundingClientRect()
