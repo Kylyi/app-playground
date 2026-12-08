@@ -33,6 +33,8 @@ for (const [engine, route] of [['ArkType', '/vapor-form'], ['Zod', '/vapor-form-
       await expect(field(base, 'name').locator('label[data-required]')).toHaveCount(1)
       await base.getByRole('button', { name: 'Uložit', exact: true }).click()
       await expectInvalid(base)
+      // The first invalid field takes the focus after a failed submit
+      await expect(field(base, 'name').getByRole('textbox')).toBeFocused()
       await expect(base.getByTestId('submissions')).toHaveText('0')
       await expect(billing.locator('[data-slot="input-wrapper"][data-invalid]')).toHaveCount(0)
 

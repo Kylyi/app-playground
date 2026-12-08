@@ -190,6 +190,14 @@ onMounted(() => ready.value = true)
         <span data-testid="section-content">Section content</span>
       </Section>
 
+      <Section
+        fieldset
+        title="Fieldset section"
+        data-testid="presentation-fieldset"
+      >
+        <TextInput label="Fieldset field" />
+      </Section>
+
       <PageTitle
         title="Presentation title"
         data-testid="presentation-page-title"

@@ -244,6 +244,10 @@ test('dismissing a form error removes it from the errors model', async ({ page }
   const owner = page.getByTestId('form-errors')
   const model = page.getByTestId('errors-model')
   await expect(owner.locator('.banner-text')).toHaveText(['Error one', 'Error two'])
+  // The errors are an alert the form names as its description
+  const summaryId = await owner.locator('form').getAttribute('aria-describedby')
+  await expect(page.locator(`[id="${summaryId}"]`)).toHaveAttribute('role', 'alert')
+  await expect(page.locator(`[id="${summaryId}"]`)).toContainText('Error one')
 
   await owner.locator('.banner').filter({ hasText: 'Error one' }).click()
   await expect(model).toHaveText('Error two')

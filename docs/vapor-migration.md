@@ -1221,6 +1221,54 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
   Cleanup má 30 remountů na rodinu/variantu a stabilní DOM/listenery.
   Výkon je nadále smíšený proti stejnému optimalizovanému VDOM kódu; Nuxt root
   zůstává odložený. [Metoda, omezení a výsledky](research/vapor-performance.md).
+- [x] G11 — Crud, Form and Section on Tailwind 4 and `tv()` themes (2026-12-08), as in
+  gentl-solid (`formTheme`, `formControlsTheme`, `sectionTheme`). No behaviour was removed.
+  - **Breaking: `ui` is a map of class strings.** The `*Class` / `*Style` callbacks and
+    the `FORM_DEFAULT_PROPS`, `SECTION_DEFAULT_PROPS`, `CRUD_BTNS_DEFAULT_PROPS` and
+    `CRUD_EDIT_BTN_DEFAULT_PROPS` constants are gone. A class that conflicts with a
+    default replaces it (tailwind-merge), so `${defaults.all} !p-0` becomes `'p-0'`.
+    Inline styles go through `class` (`[--x:1px]`) or a wrapper.
+    - Form: `containerClass` → `base`, `contentClass` → `content`, `controlsClass` →
+      `controls`, `submitWrapperClass` → `submitWrapper`, `submitClass` → `submit`,
+      `cancelClass` → `cancel`; new `hint` (the shortcut badges) and `editWrapper` /
+      `edit` (forwarded to CrudEditBtn). The old presets: `submitWrapperClass`
+      `defaults.fullWidth` → `{ submitWrapper: 'ml-0 grow' }`; `submitClass`
+      `defaults.fullWidth` → `{ submit: 'w-auto grow' }`; `defaults.base` (no fixed
+      width) → `{ submit: 'w-auto' }`. A callback that returned its own string without
+      `defaults` replaced every default: write the overrides instead
+      (`{ content: 'static grid p-0' }` for a grid without the padding).
+    - The `#controls` slot still gets `ui`: it is now the class map.
+    - Section: `containerClass` → `base`, `titleClass` → `title`, `subtitleClass` →
+      `subtitle`, `contentClass` → `content`, `loadingClass` → `loading`; new `legend`.
+      The `#title` / `#subtitle` slots get `titleClass` / `subtitleClass` as resolved
+      strings and `ui` as the map; `titleStyle` / `subtitleStyle` are gone.
+    - CrudBtns: `containerClass` → `base`. CrudEditBtn: `wrapperClass` → `base`,
+      `btnClass` → `btn`, new `icon`.
+    - The Form's `errorsSectionProps.ui` is Section's map (default
+      `{ base: 'order-first gap-y-2' }`).
+  - **Breaking: hook classes became `data-*` attributes.** `.form`, `.form__content`,
+    `.form__controls`, `.is-controls-on-top`, `.form__controls-submit-wrapper`,
+    `.is-label-forced-visible` → `[data-slot="form"]` (with `data-editing`,
+    `data-label-forced-visible`), `[data-slot="content"]`, `[data-slot="controls"]`
+    (`data-position="top|bottom"`), `[data-slot="submit-wrapper"]`; the errors section is
+    `[data-slot="form-errors"]`. `.crud-btns` / `.has-labels` → `[data-slot="crud-btns"]`
+    / `[data-labels]`; `.crud-edit-btn__wrapper` → `[data-slot="edit-wrapper"]`
+    (the `.crud-edit-btn` class is gone). `.section`, `.is-dense`, `.section__title`,
+    `.section__subtitle`, `.section__content` → `[data-slot="section"]`, `[data-dense]`,
+    `[data-slot="subtitle"]`, `[data-slot="content"]`; the default title is a Heading
+    (`[data-slot="heading"]`), a `titleElement` gets `[data-slot="title"]`.
+  - CrudBtnArchive and CrudBtnDelete render their button in MenuConfirmation's
+    `#trigger` slot, so it carries `aria-haspopup` / `aria-expanded`. Each is now one root
+    (the confirmation), not a button plus a menu. CrudBtnDelete's `menuProps.ui` merges
+    over its `h-auto` panel.
+  - Accessibility: the Form's errors are an error summary (`role="alert"`) that the
+    `<form>` names in `aria-describedby` while it shows (an `aria-describedby` passed to
+    the Form replaces it); after a submit, the first `[aria-invalid="true"]` field takes
+    the focus unless the focus is already in one; `aria-busy` while loading. Pass
+    `aria-label` / `aria-labelledby` to a Form to make it a form landmark. Section has a
+    new `fieldset` prop: a `<fieldset>` whose `<legend>` holds the title, so the title
+    names the group of fields; `aria-busy` while loading. The CrudEditBtn transition uses
+    Tailwind transitions and stops under `prefers-reduced-motion`.
 
 Konkrétní důkazy pro uzavřené auditní body B–G jsou ve
 [závěrečném kontraktním záznamu](research/vapor-final-contract-audit.md#coverage-of-the-remaining-audit-gates)
