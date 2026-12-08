@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('Menu and Tooltip preserve declaration anchors and clean up retargeted listeners', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (message.type() === 'error' || /hydration/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/vapor-overlay-anchors')
   await expect(page.getByTestId('overlay-anchors')).toHaveAttribute('data-ready', 'true')
   const a = page.getByRole('button', { name: 'Menu A', exact: true })
@@ -81,20 +74,20 @@ test('Menu and Tooltip preserve declaration anchors and clean up retargeted list
   await expect(tooltip).toBeVisible()
   await tooltipB.dispatchEvent('mouseleave')
   await expect(tooltip).toHaveCount(0)
-  expect(errors).toEqual([])
 })
 
 test('closed overlay anchors render on the server without exposing content', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { javaScriptEnabled: false, baseURL })
   try {
     const page = await context.newPage()
-    const response = await page.goto('/vapor-overlay-anchors')
-    expect(response.status()).toBe(200)
+    await page.goto('/cs-CZ/vapor-overlay-anchors')
     await expect(page.getByTestId('overlay-anchors')).toHaveAttribute('data-ready', 'false')
     await expect(page.getByRole('button', { name: 'Menu A', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Tooltip A', exact: true })).toBeVisible()
     await expect(page.getByTestId('anchored-menu')).toHaveCount(0)
     await expect(page.getByTestId('anchored-tooltip')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Menu a Tooltip · anchors', exact: true }))
+      .toHaveAttribute('href', '/cs-CZ/vapor-overlay-anchors')
   } finally {
     await context.close()
   }

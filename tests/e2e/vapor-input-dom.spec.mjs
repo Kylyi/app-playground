@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('input DOM APIs, label alignment and file drop targets survive layout changes and remount', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (message.type() === 'error' || /hydration/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/vapor-input-dom')
   for (const id of ['native-input', 'native-textarea']) {
     const section = page.getByTestId(id)
@@ -53,15 +46,13 @@ test('input DOM APIs, label alignment and file drop targets survive layout chang
     await expect(page.getByTestId(id).locator('output')).toHaveText('dropped.txt')
     await transfer.dispose()
   }
-  expect(errors).toEqual([])
 })
 
 test('server renders labels and native input values without JavaScript', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { javaScriptEnabled: false })
   try {
     const page = await context.newPage()
-    const response = await page.goto(new URL('/vapor-input-dom', baseURL).href)
-    expect(response.status()).toBe(200)
+    await page.goto(new URL('/vapor-input-dom', baseURL).href)
     await expect(page.locator('#native-input')).toHaveValue('initial')
     await expect(page.locator('#native-textarea')).toHaveValue('notes')
     await expect(page.getByTestId('regular-input').locator('label')).toHaveAttribute('for', 'regular-input')

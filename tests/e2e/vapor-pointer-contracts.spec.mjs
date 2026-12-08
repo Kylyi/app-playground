@@ -4,42 +4,41 @@ import { expectSelectionCleared, expectSelectionDisabled } from './gesture-selec
 
 assertRendererDiagnostics(test)
 
-test('pen pointer cancellation releases movement and resize ownership', async ({ page }) => {
+test('pen and touch pointer cancellation releases movement and resize ownership', async ({ page }) => {
   await page.goto('/cs-CZ/vapor-element-movement')
   await expect(page.getByTestId('element-movement')).toHaveAttribute('data-ready', 'true')
-  for (const selector of ['[data-testid="move-handle"]', '.resize-handles__bottom-right']) {
-    const before = JSON.parse(await page.getByTestId('dimensions').textContent())
-    await page.locator(selector).evaluate(el => {
-      const box = el.getBoundingClientRect()
-      const point = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
-      const pointer = { pointerType: 'pen', pointerId: 7, button: 0, buttons: 1, bubbles: true }
-      el.dispatchEvent(new PointerEvent('pointerdown', { ...point, ...pointer }))
-      window.dispatchEvent(new PointerEvent('pointermove', {
-        ...pointer,
-        clientX: point.clientX + 60,
-        clientY: point.clientY + 40,
-      }))
-    })
-    await expectSelectionDisabled(page)
-    const field = selector.includes('move-handle') ? 'x' : 'w'
-    await expect.poll(async () => JSON.parse(await page.getByTestId('dimensions').textContent())[field])
-      .toBeGreaterThan(before[field] + 40)
-    await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointercancel', {
-      pointerType: 'pen',
-      pointerId: 7,
-      bubbles: true,
-    })))
-    await expectSelectionCleared(page)
-    const stopped = await page.getByTestId('dimensions').textContent()
-    await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointermove', {
-      pointerType: 'pen',
-      pointerId: 7,
-      buttons: 1,
-      clientX: 50,
-      clientY: 50,
-      bubbles: true,
-    })))
-    await expect(page.getByTestId('dimensions')).toHaveText(stopped)
+  for (const [pointerType, pointerId] of [['pen', 7], ['touch', 5]]) {
+    for (const selector of ['[data-testid="move-handle"]', '.resize-handles__bottom-right']) {
+      const before = JSON.parse(await page.getByTestId('dimensions').textContent())
+      await page.locator(selector).evaluate((el, pointer) => {
+        const box = el.getBoundingClientRect()
+        const point = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
+        el.dispatchEvent(new PointerEvent('pointerdown', { ...point, ...pointer }))
+        window.dispatchEvent(new PointerEvent('pointermove', {
+          ...pointer,
+          clientX: point.clientX + 60,
+          clientY: point.clientY + 40,
+        }))
+      }, { pointerType, pointerId, button: 0, buttons: 1, bubbles: true })
+      await expectSelectionDisabled(page)
+      const field = selector.includes('move-handle') ? 'x' : 'w'
+      await expect.poll(async () => JSON.parse(await page.getByTestId('dimensions').textContent())[field])
+        .toBeGreaterThan(before[field] + 40)
+      await page.evaluate(pointer => window.dispatchEvent(new PointerEvent('pointercancel', pointer)), {
+        pointerType,
+        pointerId,
+        bubbles: true,
+      })
+      await expectSelectionCleared(page)
+      const stopped = await page.getByTestId('dimensions').textContent()
+      // The sensor tracks this pointer id only, so the follow-up move uses the
+      // same id and gets a few frames to be sampled
+      await page.evaluate(async pointer => {
+        window.dispatchEvent(new PointerEvent('pointermove', { ...pointer, clientX: 50, clientY: 50 }))
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      }, { pointerType, pointerId, buttons: 1, bubbles: true })
+      await expect(page.getByTestId('dimensions')).toHaveText(stopped)
+    }
   }
 })
 

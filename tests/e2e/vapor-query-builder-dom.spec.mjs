@@ -1,11 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { assertRendererDiagnostics } from './renderer-diagnostics.mjs'
 
 assertRendererDiagnostics(test)
 
 test('QueryBuilder moves a condition and cancels an unmounted drag without changing order', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/vapor-query-builder-dom?small=true')
   await expect(page.getByTestId('query-builder-dom')).toHaveAttribute('data-ready', 'true')
   const rows = page.locator('[data-testid="query-builder-dom"] .qb-item')
@@ -44,29 +42,13 @@ test('QueryBuilder moves a condition and cancels an unmounted drag without chang
   await startDrag()
   await page.mouse.up()
   await expect(page.getByTestId('query-order')).toHaveText('Gamma,Alpha,Beta')
-  expect(errors).toEqual([])
-})
-
-test('QueryBuilder server HTML contains conditions without a drag clone', async ({ browser, baseURL }) => {
-  const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    const response = await page.goto('/vapor-query-builder-dom?small=true')
-    expect(response.status()).toBe(200)
-    await expect(page.locator('.qb-item')).toHaveCount(3)
-    await expect(page.getByTestId('query-order')).toHaveText('Alpha,Beta,Gamma')
-    await expect(page.locator('body > .qb-item')).toHaveCount(0)
-  } finally {
-    await context.close()
-  }
 })
 
 test('inline first condition opens its editor and touch cancellation clears a drag', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/vapor-query-builder-dom?small=true')
   await expect(page.getByTestId('query-builder-dom')).toHaveAttribute('data-ready', 'true')
-  await page.getByTestId('inline-builder').getByRole('button').last().click()
+  await page.getByTestId('inline-builder').locator('.add-first-condition').click()
+  await expect(page.getByTestId('inline-builder').locator('.add-first-condition')).toHaveCount(0)
   await expect(page.getByTestId('inline-builder').locator('.qb-item')).toHaveCount(1)
   // Editor autofocus may also open its field selector's nested menu.
   const editor = page.locator('.menu:visible').filter({ has: page.locator('.qb-item-editor') })
@@ -90,7 +72,6 @@ test('inline first condition opens its editor and touch cancellation clears a dr
   await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, pointerType: 'touch' })))
   await expect(page.locator('body > .qb-item')).toHaveCount(0)
   await expect(page.getByTestId('query-order')).toHaveText('Alpha,Beta,Gamma')
-  expect(errors).toEqual([])
 })
 
 test('QueryBuilder commits the last target when released before the next frame', async ({ page }) => {

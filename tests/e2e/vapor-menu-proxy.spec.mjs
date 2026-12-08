@@ -5,13 +5,6 @@ assertRendererDiagnostics(test)
 
 for (const mobile of [false, true]) {
   test(`MenuProxy preserves slot fallbacks and scoped hide (mobile=${mobile})`, async ({ page }) => {
-    const problems = []
-    page.on('pageerror', error => problems.push(error.message))
-    page.on('console', message => {
-      if (/hydration|no active component/i.test(message.text())) {
-        problems.push(message.text())
-      }
-    })
     if (mobile) {
       await page.setViewportSize({ width: 390, height: 844 })
     }
@@ -45,7 +38,6 @@ for (const mobile of [false, true]) {
     await expect(overlay).toContainText('Fallback title')
     await overlay.getByRole('button', { name: 'Close proxy content', exact: true }).click()
     await expect(overlay).toHaveCount(0)
-    expect(problems).toEqual([])
   })
 }
 

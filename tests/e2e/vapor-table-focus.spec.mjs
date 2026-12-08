@@ -4,8 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('cell editors focus with the cursor at the end across VDOM and Vapor mounts', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/cs-CZ/vapor-table-focus')
   await expect(page.getByTestId('table-focus')).toHaveAttribute('data-ready', 'true')
   await expect(page.locator('.table-loading')).toHaveCount(0)
@@ -23,36 +21,31 @@ test('cell editors focus with the cursor at the end across VDOM and Vapor mounts
     await page.keyboard.press('Escape')
     await expect(input).toHaveCount(0)
   }
-  expect(errors).toEqual([])
 })
 
-for (const [name, selector] of [['Table', '.filtering'], ['Pivot', '.pivot-filter-menu']]) {
-  test(`${name} focuses newly added filters without ref-array ordering`, async ({ page }) => {
-    const errors = []
-    page.on('pageerror', error => errors.push(error.message))
-    await page.goto('/cs-CZ/vapor-table-focus')
-    await expect(page.getByTestId('table-focus')).toHaveAttribute('data-ready', 'true')
-    await expect(page.locator('.table-loading')).toHaveCount(0)
-    const menu = page.locator(selector)
-    const trigger = page.locator(name === 'Table' ? '.filter-btn' : '.pivot .pivot-filter-btn').first()
-    const values = menu.locator('.qb-item__content-value input')
-    await trigger.click()
-    await expect(values).toHaveCount(1)
-    await expect(values.first()).toBeFocused()
-    await values.first().fill('Alpha')
-    await page.keyboard.press('Escape')
-    await trigger.click()
-    await expect(values.first()).toBeFocused()
-    await menu.getByRole('button', { name: /Přidat/i }).click()
-    await expect(values).toHaveCount(2)
-    await expect(values.last()).toBeFocused()
-    await values.last().fill('Bravo')
-    await expect(values.last()).toBeFocused()
-    await page.keyboard.press('Escape')
-    await expect(menu).toHaveCount(0)
-    expect(errors).toEqual([])
-  })
-}
+// The Table filter menu has the same checks in release-table-header-interactions
+test('Pivot focuses newly added filters without ref-array ordering', async ({ page }) => {
+  await page.goto('/cs-CZ/vapor-table-focus')
+  await expect(page.getByTestId('table-focus')).toHaveAttribute('data-ready', 'true')
+  await expect(page.locator('.table-loading')).toHaveCount(0)
+  const menu = page.locator('.pivot-filter-menu')
+  const trigger = page.locator('.pivot .pivot-filter-btn').first()
+  const values = menu.locator('.qb-item__content-value input')
+  await trigger.click()
+  await expect(values).toHaveCount(1)
+  await expect(values.first()).toBeFocused()
+  await values.first().fill('Alpha')
+  await page.keyboard.press('Escape')
+  await trigger.click()
+  await expect(values.first()).toBeFocused()
+  await menu.getByRole('button', { name: /Přidat/i }).click()
+  await expect(values).toHaveCount(2)
+  await expect(values.last()).toBeFocused()
+  await values.last().fill('Bravo')
+  await expect(values.last()).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+})
 
 test('focus example renders SSR without creating editors or filters', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })

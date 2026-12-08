@@ -5,13 +5,6 @@ assertRendererDiagnostics(test)
 
 for (const mobile of [false, true]) {
   test(`FileStringPreview confirms removal and updates file actions (mobile=${mobile})`, async ({ page }) => {
-    const problems = []
-    page.on('pageerror', error => problems.push(error.message))
-    page.on('console', message => {
-      if (/hydration|no active component/i.test(message.text())) {
-        problems.push(message.text())
-      }
-    })
     if (mobile) {
       await page.setViewportSize({ width: 390, height: 844 })
     }
@@ -21,6 +14,7 @@ for (const mobile of [false, true]) {
     const remove = preview.locator('.file-preview--header button')
     const confirm = page.locator('[data-cy="confirm-delete"]')
     await expect.poll(() => preview.locator('img').evaluate(el => el.naturalWidth)).toBeGreaterThan(0)
+    await expect(remove).toHaveAccessibleName('Odebrat soubor')
     await remove.click()
     await expect(confirm).toBeVisible()
     await confirm.focus()
@@ -58,7 +52,6 @@ for (const mobile of [false, true]) {
     await confirm.focus()
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('string-preview-removed')).toHaveText('2')
-    expect(problems).toEqual([])
   })
 }
 

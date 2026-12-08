@@ -1,7 +1,10 @@
 <script setup lang="ts" vapor>
 import IconRenderer from '#layers/ui/app/components/Icon/IconRenderer.vue'
+import { onVaporServerPrefetch } from '#layers/ui/app/functions/on-vapor-server-prefetch'
 
 const { data: names } = useFetch('/api/playground/runtime-icons')
+// useFetch is a useId() boundary on the server only; mark it here too.
+onVaporServerPrefetch()
 const slowMode = useRoute().query.mode === 'slow'
 const ready = ref(false)
 const mounted = ref(true)

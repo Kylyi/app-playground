@@ -1,0 +1,3 @@
+<template>
+  <ReleasePivotInteractions />
+</template>

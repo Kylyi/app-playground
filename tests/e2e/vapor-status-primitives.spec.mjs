@@ -4,14 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('status primitives preserve loading and dismiss states across remount', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
-
   await page.goto('/cs-CZ/vapor-status-primitives')
   await expect(page.getByTestId('status-primitives-example')).toHaveAttribute('data-ready', 'true')
   await expect(page.getByTestId('status-page-loading')).toBeVisible()
@@ -28,7 +20,6 @@ test('status primitives preserve loading and dismiss states across remount', asy
   await expect(page.getByTestId('status-too-many-rows')).toBeVisible()
   await expect(page.getByTestId('status-tree-loading')).toBeVisible()
   await expect(page.getByTestId('status-tree-empty')).toHaveText('Žádná data')
-  expect(problems).toEqual([])
 })
 
 test('status primitives and localized navigation render during SSR', async ({ browser, baseURL }) => {

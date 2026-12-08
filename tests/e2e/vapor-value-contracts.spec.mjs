@@ -4,6 +4,17 @@ import { captureState } from '../visual/capture-state.mjs'
 
 assertRendererDiagnostics(test)
 
+function miniCardParts(page) {
+  const card = page.getByTestId('mini-card')
+
+  return {
+    label: card.locator('.value-container-card-label'),
+    // The current value is the modified one; it holds the history button
+    current: card.locator('.value-container-card__value.is-modified'),
+    previous: card.locator('.value-container-card__value:not(.is-modified)'),
+  }
+}
+
 test('List initially focuses a selected numeric zero and keeps keyboard selection after remount', async ({ page }) => {
   await page.goto('/cs-CZ/vapor-value-contracts')
   await expect(page.getByTestId('value-contracts')).toHaveAttribute('data-ready', 'true')
@@ -23,8 +34,12 @@ test('multi Selector retains numeric zero chips across both layouts, removal and
   await expect(page.getByTestId('value-contracts')).toHaveAttribute('data-ready', 'true')
   const selector = page.getByTestId('zero-selector')
   await expect(selector.locator('.chip')).toContainText('Zero item')
+  await expect(selector.locator('.selector__inner .chip')).toHaveCount(1)
+  await expect(selector.locator('.scroller-horizontal')).toHaveCount(0)
   await page.getByRole('button', { name: 'Toggle chip scroller', exact: true }).click()
-  await expect(selector.locator('.chip')).toContainText('Zero item')
+  // The chips move from the wrapping ScrollArea into the HorizontalScroller
+  await expect(selector.locator('.scroller-horizontal .chip')).toContainText('Zero item')
+  await expect(selector.locator('.selector__inner')).toHaveCount(0)
   await selector.locator('.chip').getByRole('button').click()
   await expect(selector.locator('.chip')).toHaveCount(0)
   await page.getByRole('button', { name: 'Restore zero chip', exact: true }).click()
@@ -39,18 +54,31 @@ test('MiniCard and InputBlock preserve fallback, custom readonly slots and edita
   const target = page.getByTestId('value-contracts')
   await expect(target).toHaveAttribute('data-ready', 'true')
   const readonly = page.locator('[data-testid="input-block"].input-block__readonly')
+  const card = miniCardParts(page)
   await expect(readonly).toContainText('Current')
-  await expect(page.getByTestId('mini-card')).toContainText('Previous')
+  await expect(card.label).toHaveText('Mini card')
+  await expect(card.current).toHaveText('Current')
+  await expect(card.previous).toHaveText('Previous')
   await expect(page.locator('[data-testid="custom-input-block"].input-block__readonly')).toContainText('Custom: Current')
   await captureState({ page, testInfo, target, state: 'values-readonly', families: ['Card', 'InputBlock'] })
-  await page.getByTestId('mini-card').getByRole('button').click()
+  // The history button is named, and its menu shows the original value
+  await card.current.getByRole('button', { name: 'Současná hodnota', exact: true }).click()
   await expect(page.locator('.menu')).toContainText('Original')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Empty value', exact: true }).click()
   await expect(readonly).toContainText('Empty')
+  await expect(card.current).toHaveText('Empty')
   await page.getByRole('button', { name: 'Zero value', exact: true }).click()
   await expect(readonly).toContainText('0')
-  await expect(page.getByTestId('mini-card')).toContainText('0')
+  await expect(card.current).toHaveText('0')
+  await expect(card.label).toHaveText('Mini card')
+  await expect(card.previous).toHaveText('Previous')
+  // A numeric zero stays visible when the card mounts with it
+  await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
+  await expect(page.getByTestId('value-contracts-owner')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
+  await expect(card.current).toHaveText('0')
+  await expect(card.label).toHaveText('Mini card')
   await page.getByRole('button', { name: 'Toggle editable', exact: true }).click()
   await page.getByTestId('block-editor').fill('Edited')
   await expect(page.getByTestId('custom-block-editor')).toBeVisible()
@@ -116,7 +144,11 @@ test('value contracts render fallback values and localized navigation without Ja
     const page = await context.newPage()
     await page.goto('/cs-CZ/vapor-value-contracts')
     await expect(page.locator('[data-testid="input-block"].input-block__readonly')).toContainText('Current')
-    await expect(page.getByTestId('mini-card')).toContainText('Previous')
+    const card = miniCardParts(page)
+    await expect(card.label).toHaveText('Mini card')
+    await expect(card.current).toHaveText('Current')
+    await expect(card.previous).toHaveText('Previous')
+    await expect(card.current.getByRole('button', { name: 'Současná hodnota', exact: true })).toBeVisible()
     await expect(page.getByTestId('month-value')).toHaveText('2026-12')
     // The mobile navigation is inert until the client mounts. Its SSR href
     // must still be localized when JavaScript is disabled.

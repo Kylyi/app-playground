@@ -1,4 +1,6 @@
 <script setup lang="ts" vapor>
+// Table passes these to every cell editor; declare them to keep them off <input>.
+defineProps<{ size?: string, noBorder?: boolean, grow?: boolean }>()
 const model = defineModel<string>()
 const input = useTemplateRef<HTMLInputElement>('input')
 defineExpose({

@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('DynamicInput forwards conditional scoped slots and preserves its public input API', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-dynamic-input')
   await expect(page.getByTestId('dynamic-input-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('dynamic-input-field')
@@ -44,7 +37,6 @@ test('DynamicInput forwards conditional scoped slots and preserves its public in
   await page.getByRole('button', { name: 'Toggle input owner', exact: true }).click()
   await page.getByRole('button', { name: 'Focus input', exact: true }).click()
   await expect(input).toBeFocused()
-  expect(problems).toEqual([])
 })
 
 test('DynamicInput renders SSR without phantom slots and has localized navigation', async ({ browser, baseURL }) => {

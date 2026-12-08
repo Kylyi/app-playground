@@ -76,7 +76,6 @@ onMounted(() => ready.value = true)
         v-if="visible"
         ref="input"
         v-model="model"
-        :has-copy-btn="false"
         layout="regular"
         placeholder="Search value"
         tooltip="Default search help"

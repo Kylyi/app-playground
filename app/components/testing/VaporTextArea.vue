@@ -9,6 +9,9 @@ const readonlyMode = ref(false)
 const route = useRoute()
 const autogrow = computed(() => route.query.autogrow !== 'false')
 const clearCount = ref(0)
+// `?mask=true` routes edits through a pattern mask and counts model updates
+const mask = route.query.mask === 'true' ? { mask: /.*/ } : undefined
+const updates = ref(0)
 const input = ref<ITextAreaExpose>()
 
 onMounted(() => ready.value = true)
@@ -97,7 +100,9 @@ onMounted(() => ready.value = true)
       label="Area"
       placeholder="Area value"
       layout="regular"
+      :mask
       @clear="clearCount++"
+      @update:model-value="updates++"
     >
       <template
         v-if="slotsVisible"
@@ -154,6 +159,7 @@ onMounted(() => ready.value = true)
       </template>
     </TextArea>
     <output data-testid="text-area-events">{{ clearCount }}</output>
+    <output data-testid="text-area-updates">{{ updates }}</output>
     <output
       data-example-output
       data-testid="text-area-value"

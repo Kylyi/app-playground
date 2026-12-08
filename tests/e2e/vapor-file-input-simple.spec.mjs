@@ -5,15 +5,8 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('FileInputSimple owns chooser clicks and uses explicit focus across scroller changes', async ({ page }) => {
-  const problems = []
   const choosers = []
   page.on('filechooser', chooser => choosers.push(chooser))
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-file-input-simple')
   await expect(page.getByTestId('file-simple-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('file-simple-field')
@@ -34,8 +27,12 @@ test('FileInputSimple owns chooser clicks and uses explicit focus across scrolle
     for (const mode of ['readonly', 'disabled']) {
       await page.getByRole('button', { name: `Toggle ${mode}`, exact: true }).click()
       await expect(field.locator('.chip').getByRole('button')).toHaveCount(0)
-      await expect(field.getByRole('button', { name: 'i-material-symbols:attachment', exact: true })).toBeDisabled()
+      await expect(field.getByRole('button', { name: 'Přidat soubor', exact: true })).toBeDisabled()
       await control.click({ position: { x: 4, y: 4 } })
+      // A round trip after the click delivers any chooser it opened; only the
+      // append-button chooser of this iteration may have been counted.
+      await page.evaluate(() => new Promise(requestAnimationFrame))
+      expect(choosers, `${mode} control click must not open a chooser`).toHaveLength(index * 3 + 1)
       await page.getByRole('button', { name: `Toggle ${mode}`, exact: true }).click()
     }
     const inner = field.locator(index ? '.scroller-horizontal > .content' : '.file-input-simple__inner')
@@ -59,7 +56,6 @@ test('FileInputSimple owns chooser clicks and uses explicit focus across scrolle
   await expect(control).toBeFocused()
   await expect(field.locator('.chip')).toContainText('content.txt')
   expect(choosers).toHaveLength(6)
-  expect(problems).toEqual([])
 })
 
 test('FileInputSimple renders its placeholder and localized navigation during SSR', async ({ browser, baseURL }) => {

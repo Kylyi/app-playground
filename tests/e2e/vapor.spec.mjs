@@ -4,27 +4,11 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 
 assertRendererDiagnostics(test)
 
-const browserErrors = new WeakMap()
-test.beforeEach(async ({ page }) => {
-  const errors = []
-  browserErrors.set(page, errors)
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (message.type() === 'error' || (message.type() === 'warning' && /hydration/i.test(message.text()))) {
-      errors.push(message.text())
-    }
-  })
-})
-test.afterEach(async ({ page }) => {
-  expect(browserErrors.get(page), 'Browser errors and hydration warnings').toEqual([])
-})
-
 test('server renders content with JavaScript disabled', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { javaScriptEnabled: false })
   try {
     const page = await context.newPage()
-    const response = await page.goto(new URL('/vapor', baseURL).href)
-    expect(response.status()).toBe(200)
+    await page.goto(new URL('/vapor', baseURL).href)
     await expect(page.getByTestId('vapor-probe')).toHaveAttribute('data-runtime', 'pending')
     await expect(page.getByTestId('vapor-count')).toHaveText('Count: 0; doubled: 0')
     await expect(page.getByTestId('interop-slot')).toHaveText('VDOM slot count: 0')

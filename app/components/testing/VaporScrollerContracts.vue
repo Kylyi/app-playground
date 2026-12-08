@@ -60,6 +60,29 @@ async function measureNow() {
   measuredOffset.value = Number(next?.style.getPropertyValue('--translateY'))
 }
 
+// The template ref is null once the owner unmounts; keep the disposed
+// instance so the API can still be called on it
+let retained: typeof primary.value
+const hasRetained = ref(false)
+
+function toggleOwner() {
+  if (mounted.value) {
+    retained = primary.value
+    hasRetained.value = typeof retained?.triggerScrollEvent === 'function'
+  }
+  mounted.value = !mounted.value
+}
+
+// Vue drops emits from an unmounted instance by itself; the returned range
+// shows whether the scroller's own disposal guard stops the work
+function callDisposed() {
+  retained?.triggerScrollEvent()
+  retained?.rerender()
+  retained?.scrollTo(60)
+  const result = retained?.renderOnlyVisible(false, { firstIdx: 2, lastIdx: 4 })
+  rendered.value = JSON.stringify({ disposedRows: result?.rows.length ?? null })
+}
+
 function clearTall() {
   rowHeight.value = 72
   expanded.value = false
@@ -168,9 +191,15 @@ onMounted(() => ready.value = true)
       </button>
       <button
         data-example-control
-        @click="mounted = !mounted"
+        @click="toggleOwner"
       >
         Contract toggle owner
+      </button>
+      <button
+        data-example-control
+        @click="callDisposed"
+      >
+        Contract call disposed
       </button>
       <button
         data-example-control
@@ -242,6 +271,11 @@ onMounted(() => ready.value = true)
       data-testid="contract-measured"
       aria-label="Synchronous measurement"
     >{{ measuredOffset }}</output>
+    <output
+      data-example-output
+      data-testid="contract-retained"
+      aria-label="Retained disposed instance"
+    >{{ hasRetained }}</output>
     <output
       data-example-output
       data-testid="contract-dimensions"

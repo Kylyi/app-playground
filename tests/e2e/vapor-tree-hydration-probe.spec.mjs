@@ -5,14 +5,6 @@ assertRendererDiagnostics(test)
 
 for (const provided of [false, true]) {
   test(`native forwarded slot hydrates without warnings (provided=${provided})`, async ({ page }) => {
-    const warnings = []
-    const errors = []
-    page.on('pageerror', error => errors.push(error.message))
-    page.on('console', message => {
-      if (/\[Vue warn\]: Hydration|Hydration completed|no active component|no.*Suspense.*boundary/i.test(message.text())) {
-        warnings.push(message.text())
-      }
-    })
     await page.goto(`/cs-CZ/vapor-tree-hydration-probe${provided ? '?mode=provided' : ''}`)
     const probe = page.getByTestId('hydration-probe')
     await expect(probe).toHaveAttribute('data-ready', 'true')
@@ -20,8 +12,6 @@ for (const provided of [false, true]) {
     await expect(probe.getByText('Provided content', { exact: true })).toHaveCount(provided ? 1 : 0)
     await probe.getByRole('button', { name: 'Following sibling', exact: true }).click()
     await expect(page.getByTestId('hydration-probe-clicks')).toHaveText('1')
-    expect(errors).toEqual([])
-    expect(warnings).toEqual([])
   })
 }
 

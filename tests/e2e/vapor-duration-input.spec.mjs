@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('DurationInput preserves milliseconds, scoped slots and public input methods', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-duration-input')
   await expect(page.getByTestId('duration-input-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('duration-input-field')
@@ -62,7 +55,6 @@ test('DurationInput preserves milliseconds, scoped slots and public input method
   await page.getByRole('button', { name: 'Focus input', exact: true }).click()
   await expect(input).toBeFocused()
   await expect(input).toHaveValue('3')
-  expect(problems).toEqual([])
 })
 
 test('DurationInput renders its default label and units in SSR with localized navigation', async ({ browser, baseURL }) => {

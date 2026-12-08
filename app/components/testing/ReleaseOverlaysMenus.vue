@@ -1,0 +1,238 @@
+<script setup lang="ts" vapor>
+const ready = ref(false)
+const allowClose = ref(false)
+const guardedOpen = ref(false)
+const guardCalls = ref(0)
+const persistentOpen = ref(false)
+const dialogOpen = ref(false)
+const confirmations = ref(0)
+
+function guardClose() {
+  guardCalls.value++
+
+  return allowClose.value
+}
+
+onMounted(() => ready.value = true)
+</script>
+
+<template>
+  <section
+    data-testid="release-overlays-menus"
+    :data-ready="ready"
+    p="4"
+  >
+    <p>
+      Menu, MenuConfirmation a Dialog: strážce zavření, persistent, cover, vh výška, no-close a přeposílané props.
+    </p>
+
+    <!-- Guarded menu: the trigger and Escape must go through `beforeHideFnc` -->
+    <div
+      flex="~ gap-4 items-center"
+      m="y-4"
+    >
+      <button
+        data-example-control
+        data-testid="release-guarded-trigger"
+      >
+        Guarded trigger
+        <Menu
+          v-model="guardedOpen"
+          :before-hide-fnc="guardClose"
+          no-overlay
+          no-uplift
+          no-transition
+          data-testid="release-guarded-menu"
+        >
+          <button
+            data-example-control
+            data-testid="release-guarded-inside"
+          >
+            Inside guarded
+          </button>
+        </Menu>
+      </button>
+      <label>
+        <input
+          v-model="allowClose"
+          type="checkbox"
+        >
+        Allow close
+      </label>
+      <output
+        data-example-output
+        aria-label="Guarded state"
+        data-testid="release-guarded-state"
+      >{{ JSON.stringify({ open: guardedOpen, calls: guardCalls }) }}</output>
+    </div>
+
+    <!-- Persistent menu -->
+    <div
+      flex="~ gap-4 items-center"
+      m="y-4"
+    >
+      <button
+        data-example-control
+        data-testid="release-persistent-trigger"
+      >
+        Persistent trigger
+        <Menu
+          v-model="persistentOpen"
+          persistent
+          no-overlay
+          no-uplift
+          no-transition
+          data-testid="release-persistent-menu"
+        >
+          <button
+            data-example-control
+            data-testid="release-persistent-inside"
+          >
+            Inside persistent
+          </button>
+        </Menu>
+      </button>
+      <output
+        data-example-output
+        aria-label="Persistent state"
+        data-testid="release-persistent-state"
+      >{{ persistentOpen }}</output>
+    </div>
+
+    <!-- vh max height: 50vh must cap the menu below the available height -->
+    <div m="y-4">
+      <button
+        data-example-control
+        data-testid="release-vh-trigger"
+      >
+        Vh trigger
+        <Menu
+          max-height="50vh"
+          no-overlay
+          no-uplift
+          no-transition
+          data-testid="release-vh-menu"
+        >
+          <div h="[1500px]">
+            Tall content
+          </div>
+        </Menu>
+      </button>
+    </div>
+
+    <!-- Menu with a title and no-close: no close button in its header -->
+    <div m="y-4">
+      <button
+        data-example-control
+        data-testid="release-no-close-trigger"
+      >
+        No-close trigger
+        <Menu
+          title="No-close menu"
+          no-close
+          no-overlay
+          no-uplift
+          no-transition
+          data-testid="release-no-close-menu"
+        >
+          <p>No close button</p>
+        </Menu>
+      </button>
+      <button
+        data-example-control
+        data-testid="release-closable-trigger"
+      >
+        Closable trigger
+        <Menu
+          title="Closable menu"
+          no-overlay
+          no-uplift
+          no-transition
+          data-testid="release-closable-menu"
+        >
+          <p>Header close button</p>
+        </Menu>
+      </button>
+    </div>
+
+    <!-- MenuConfirmation forwards declared Menu props (trigger, noClose) -->
+    <div
+      flex="~ gap-4 items-center"
+      m="y-4"
+    >
+      <button
+        data-example-control
+        data-testid="release-confirmation-trigger"
+      >
+        Context confirmation
+        <MenuConfirmation
+          trigger="contextmenu"
+          no-close
+          no-transition
+          no-uplift
+          confirmation-text="Confirm from context menu"
+          data-testid="release-confirmation-menu"
+          @ok="confirmations++"
+        />
+      </button>
+      <output
+        data-example-output
+        aria-label="Confirmations"
+        data-testid="release-confirmation-count"
+      >{{ confirmations }}</output>
+    </div>
+
+    <!-- Persistent dialog: bouncing must not stack animationend listeners -->
+    <div m="y-4">
+      <button
+        data-example-control
+        @click="dialogOpen = true"
+      >
+        Open persistent dialog
+      </button>
+      <Dialog
+        v-model="dialogOpen"
+        manual
+        persistent
+        no-transition
+        title="Persistent dialog"
+        data-testid="release-persistent-dialog"
+      >
+        <button
+          data-example-control
+          @click="dialogOpen = false"
+        >
+          Close persistent dialog
+        </button>
+      </Dialog>
+    </div>
+
+    <!-- Cover with an explicit top placement, far from the viewport edges -->
+    <div
+      flex="~ justify-center"
+      p="y-60"
+    >
+      <button
+        data-example-control
+        data-testid="release-cover-trigger"
+        h="10"
+        w="40"
+      >
+        Cover trigger
+        <Menu
+          cover
+          placement="top"
+          no-arrow
+          no-overlay
+          no-uplift
+          no-transition
+          data-testid="release-cover-menu"
+        >
+          <div h="20">
+            Cover content
+          </div>
+        </Menu>
+      </button>
+    </div>
+  </section>
+</template>

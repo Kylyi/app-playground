@@ -16,8 +16,6 @@ function pasteText(input, text) {
 }
 
 test('XS cells defer edits, discard drafts and commit once on Enter then blur', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/cs-CZ/vapor-number-input?mode=cell')
   await expect(page.getByTestId('number-input-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('number-input-field')
@@ -36,12 +34,81 @@ test('XS cells defer edits, discard drafts and commit once on Enter then blur', 
   await expect(page.getByTestId('number-input-updates')).toHaveText('1')
   await expect(page.getByRole('link', { name: 'NumberInput · buňka XS', exact: true }))
     .toHaveAttribute('href', '/cs-CZ/vapor-number-input?mode=cell')
-  expect(errors).toEqual([])
+})
+
+test('NumberInput without an update listener keeps edits local until the parent sets a value', async ({ page }) => {
+  await page.goto('/cs-CZ/vapor-number-input?mode=local')
+  await expect(page.getByTestId('number-input-example')).toHaveAttribute('data-ready', 'true')
+  const models = page.getByTestId('number-input-local-models')
+
+  for (const testId of ['number-input-local-empty', 'number-input-local-initial']) {
+    const input = page.getByTestId(testId).locator('input')
+    await input.fill('34')
+    await expect(input).toHaveValue('34')
+  }
+  // Neither edit reached the parent, which still holds no value and 12
+  await expect(models).toHaveText('{"initial":12}')
+
+  // A parent value replaces the local edit, and a later edit stays local again
+  await page.getByRole('button', { name: 'Set local 56', exact: true }).click()
+  for (const testId of ['number-input-local-empty', 'number-input-local-initial']) {
+    const input = page.getByTestId(testId).locator('input')
+    await expect(input).toHaveValue('56')
+    await input.fill('78')
+    await expect(input).toHaveValue('78')
+  }
+  await expect(models).toHaveText('{"empty":56,"initial":56}')
+
+  // Unsetting the parent value clears both fields
+  await page.getByRole('button', { name: 'Unset local', exact: true }).click()
+  await expect(page.getByTestId('number-input-local-empty').locator('input')).toHaveValue('')
+  await expect(page.getByTestId('number-input-local-initial').locator('input')).toHaveValue('')
+})
+
+test('NumberInput emits an edit once and keeps it shown while the parent rejects it', async ({ page }) => {
+  await page.goto('/cs-CZ/vapor-number-input?mode=rejecting')
+  await expect(page.getByTestId('number-input-example')).toHaveAttribute('data-ready', 'true')
+  const input = page.getByTestId('number-input-field').locator('input')
+  const value = page.getByTestId('number-input-value')
+  const updates = page.getByTestId('number-input-updates')
+  await expect(input).toHaveValue('12')
+
+  await input.fill('34')
+  await expect(updates).toHaveText('1')
+  await expect(input).toHaveValue('34')
+  await expect(value).toHaveText('12')
+
+  // The parent echoing the shown value does not emit it again
+  await page.getByRole('button', { name: 'Set 34', exact: true }).click()
+  await expect(value).toHaveText('34')
+  await expect(input).toHaveValue('34')
+  await page.getByRole('button', { name: 'Set 56', exact: true }).click()
+  await expect(input).toHaveValue('56')
+  await expect(updates).toHaveText('1')
+})
+
+test('NumberInput shows an external zero, clears on an external null and emits a pasted zero once', async ({ page }) => {
+  await page.goto('/cs-CZ/vapor-number-input')
+  await expect(page.getByTestId('number-input-example')).toHaveAttribute('data-ready', 'true')
+  const input = page.getByTestId('number-input-field').locator('input')
+  const value = page.getByTestId('number-input-value')
+  const updates = page.getByTestId('number-input-updates')
+
+  await page.getByRole('button', { name: 'Set empty', exact: true }).click()
+  await expect(input).toHaveValue('')
+  await page.getByRole('button', { name: 'Set zero', exact: true }).click()
+  await expect(input).toHaveValue('0')
+  await page.getByRole('button', { name: 'Set empty', exact: true }).click()
+  await expect(input).toHaveValue('')
+  await expect(value).toHaveText('empty')
+
+  await pasteText(input, '0')
+  await expect(input).toHaveValue('0')
+  await expect(value).toHaveText('0')
+  await expect(updates).toHaveText('1')
 })
 
 test('exact numbers preserve tiny and large values across typing, paste and remount', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/cs-CZ/vapor-number-input?mode=exact')
   await expect(page.getByTestId('number-input-example')).toHaveAttribute('data-ready', 'true')
   const input = page.getByTestId('number-input-field').locator('input')
@@ -55,7 +122,6 @@ test('exact numbers preserve tiny and large values across typing, paste and remo
   await expect(input).toHaveValue('2.5e-21')
   await expect(page.getByRole('link', { name: 'NumberInput · přesná čísla', exact: true }))
     .toHaveAttribute('href', '/cs-CZ/vapor-number-input?mode=exact')
-  expect(errors).toEqual([])
 })
 
 test('exact numbers and the cell variant render during SSR', async ({ browser, baseURL }) => {
@@ -73,13 +139,6 @@ test('exact numbers and the cell variant render during SSR', async ({ browser, b
 })
 
 test('NumberInput preserves masking, step controls, scoped slots and public methods', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-number-input')
   await expect(page.getByTestId('number-input-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('number-input-field')
@@ -121,7 +180,6 @@ test('NumberInput preserves masking, step controls, scoped slots and public meth
   await page.getByRole('button', { name: 'Focus input', exact: true }).click()
   await expect(input).toBeFocused()
   await expect(input).toHaveValue('7,5')
-  expect(problems).toEqual([])
 })
 
 test('NumberInput renders localized numeric value and navigation during SSR', async ({ browser, baseURL }) => {
@@ -141,8 +199,6 @@ test('NumberInput renders localized numeric value and navigation during SSR', as
 })
 
 test('NumberInputStep repeats while held and releases listeners when cancelled or unmounted', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
   const startedAt = new Date()
   await page.clock.install({ time: startedAt })
   await page.goto('/cs-CZ/vapor-number-input')
@@ -212,5 +268,4 @@ test('NumberInputStep repeats while held and releases listeners when cancelled o
   await expect(value).toHaveText('13')
   expect(await page.evaluate(() => window.stepSubscriptionCount())).toBe(0)
   await page.clock.resume()
-  expect(problems).toEqual([])
 })

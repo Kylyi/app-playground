@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { expectContiguousRows } from './virtual-rows.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -42,13 +43,6 @@ test('the default SSR estimate hydrates and client remounts fill resized and hid
 })
 
 test('a VDOM root owner receives the Vapor viewport attrs, DOM ref and scroll API', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-virtual-scroller?mode=vdom')
   const viewport = page.getByTestId('mixed-scroller')
   await expect(viewport).toHaveAttribute('data-ready', 'true')
@@ -73,17 +67,9 @@ test('a VDOM root owner receives the Vapor viewport attrs, DOM ref and scroll AP
   await expect(viewport).toHaveCount(0)
   await page.getByRole('button', { name: 'Toggle virtual owner', exact: true }).click()
   await expect(viewport).toHaveAttribute('data-element-matches', 'true')
-  expect(problems).toEqual([])
 })
 
 test('virtual rows measure growth and shrink without affecting another scroller', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (/hydration.*mismatch/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-virtual-scroller')
   await expect(page.getByTestId('virtual-example')).toHaveAttribute('data-ready', 'true')
   const primary = page.getByTestId('primary-scroller')
@@ -109,6 +95,12 @@ test('virtual rows measure growth and shrink without affecting another scroller'
   await expect(row(primary, 0)).toHaveCount(0)
   await page.getByRole('button', { name: 'Clear rendered rows', exact: true }).click()
   await expect(primary.locator('.virtual-scroll__row')).toHaveCount(0)
+  // Rendering only the viewport after a clear renders its rows again, without gaps
+  await page.getByRole('button', { name: 'Render viewport only', exact: true }).click()
+  await expect(row(primary, 60)).toBeVisible()
+  await expectContiguousRows(primary)
+  await page.getByRole('button', { name: 'Clear rendered rows', exact: true }).click()
+  await expect(primary.locator('.virtual-scroll__row')).toHaveCount(0)
   await page.getByRole('button', { name: 'Rerender rows', exact: true }).click()
   await expect(row(primary, 60)).toBeVisible()
   await page.getByRole('button', { name: 'Toggle heights', exact: true }).click()
@@ -129,7 +121,6 @@ test('virtual rows measure growth and shrink without affecting another scroller'
   await page.getByRole('button', { name: 'Toggle heights', exact: true }).click()
   await page.getByRole('button', { name: 'Toggle virtual owner', exact: true }).click()
   await expect(row(primary, 0)).toHaveCSS('height', '32px')
-  expect(errors).toEqual([])
 })
 
 test('virtual scroller SSR and small-list fallback preserve slots and navigation', async ({ browser, baseURL }) => {

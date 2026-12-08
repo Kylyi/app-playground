@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('programmatic dialog host preserves context, slots and independent close handles', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-programmatic-dialog')
   await expect(page.getByTestId('programmatic-dialog')).toHaveAttribute('data-ready', 'true')
   const dialogs = page.locator('.dialog__wrapper')
@@ -43,7 +36,6 @@ test('programmatic dialog host preserves context, slots and independent close ha
   await dialogs.getByRole('button', { name: 'Close legacy header', exact: true }).click()
   await expect(dialogs).toHaveCount(0)
   await expect(page.getByTestId('hidden-count')).toHaveText('4')
-  expect(problems).toEqual([])
 })
 
 test('owner disposal removes open dialogs and can mount again', async ({ page }) => {

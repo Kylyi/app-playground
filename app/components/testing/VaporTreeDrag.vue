@@ -9,6 +9,24 @@ const restricted = route.query.mode === 'restricted'
 const controls = route.query.controls === 'true'
 const numericIds = route.query.ids === 'numeric'
 const external = route.query.external === 'true'
+// Annotated, so the config type must accept the app's aria-label without a cast
+const ariaCollapseConfig: ITreeProps<Node>['collapseConfig'] = { btnProps: { 'aria-label': 'Rozbalení uzlu' } }
+// A consumer-named collapse button (by its label, tooltip or aria-label) keeps that name
+const collapseConfig = computed<ITreeProps<Node>['collapseConfig']>(() => {
+  if (route.query.collapse === 'label') {
+    return { btnProps: { label: 'Větev' } }
+  }
+
+  if (route.query.collapse === 'tooltip') {
+    return { btnProps: { tooltip: { label: 'Přepnout větev' } } }
+  }
+
+  if (route.query.collapse === 'aria') {
+    return ariaCollapseConfig
+  }
+
+  return undefined
+})
 const outsideEvents = ref<{ phase: string, id: string | number, x: number, y: number }[]>([])
 const nodes = ref<Node[]>(controls
   ? [
@@ -82,6 +100,7 @@ onMounted(() => ready.value = true)
       :sorting-config="{ enabled: false }"
       :search-config="{ enabled: controls, includeInSearch: true, keepParents: true }"
       :actions-config="{ enabled: controls }"
+      :collapse-config
       :selection-config="{ enabled: controls, multi: true, emitKey: true }"
       :scroller-config="{ rowHeight: 36 }"
       :ui="{

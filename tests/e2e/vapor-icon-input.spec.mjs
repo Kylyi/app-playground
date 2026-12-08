@@ -5,13 +5,6 @@ assertRendererDiagnostics(test)
 
 for (const mobile of [false, true]) {
   test(`IconInput keeps its model, picker and public methods working (mobile=${mobile})`, async ({ page }) => {
-    const problems = []
-    page.on('pageerror', error => problems.push(error.message))
-    page.on('console', message => {
-      if (/hydration|no active component/i.test(message.text())) {
-        problems.push(message.text())
-      }
-    })
     await page.route('https://api.iconify.design/search?*', route => route.fulfill({ json: { icons: ['carbon:search', 'carbon:close'] } }))
     if (mobile) {
       await page.setViewportSize({ width: 390, height: 844 })
@@ -34,6 +27,7 @@ for (const mobile of [false, true]) {
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Blur input', exact: true }).click()
     await expect(input).not.toBeFocused()
+    await expect(field.locator('.input-wrapper__regular-append').getByRole('button')).toHaveAccessibleName('Vymazat')
     await field.locator('.input-wrapper__regular-append').getByRole('button').click()
     await expect(input).toHaveValue('')
     await expect(page.getByTestId('icon-input-clears')).toHaveText('1')
@@ -55,7 +49,6 @@ for (const mobile of [false, true]) {
     await input.fill('sea')
     await expect(items).toHaveCount(2)
     await page.keyboard.press('Escape')
-    expect(problems).toEqual([])
   })
 }
 

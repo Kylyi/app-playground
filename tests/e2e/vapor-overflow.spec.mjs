@@ -36,8 +36,6 @@ test('an overflow callback may resize its observed element without a delivery lo
 })
 
 test('overflow autoimport isolates registrations and resolve refreshed DOM refs after updates', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/vapor-overflow')
 
   const fixture = page.getByTestId('overflow')
@@ -69,18 +67,24 @@ test('overflow autoimport isolates registrations and resolve refreshed DOM refs 
   await page.getByRole('button', { name: 'Refresh and remove owner' }).click()
   await expect(page.getByTestId('overflow')).toHaveCount(0)
   await expect(page.getByTestId('overflow-reports')).toHaveText(reports)
-  expect(errors).toEqual([])
 })
 
 test('overflow observers do not run during SSR', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { javaScriptEnabled: false, baseURL })
   try {
     const page = await context.newPage()
-    const response = await page.goto('/vapor-overflow')
-    expect(response.status()).toBe(200)
+    await page.goto('/cs-CZ/vapor-overflow')
     const fixture = page.getByTestId('overflow')
     await expect(fixture).toHaveAttribute('data-ready', 'false')
+    // Both observed elements are in the server HTML, yet no handler has run
+    await expect(fixture.locator('.overflow-box')).toHaveText(['First', 'Second'])
     await expect(fixture.getByTestId('first-calls')).toHaveText('0')
+    await expect(fixture.getByTestId('second-calls')).toHaveText('0')
+    for (const testId of ['first-result', 'second-result', 'difference']) {
+      await expect(fixture.getByTestId(testId)).toHaveText('')
+    }
+    await expect(page.getByRole('link', { name: 'Overflow', exact: true }))
+      .toHaveAttribute('href', '/cs-CZ/vapor-overflow')
   } finally {
     await context.close()
   }

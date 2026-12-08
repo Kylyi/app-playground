@@ -6,6 +6,9 @@ const store = useValidationStore()
 const primary = ref({ name: '', address: { city: '', zip: '' } })
 const billing = ref({ name: '', address: { city: '', zip: '' } })
 const billingVisible = ref(true)
+// `?schema=dynamic`: one form whose ArkType schema changes at runtime
+const isDynamic = useRoute().query.schema === 'dynamic'
+const dynamicVisible = ref(true)
 const ready = ref(false)
 const registrations = computed(() => store.validationParts.value.length)
 onMounted(() => ready.value = true)
@@ -26,6 +29,14 @@ onMounted(() => ready.value = true)
       Vlastní komponenty používají Vapor, UI Form a TextInput zatím VDOM interop.
     </p>
     <Btn
+      v-if="isDynamic"
+      outlined
+      :label="dynamicVisible ? 'Odpojit formulář' : 'Připojit formulář'"
+      data-testid="toggle-dynamic"
+      @click="dynamicVisible = !dynamicVisible"
+    />
+    <Btn
+      v-else
       outlined
       :label="billingVisible ? 'Odpojit fakturační formulář' : 'Připojit fakturační formulář'"
       data-testid="toggle-billing"
@@ -38,7 +49,11 @@ onMounted(() => ready.value = true)
         data-testid="registrations"
       >{{ ready ? registrations : 'pending' }}</output>
     </p>
-    <div flex="~ col gap-5">
+    <VaporArkDynamicSchemaForm v-if="isDynamic && dynamicVisible" />
+    <div
+      v-else-if="!isDynamic"
+      flex="~ col gap-5"
+    >
       <VaporValidationForm
         v-model="primary"
         scope="base"

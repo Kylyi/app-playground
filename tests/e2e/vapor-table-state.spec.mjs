@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('Table state in Vapor preserves legacy keys and isolates local instances', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (message.type() === 'error' || /hydration/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   // Card rows intentionally size headers to their labels. Use the desktop column layout.
   await page.setViewportSize({ width: 1920, height: 1080 })
   await page.addInitScript(() => {
@@ -56,15 +49,34 @@ test('Table state in Vapor preserves legacy keys and isolates local instances', 
     await expect(value('disabled')).toHaveText('0')
   }
   expect(await page.evaluate(ids => ids.map(id => localStorage.getItem(id)), localIds)).toEqual([null, null])
-  expect(errors).toEqual([])
+})
+
+test('Table saves a resized column width in its state', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.goto('/cs-CZ/vapor-table-state')
+  await expect(page.getByTestId('saved')).toHaveAttribute('data-ready', 'true')
+  const savedWidth = () => page.evaluate(() => {
+    const column = JSON.parse(localStorage.getItem('LegacyOrdersTableOwner') ?? '{}').columns?.find(col => col.field === 'id')
+
+    return Number.parseFloat(column?.width) || 0
+  })
+  await expect.poll(savedWidth).toBeGreaterThan(0)
+  const before = await savedWidth()
+  const splitter = page.getByTestId('implicit-table').locator('.splitter:not(.splitter--active)').first()
+  const box = await splitter.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + 8)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + 8, { steps: 8 })
+  await page.mouse.up()
+  // Only the width watcher saves the state here: a resize does not change the query
+  await expect.poll(savedWidth).toBeGreaterThan(before + 40)
 })
 
 test('Table store owners render on the server without JavaScript', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { javaScriptEnabled: false })
   try {
     const page = await context.newPage()
-    const response = await page.goto(new URL('/vapor-table-state', baseURL).href)
-    expect(response.status()).toBe(200)
+    await page.goto(new URL('/vapor-table-state', baseURL).href)
     for (const label of ['saved', 'other', 'local', 'disabled']) {
       await expect(page.getByTestId(label)).toHaveAttribute('data-ready', 'false')
       await expect(page.getByTestId(label).getByRole('button')).toBeVisible()

@@ -4,21 +4,20 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('action primitives preserve events, models, DOM properties and remount', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
-
   await page.goto('/cs-CZ/vapor-action-primitives')
   await expect(page.getByTestId('action-primitives-example')).toHaveAttribute('data-ready', 'true')
   const drawerPanel = page.getByTestId('action-drawer-panel')
   await expect(drawerPanel).toHaveClass(/(?:^|\s)is-open(?:\s|$)/)
   await expect(page.getByTestId('action-drawer-panel-content')).toHaveText('Drawer content')
-  await drawerPanel.locator('.drawer-title').getByRole('button').click()
+  const drawerClose = drawerPanel.locator('.drawer-title').getByRole('button')
+  await expect(drawerClose).toHaveAccessibleName('Zavřít')
+  await drawerClose.click()
   await expect.poll(() => drawerPanel.evaluate(element => element.classList.contains('is-open'))).toBe(false)
+  // Closed means faded out and gone from the tab order and the accessibility tree
+  await expect(drawerPanel).toHaveCSS('opacity', '0')
+  await expect(drawerPanel).toHaveCSS('visibility', 'hidden')
+  await expect(drawerClose).toBeHidden()
+  await expect(page.getByTestId('action-drawer-panel-content')).toBeHidden()
 
   const draggableContainer = page.getByTestId('action-draggable-container')
   await expect(page.getByTestId('draggable-container-item-0')).toHaveText('First draggable')
@@ -43,6 +42,8 @@ test('action primitives preserve events, models, DOM properties and remount', as
   await expect(page.getByTestId('action-page-content')).toHaveCount(0)
   await expect(page.getByTestId('action-page-wrapper').locator('.page-wrapper--loading')).toBeVisible()
   await page.getByRole('button', { name: 'Toggle page loading', exact: true }).click()
+  await expect(page.getByTestId('action-page-content')).toHaveText('Wrapped content')
+  await expect(page.getByTestId('action-page-wrapper').locator('.page-wrapper--loading')).toHaveCount(0)
   await expect(page.getByTestId('action-archived-chip').filter({ hasText: 'Archivováno' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Add record', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Save record', exact: true }).click()
@@ -81,7 +82,7 @@ test('action primitives preserve events, models, DOM properties and remount', as
   await expect(page.locator('[data-cy="confirm-delete"]')).toHaveCount(0)
   await page.getByTestId('crud-restore-group').getByRole('button', { name: 'Obnovit', exact: true }).click()
   await page.locator('[data-cy="confirm-delete"]').click()
-  await expect(page.getByTestId('crud-group-counts')).toHaveText('1:2:1')
+  await expect(page.getByTestId('crud-group-counts')).toHaveText('1:1:1:1')
 
   const drawerTitle = page.locator('.drawer-title[data-testid="action-drawer-title"]')
   await expect(drawerTitle).toContainText('Action drawer')
@@ -103,19 +104,21 @@ test('action primitives preserve events, models, DOM properties and remount', as
   await expect(page.locator('.dialog').last()).toContainText('Automaticky ukládat rozložení tabulky')
   await page.keyboard.press('Escape')
 
+  // A fake clock runs the confirmation's 2 s + 250 ms timers without waiting
+  await page.clock.install()
   await page.getByRole('button', { name: 'Show transient confirmation', exact: true }).click()
   await expect(page.getByText('Saved temporarily', { exact: true })).toBeVisible()
   await expect(page.getByTestId('transient-confirmation-model')).toHaveText('true')
 
+  // Unmounting the owner clears the timers, so the cleanup never runs
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
-  await page.waitForTimeout(2400)
+  await page.clock.runFor(2400)
   await expect(page.getByTestId('confirmation-cleanups')).toHaveText('0')
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
   await expect(page.getByTestId('action-counts')).toHaveText('1:1:2')
   await expect(page.getByTestId('action-drawer-open')).toHaveText('false')
   await expect(page.getByTestId('transient-confirmation-model')).toHaveText('false')
-  await expect(page.getByTestId('crud-group-counts')).toHaveText('1:2:1')
-  expect(problems).toEqual([])
+  await expect(page.getByTestId('crud-group-counts')).toHaveText('1:1:1:1')
 })
 
 test('action primitives and localized navigation render during SSR', async ({ browser, baseURL }) => {
@@ -139,6 +142,9 @@ test('action primitives and localized navigation render during SSR', async ({ br
     await expect(page.getByRole('button', { name: 'Upravit', exact: true })).toBeVisible()
     await expect(page.getByTestId('crud-group').getByRole('button', { name: 'Uložit', exact: true })).toBeVisible()
     await expect(page.getByTestId('crud-restore-group').getByRole('button', { name: 'Obnovit', exact: true })).toBeVisible()
+    // CrudBtns reports the deterministic block loader on the server (inline after mount)
+    await expect(page.getByTestId('crud-group-prepend')).toHaveText('block:true')
+    await expect(page.getByTestId('crud-group-append')).toHaveText('block:true')
     await expect(page.getByTestId('action-draggable')).toHaveText('Draggable action')
     await expect(page.getByRole('link', { name: 'Akční prvky · Vapor', exact: true }))
       .toHaveAttribute('href', '/cs-CZ/vapor-action-primitives')
@@ -148,8 +154,6 @@ test('action primitives and localized navigation render during SSR', async ({ br
 })
 
 test('drawers resize from their inner edge through the native resizer', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
   await page.goto('/cs-CZ/vapor-action-primitives')
   await expect(page.getByTestId('action-primitives-example')).toHaveAttribute('data-ready', 'true')
   const widths = page.getByTestId('action-drawer-widths')
@@ -177,21 +181,23 @@ test('drawers resize from their inner edge through the native resizer', async ({
   await expect(widths).toHaveText('540:160')
   await expect.poll(() => drawer.evaluate(element => Math.round(element.getBoundingClientRect().width))).toBe(540)
 
-  // A left page drawer grows to the right and is clamped by the minimum width
+  // A left page drawer grows to the right (160 + 80, not 160 - 80) and is clamped by the minimum width
   const pageDrawer = page.getByTestId('action-page-drawer')
-  await drag(pageDrawer, 40)
-  await expect(widths).toHaveText('540:200')
+  await drag(pageDrawer, 80)
+  await expect(widths).toHaveText('540:240')
   await drag(pageDrawer, -150)
   await expect(widths).toHaveText('540:200')
 
-  // Releasing the pointer ends the drag
-  await page.mouse.move(10, 10)
+  // Releasing the pointer ends the drag: moving across the resizer again changes nothing
+  const released = await pageDrawer.locator('.drawer-resizer').boundingBox()
+  await page.mouse.move(released.x + released.width / 2, released.y + released.height / 2)
+  await page.mouse.move(released.x + released.width / 2 + 60, released.y + released.height / 2, { steps: 5 })
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   await expect(widths).toHaveText('540:200')
 
   // Mini mode hides the resizer
   await pageDrawer.locator('.page-drawer-bottom').getByRole('button').click()
   await expect(pageDrawer.locator('.drawer-resizer')).toHaveCount(0)
-  expect(problems).toEqual([])
 })
 
 test('removing a drawer during a resize cancels its queued model update and listeners', async ({ page }) => {

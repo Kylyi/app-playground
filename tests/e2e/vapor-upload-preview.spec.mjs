@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('FilePreview owns image URLs and preserves upload and download states', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.addInitScript(() => {
     window.uploadUrls = { created: [], revoked: [] }
     const create = URL.createObjectURL.bind(URL)
@@ -52,13 +45,20 @@ test('FilePreview owns image URLs and preserves upload and download states', asy
   await expect.poll(() => page.evaluate(() => window.uploadUrls.revoked)).toContain(second)
   await page.getByRole('button', { name: 'Toggle image', exact: true }).click()
   await expect(img).toHaveAttribute('src', /^blob:/)
+  const status = preview.locator('.file-preview__download')
+  // To be uploaded: only the local file size (the 114-byte fixture SVG), no action.
+  await expect(status).toHaveText(/^\s*114 B\s*$/)
+  await expect(status.getByRole('button')).toHaveCount(0)
   await page.getByRole('button', { name: 'Uploading', exact: true }).click()
-  await expect(preview.locator('.file-preview__download')).toContainText('50')
+  await expect(status).toContainText('Nahrávání souboru... (50%)')
+  await expect(status.getByRole('button')).toHaveCount(0)
   await page.getByRole('button', { name: 'Failed', exact: true }).click()
-  await expect(preview.locator('.file-preview__download button')).toHaveCount(1)
+  await expect(status.getByRole('button')).toHaveCount(1)
+  await expect(status.getByRole('button')).toHaveText('Nahrání souboru se nezdařilo')
   await page.getByRole('button', { name: 'Uploaded', exact: true }).click()
   await expect(download).toHaveCount(0)
-  await expect(preview.locator('.file-preview__download button')).toHaveCount(1)
+  await expect(status.getByRole('button')).toHaveCount(1)
+  await expect(status.getByRole('button')).toHaveText('Soubor úspěšně nahrán')
   await page.getByRole('button', { name: 'Toggle download', exact: true }).click()
   await expect(download).toBeVisible()
   await preview.locator('.file-preview__header button').click()
@@ -68,7 +68,6 @@ test('FilePreview owns image URLs and preserves upload and download states', asy
   await expect(img).toHaveAttribute('src', /^blob:/)
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
   await expect.poll(() => page.evaluate(() => window.uploadUrls.revoked.length)).toBe(4)
-  expect(problems).toEqual([])
 })
 
 test('FilePreview SSR renders the remote image and respects noDownloadButton', async ({ browser, baseURL }) => {

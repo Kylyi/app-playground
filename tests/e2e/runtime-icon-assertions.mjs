@@ -31,7 +31,8 @@ export async function expectRenderedIcon(icon, options = {}) {
     const canvas = document.createElement('canvas')
     canvas.width = 24
     canvas.height = 24
-    const context = canvas.getContext('2d')
+    // Two pixel readbacks: without the hint Chromium warns about slow getImageData.
+    const context = canvas.getContext('2d', { willReadFrequently: true })
     context.drawImage(image, 0, 0, 24, 24)
     const left = Array.from(context.getImageData(4, 12, 1, 1).data)
     const right = Array.from(context.getImageData(20, 12, 1, 1).data)

@@ -37,6 +37,12 @@ type Example = {
   estimate?: 'auto'
   cells?: boolean
   slot?: 'empty'
+  /** Exact query of a release example; the link uses it in this order and the active check compares it exactly. */
+  query?: Record<string, string>
+}
+
+function release(label: string, path: string, query: Record<string, string> = {}): Example {
+  return { label, path, query }
 }
 
 const groups: { label: string, examples: Example[] }[] = [
@@ -68,6 +74,7 @@ const groups: { label: string, examples: Example[] }[] = [
     label: 'Formuláře a stav',
     examples: [
       { label: 'Form · ArkType', path: '/vapor-form' },
+      { label: 'Form · ArkType · měnitelné schéma', path: '/vapor-form', query: { schema: 'dynamic' } },
       { label: 'Form · Zod', path: '/vapor-form-zod' },
       { label: 'DynamicInput · sloty a typy', path: '/vapor-dynamic-input' },
       { label: 'Konzumenti · veřejné kontrakty', path: '/vapor-consumer-contracts' },
@@ -90,10 +97,13 @@ const groups: { label: string, examples: Example[] }[] = [
       { label: 'ColorInput · Tailwind barvy', path: '/vapor-color-inputs', mode: 'tw' },
       { label: 'TextArea · autogrow a sloty', path: '/vapor-text-area' },
       { label: 'TextArea · pevné řádky', path: '/vapor-text-area', autogrow: false },
+      { label: 'TextArea · maska a počet změn', path: '/vapor-text-area', query: { mask: 'true' } },
       { label: 'TextInput · sloty, heslo a focus', path: '/vapor-text-input' },
       { label: 'NumberInput · maska a krokování', path: '/vapor-number-input' },
       { label: 'NumberInput · buňka XS', path: '/vapor-number-input', mode: 'cell' },
       { label: 'NumberInput · přesná čísla', path: '/vapor-number-input', mode: 'exact' },
+      { label: 'NumberInput · bez v-model (lokální)', path: '/vapor-number-input', query: { mode: 'local' } },
+      { label: 'NumberInput · rodič odmítá změnu', path: '/vapor-number-input', query: { mode: 'rejecting' } },
       { label: 'SearchInput · model a sloty', path: '/vapor-search-input' },
       { label: 'IconPicker · hledání a sloty', path: '/vapor-icon-picker' },
       { label: 'IconInput · picker a focus', path: '/vapor-icon-input' },
@@ -151,6 +161,7 @@ const groups: { label: string, examples: Example[] }[] = [
       { label: 'Table · celá obrazovka, 20 / 1 000', path: '/vapor-table-fetch-more', fullscreen: true },
       { label: 'Pivot · inicializační loading', path: '/vapor-table-pivot-dom', loading: true },
       { label: 'Pivot · živé filtrování', path: '/vapor-pivot-filters' },
+      { label: 'Pivot · předané možnosti filtru', path: '/vapor-pivot-filters', query: { bridge: 'true' } },
       { label: 'Pivot · potvrzení velkého výpočtu', path: '/vapor-table-pivot-dom', warning: true },
       { label: 'Pivot · připnuté skupiny řádků', path: '/vapor-table-pivot-dom', grouped: true },
       { label: 'Pivot · formátování a kontrakty buněk', path: '/vapor-table-pivot-dom', cells: true },
@@ -168,6 +179,7 @@ const groups: { label: string, examples: Example[] }[] = [
       { label: 'MenuConfirmation · focus', path: '/vapor-menu-confirmation' },
       { label: 'Reference target', path: '/vapor-floating-target' },
       { label: 'Zavírání overlayů', path: '/vapor-hide' },
+      { label: 'Zavírání overlayů · VDOM vlastník', path: '/vapor-hide', query: { owner: 'vdom' } },
     ],
   },
   {
@@ -214,9 +226,188 @@ const groups: { label: string, examples: Example[] }[] = [
       { label: 'Tree · hydratace předaného obsahu', path: '/vapor-tree-hydration-probe', mode: 'provided' },
     ],
   },
+  {
+    label: 'Release · tabulky, Pivot a QueryBuilder',
+    examples: [
+      release('Table · jádro, stránkování', '/release-table-core'),
+      release('Table · první načtení se skeletonem', '/release-table-core', { holdInitial: 'true' }),
+      release('Table · první načtení bez hlavičky', '/release-table-core', { holdInitial: 'true', noHeader: 'true' }),
+      release('Table · statické řádky (SSR)', '/release-table-core', { static: 'true' }),
+      release('Table · prázdný výsledek loadData', '/release-table-core', { empty: 'true' }),
+      release('Table · synchronizace URL', '/release-table-core', { url: 'true' }),
+      release('Table · velikost stránky a stránka z URL', '/release-table-core', { url: 'true', take: '25', skip: '50' }),
+      release('Table · applyQueryParams', '/release-table-core', { url: 'true', applyQuery: 'true' }),
+      release('Table · vlastní čtení URL', '/release-table-core', { url: 'true', customExtract: 'true', page: '3' }),
+      release('Table · URL v nekonečném režimu', '/release-table-core', { url: 'true', infinite: 'true' }),
+      release('Table · pouze export', '/release-table-core', { exportOnly: 'true' }),
+      release('Table · počáteční hledání z v-model', '/release-table-core', { initialSearch: 'Item 4' }),
+      release('Table · statické řádky v jiném časovém pásmu', '/release-table-core', { static: 'true', zone: 'true' }),
+      release('Table · uložený stav při hydrataci', '/release-table-core', { saved: 'true' }),
+      release('Table · filtry a QueryBuilder z URL', '/release-table-core-filters'),
+      release('Table · filtr „in“ podle celé hodnoty', '/release-table-core-filters', { filters: '[status].[in].[(Active)]' }),
+      release('Table · negovaná skupina z URL', '/release-table-core-filters', { qb: 'not_and([name].[not.eq].[Alpha],[status].[not.eq].[x])' }),
+      release('Table · řazení a filtry sloupců', '/release-table-header-interactions'),
+      release('Table · výběr více řádků', '/release-table-header-interactions', { selection: 'multi' }),
+      release('Table · výběr jednoho řádku', '/release-table-header-interactions', { selection: 'single' }),
+      release('Table · výběr podle klíče', '/release-table-header-interactions', { selection: 'multi', emitKey: 'true' }),
+      release('Table · stav v URL a uložení', '/release-table-header-interactions', { url: 'true' }),
+      release('Table · vyhledávání, čipy a prázdný slot', '/release-table-header-interactions', { controls: 'true' }),
+      release('Table · výchozí karty', '/release-table-header-interactions', { cards: 'default' }),
+      release('Table · ukotvení sloupců', '/release-table-header-interactions', { freeze: 'true' }),
+      release('Table · boolean hodnoty 0/1 a text', '/release-table-header-booleans'),
+      release('Table · boolean v editoru řádku', '/release-table-header-booleans', { mode: 'row' }),
+      release('Pivot · konfigurace a interakce', '/release-pivot-interactions'),
+      release('Pivot · sbalování skupin', '/release-pivot-interactions', { grouped: 'true' }),
+      release('Pivot · úzký panel řádků', '/release-pivot-interactions', { narrow: 'true' }),
+      release('Pivot · potvrzení z konfigurace', '/release-pivot-interactions', { warning: 'true' }),
+      release('Pivot · datumy v časové zóně serveru', '/release-pivot-interactions', { dates: 'true' }),
+      release('Pivot · worker s datem a filtrem', '/release-pivot-worker'),
+      release('QueryBuilder · odebrání ve vnořené skupině', '/release-querybuilder'),
+      release('QueryBuilder · editace a v-model', '/release-querybuilder-editing'),
+      release('QueryBuilder · jen pro čtení', '/release-querybuilder-editing', { readonly: 'true' }),
+      release('QueryBuilder · maxLevel 1', '/release-querybuilder-editing', { maxLevel: '1' }),
+      release('Table · inline QueryBuilder a filtry sloupců', '/release-querybuilder-table', { feature: 'queryBuilder' }),
+      release('Table · QueryBuilder v dialogu', '/release-querybuilder-table', { feature: 'queryBuilderDialog' }),
+    ],
+  },
+  {
+    label: 'Release · vstupy a formuláře',
+    examples: [
+      release('Text-like · mazání s potvrzením a jednotky trvání', '/release-text-like'),
+      release('Text-like · oddělovače čísel podle jazyka', '/release-text-like-separators'),
+      release('NumberInput a CurrencyInput · meze kroku, mazání a SSR', '/release-text-like-number'),
+      release('TextInput a TextArea · kurzor, stavy, autogrow a nápověda', '/release-text-like-fields'),
+      release('Tlačítko vymazání · vlastní aria-label', '/release-text-like-fields', { clear: 'aria' }),
+      release('DateInput · vlastní formát', '/release-date-time'),
+      release('DateInput · runtime UTC', '/release-date-time', { utc: 'true' }),
+      release('DatePicker · události a dny jako instanty', '/release-date-time', { instants: 'true' }),
+      release('Datum a čas · editace a mazání', '/release-date-time-editing'),
+      release('Datum a čas · commit při blur', '/release-date-time-commit'),
+      release('Datum a čas · commit v buňce', '/release-date-time-commit', { mode: 'cell' }),
+      release('DatePicker · roky a měsíce', '/release-date-time-picker'),
+      release('ColorPicker · kompaktní RGBA', '/release-date-time-color'),
+      release('YearSelector a MonthSelector · klávesnice a měsíc', '/release-datepicker-and-period'),
+      release('MonthSelectorGrid · UTC, dnešní měsíc', '/release-datepicker-and-period', { utc: 'true' }),
+      release('FilePreview2 · odkaz ke stažení', '/release-file-inputs'),
+      release('FilePreview2 · bez tlačítka stažení', '/release-file-inputs', { mode: 'opt-out' }),
+      release('FileInput · výchozí UI a stavy', '/release-file-inputs-field'),
+      release('FileInput · výchozí UI, více souborů', '/release-file-inputs-field', { multi: 'true' }),
+      release('FileInput · existující přílohy (SSR)', '/release-file-inputs-field', { mode: 'provided', multi: 'true' }),
+      release('Section a InputBlock · povinná pole', '/release-field-shell'),
+      release('Section · načítání', '/release-field-shell', { loading: '1' }),
+      release('InputBlock · editace', '/release-field-shell', { editable: '1' }),
+      release('Field · ovládací prvek a aria', '/release-field-shell-field'),
+      release('Field · chyby', '/release-field-shell-field', { errors: '1' }),
+      release('InputWrapper · shell, label a aria', '/release-field-shell-wrapper'),
+      release('InputWrapper · chyby rodiče', '/release-field-shell-wrapper', { errors: '1' }),
+      release('InputWrapper · vlastní hint', '/release-field-shell-wrapper', { hintSlot: '1' }),
+      release('InputWrapper · shell inline', '/release-field-shell-wrapper', { mode: 'inline' }),
+      release('InputWrapper · shell label uvnitř', '/release-field-shell-wrapper', { mode: 'label-inside' }),
+      release('ValueFormatter · typy a jazyk', '/release-field-shell-formatter'),
+      release('Form, Crud a MainBar · release', '/release-crud-form'),
+      release('Form · disabled a loading', '/release-crud-form-controls'),
+      release('Form · disabled', '/release-crud-form-controls', { mode: 'states', disabled: 'true' }),
+      release('Form · loading při načtení', '/release-crud-form-controls', { loading: 'true' }),
+      release('Form · Enter a Ctrl+Enter', '/release-crud-form-controls', { mode: 'enter' }),
+      release('Form · editace a zrušení', '/release-crud-form-controls', { mode: 'edit' }),
+      release('Form · potvrzení odeslání', '/release-crud-form-controls', { mode: 'confirm' }),
+      release('Form · List a Selector', '/release-crud-form-controls', { mode: 'list' }),
+      release('CrudBtns · přidání a Confirmation', '/release-crud-form-controls', { mode: 'crud' }),
+      release('Volby · Toggle, Checkbox, Radio', '/release-choice-controls'),
+      release('Collapse · výška a klávesnice', '/release-choice-collapse'),
+    ],
+  },
+  {
+    label: 'Release · seznamy, strom a pohyb',
+    examples: [
+      release('List a Selector · zakázané řádky a props', '/release-list-and-selector'),
+      release('List · výběr, klávesnice, skupiny, stránkování', '/release-list-and-selector-list'),
+      release('List · změna itemKey a itemLabel', '/release-list-and-selector-list', { keys: 'swap' }),
+      release('Selector · mazání, multi, hledání, klávesnice, stavy, async', '/release-list-and-selector-selector'),
+      release('List a Selector · výběr sloupců tabulky', '/release-list-and-selector-table'),
+      release('Tree · klávesnice, Tab a hledání', '/release-tree-and-treedms'),
+      release('Tree · vlastní slot načítání', '/release-tree-and-treedms', { mode: 'loading' }),
+      release('Tree · vlastní slot během načítání', '/release-tree-and-treedms', { mode: 'loading', loading: 'true' }),
+      release('Tree · výběr jednoho uzlu', '/release-tree-and-treedms-selection'),
+      release('Tree · vlastní popisek tlačítka sbalení', '/vapor-tree-drag', { controls: 'true', collapse: 'label' }),
+      release('Tree · tooltip tlačítka sbalení', '/vapor-tree-drag', { controls: 'true', collapse: 'tooltip' }),
+      release('Tree · vlastní aria-label tlačítka sbalení', '/vapor-tree-drag', { controls: 'true', collapse: 'aria' }),
+      release('Tree · vícenásobný výběr s vlastním idKey', '/release-tree-and-treedms-selection', { select: 'multi', emitKey: 'false', idKey: 'key' }),
+      release('TreeDms · soubory, složky a ikony', '/release-tree-and-treedms-dms'),
+      release('TreeDms · hlavička a vytváření', '/release-tree-and-treedms-dms', { mode: 'header' }),
+      release('TreeDms · kontextové menu', '/release-tree-and-treedms-dms', { mode: 'menu' }),
+      release('TreeDms · modifikátory a přesun', '/release-tree-and-treedms-dms', { mode: 'menu', modifiers: 'true' }),
+      release('Scrollery · šipky bez prokliku a tab stopů', '/release-scrolling'),
+      release('DragAndDrop · vložení a odebrání', '/release-movement-dnd'),
+      release('ElementMove a ElementResize · úchyty', '/release-movement-handles'),
+      release('MovementElement a RadioButton', '/release-movement-leaf'),
+      release('ElementResize · omezení na okno', '/release-movement-resize'),
+      release('CornerResize · změna voleb za běhu', '/release-movement-corners'),
+      release('CornerResize · samotné pravé úchyty', '/release-movement-corners', { variant: 'lone-right' }),
+    ],
+  },
+  {
+    label: 'Release · overlaye, navigace a zobrazení',
+    examples: [
+      release('Overlaye · strážci a přeposílané props', '/release-overlays'),
+      release('Overlaye · vrstvy, backdrop a zámek scrollu', '/release-overlays-layers'),
+      release('Dialog · otevřený při prvním renderu', '/release-overlays-layers', { open: 'true' }),
+      release('Notifikace · text, slučování a šířka', '/release-overlays-notifications'),
+      release('Notifikace · pravý dolní roh', '/release-overlays-notifications', { variant: 'corner' }),
+      release('Tooltip · hover, click a klávesnice', '/release-overlays-tooltips'),
+      release('Akční prvky · release', '/release-actions'),
+      release('Akční prvky · loading', '/release-actions', { loading: 'true' }),
+      release('Akční prvky · Burger otevřený', '/release-actions', { burger: 'true' }),
+      release('Zobrazovací prvky · Banner, Loader, Separator', '/release-display-primitives'),
+      release('CircleProgress · výchozí velikost', '/release-display'),
+      release('Navigační shell · hlavička a postranní panely', '/release-navigation-shell-app'),
+      release('Navigační shell · hlavička bez skrývání', '/release-navigation-shell-app', { mode: 'opt-out' }),
+      release('Stepper · nelineární kroky', '/release-navigation-shell-stepper'),
+      release('Stepper · vertikální', '/release-navigation-shell-stepper', { mode: 'vertical' }),
+      release('Navigační shell · drobečky a titulek', '/release-navigation-shell-breadcrumbs'),
+      release('Drobečky · explicitní titulek', '/release-navigation-shell-breadcrumbs', { mode: 'custom' }),
+      release('Drobečky · explicitní titulek z VDOM', '/release-navigation-shell-breadcrumbs', { mode: 'vdom' }),
+      release('Drobečky · bez titulku z drobečku', '/release-navigation-shell-breadcrumbs', { mode: 'empty' }),
+      release('Drobečky · sdílené rodičem', '/release-navigation-shell-breadcrumbs', { mode: 'parent' }),
+      release('Navigační shell · PageDrawer a moveContent', '/release-navigation-shell-page'),
+      release('PageDrawer · okraje bez moveContent', '/release-navigation-shell-page', { mode: 'plain' }),
+      release('Navigační shell · Drawer', '/release-navigation-shell-drawer'),
+    ],
+  },
+  {
+    label: 'Release · průřezové kontroly',
+    examples: [
+      release('Motiv · tmavý režim a theme scope', '/release-cross-cutting-theme'),
+      release('Jazyk · přepnutí za běhu', '/release-cross-cutting-locale'),
+      release('Escape · notifikace, menu a koncepty', '/release-cross-cutting-escape'),
+      release('Mobil · iOS focus a zámek scrollu', '/release-cross-cutting-mobile'),
+      release('App shell · UI hosty', '/release-cross-cutting-shell'),
+      release('RangeInput, DynamicInput a MiniCard · text', '/release-cross-cutting-components'),
+      release('RangeInput, DynamicInput a MiniCard · číslo', '/release-cross-cutting-components', { type: 'number' }),
+      release('RangeInput, DynamicInput a MiniCard · boolean', '/release-cross-cutting-components', { type: 'boolean' }),
+      release('QueryBuilder · editory času a boolean', '/release-cross-cutting-query-builder'),
+      release('Table · layouty, toolbar a součty', '/release-cross-cutting-table'),
+    ],
+  },
 ]
 
+function matchesReleaseExample(example: Example) {
+  return route.path.replace(/\/$/, '') === localePath({ path: example.path }).replace(/\/$/, '')
+    && Object.entries(example.query ?? {}).every(([key, value]) => route.query[key] === value)
+}
+
+// Release pages may add their own state to the URL (Table URL sync adds select, take, skip),
+// so the most specific release example whose whole query is in the route is the active one.
+const activeReleaseExample = computed(() => groups
+  .flatMap(group => group.examples)
+  .filter(example => example.query && matchesReleaseExample(example))
+  .sort((a, b) => Object.keys(b.query ?? {}).length - Object.keys(a.query ?? {}).length)[0])
+
 function isActive(example: Example) {
+  if (example.query) {
+    return example === activeReleaseExample.value
+  }
+
   return route.path.replace(/\/$/, '') === localePath({ path: example.path }).replace(/\/$/, '')
     && (route.query.virtual === 'true') === !!example.virtual
     && (route.query.small === 'true') === !!example.small
@@ -333,6 +524,7 @@ watch(() => route.fullPath, () => navigationOpen.value = false)
                   grouped: example.grouped ? 'true' : undefined,
                   header: example.header,
                   updates: example.updates ? 'true' : undefined,
+                  ...example.query,
                 },
               })"
               size="sm"

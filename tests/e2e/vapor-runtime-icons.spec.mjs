@@ -1,5 +1,6 @@
+import process from 'node:process'
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { assertRendererDiagnostics, createObservedContext, waitForAppReady } from './renderer-diagnostics.mjs'
 import { expectPaintedColorIcon, expectRenderedIcon } from './runtime-icon-assertions.mjs'
 
 assertRendererDiagnostics(test)
@@ -26,7 +27,11 @@ test('HTTP-supplied icons render mask, colors, custom SVG, alias and legacy form
   await expect(chip).toHaveClass(/rotate-90/)
   const asset = page.getByTestId('static-icon')
   await expectRenderedIcon(asset)
-  await expect(asset).toHaveAttribute('style', /\/_icons\/lucide-check\.[\w-]+\.svg/)
+  // Development's server cannot read the hashed icon manifest, so the endpoint
+  // falls back to Nuxt Icon's data provider; only builds serve the asset.
+  await expect(asset).toHaveAttribute('style', process.env.E2E_PRODUCTION === '1'
+    ? /\/_icons\/lucide-check\.[\w-]+\.svg/
+    : /url\("data:image\/svg\+xml/)
   await expect(page.getByTestId('missing-icon')).toHaveAttribute('data-icon-status', 'missing')
   expect(await page.getByTestId('missing-icon').evaluate(element => getComputedStyle(element).maskImage)).toBe('none')
   await expect(page.getByRole('link', { name: 'Nativní runtime ikony', exact: true })).toHaveAttribute('href', '/cs-CZ/vapor-runtime-icons')
@@ -40,9 +45,8 @@ test('duplicates share payload/cache and remount offline without another icon re
       requests.push(request.url())
     }
   })
-  const manifest = page.waitForResponse(response => response.url().includes('/builds/meta/'))
   await open(page)
-  expect(await (await manifest).finished()).toBeNull()
+  await waitForAppReady(page)
   await expectRenderedIcon(page.getByTestId('runtime-mask'))
   expect(requests).toEqual([])
   await context.setOffline(true)

@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('Vapor preview switches media and owns dialog and blob lifetimes', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (/hydration|resolveCssVars/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.addInitScript(() => {
     window.previewUrls = { created: [], revoked: [] }
     const create = URL.createObjectURL.bind(URL)
@@ -63,10 +56,14 @@ test('Vapor preview switches media and owns dialog and blob lifetimes', async ({
   await expect(thumbnail).toHaveCount(0)
   await page.getByRole('button', { name: 'Document', exact: true }).click()
   await expect(page.locator('.file-preview video, .file-preview img')).toHaveCount(0)
+  const documentIcon = page.locator('.file-preview__image > div')
+  await expect(documentIcon).toHaveClass(/\bi-hugeicons:txt-01\b/)
+  await expect.poll(() => documentIcon.evaluate(element => getComputedStyle(element).maskImage)).toMatch(/url\(/)
   await expect.poll(() => page.evaluate(() => window.previewUrls.revoked.length)).toBe(3)
-  await page.locator('.file-preview__header button').click()
+  const remove = page.locator('.file-preview__header button')
+  await expect(remove).toHaveAccessibleName('Odebrat soubor')
+  await remove.click()
   await expect(page.locator('.file-preview')).toHaveCount(0)
-  expect(errors).toEqual([])
 })
 
 test('preview SSR includes image and localized navigation without an open dialog', async ({ browser, baseURL }) => {

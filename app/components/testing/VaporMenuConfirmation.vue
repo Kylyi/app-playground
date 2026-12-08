@@ -32,6 +32,7 @@ onMounted(() => ready.value = true)
         no-overlay
         no-uplift
         :has-confirmation="keepOpen"
+        :ignore-click-outside="['[data-confirmation-control]']"
         confirmation-text="Confirm this action"
         @ok="confirmations++"
         @hide="hides++"
@@ -52,8 +53,10 @@ onMounted(() => ready.value = true)
     >
       Toggle second stage
     </button>
+    <!-- Not an outside click: the confirmation stays open while its button is focused -->
     <button
       data-example-control
+      data-confirmation-control
       @click="menu?.focusConfirmButton()"
     >
       Focus confirm

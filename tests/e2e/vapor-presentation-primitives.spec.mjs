@@ -5,6 +5,38 @@ import { expectCircleFixtureLayout } from './presentation-geometry.mjs'
 
 assertRendererDiagnostics(test)
 
+function fillRatio(progress) {
+  return progress.locator('.progress-bar__black').evaluate(fill => {
+    return fill.getBoundingClientRect().width / fill.parentElement.getBoundingClientRect().width
+  })
+}
+
+// The ProgressBar fill and the CircleProgress stroke follow the progress value
+async function expectProgress(page, value) {
+  const progress = page.getByTestId('presentation-progress')
+  const circle = page.getByTestId('presentation-circle')
+  await expect(progress).toContainText(`Loaded ${value}%`)
+  await expect.poll(() => fillRatio(progress)).toBeCloseTo(value / 100, 2)
+  await expect(circle).toContainText(`${value}%`)
+  await expect(circle.locator('.circle-progress__circle')).toHaveAttribute('stroke-dasharray', `${value}, 100`)
+}
+
+// The home crumb from the UI config, then the given crumbs, each pair split by a chevron
+async function expectBreadcrumbTrail(page) {
+  const trail = page.getByTestId('presentation-breadcrumbs').locator('.breadcrumbs')
+  const items = trail.locator('.breadcrumb-item')
+  await expect(items).toHaveCount(5)
+  await expect(items.nth(0)).toHaveAttribute('href', '/')
+  await expect(items.nth(0).locator('[data-icon="lucide:home"]')).toHaveCount(1)
+  for (const separator of [1, 3]) {
+    await expect(items.nth(separator)).toHaveClass(/(?:^|\s)i-flowbite:chevron-right-outline(?:\s|$)/)
+  }
+  await expect(items.nth(2)).toHaveAccessibleName('Library')
+  await expect(items.nth(4)).toHaveAccessibleName('Current page')
+  await expect(trail.locator('.breadcrumb-item.is-last')).toHaveCount(1)
+  await expect(items.nth(4)).toHaveClass(/(?:^|\s)is-last(?:\s|$)/)
+}
+
 test('ProgressBar default label remains readable over both filled and empty surfaces', async ({ page }) => {
   await page.goto('/cs-CZ/vapor-presentation-primitives')
   await expect(page.getByTestId('presentation-primitives-example')).toHaveAttribute('data-ready', 'true')
@@ -37,14 +69,6 @@ test('mobile breadcrumbs expose the current item without covering append content
 })
 
 test('presentation primitives update, switch variants and remount without renderer errors', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
-
   await page.goto('/cs-CZ/vapor-presentation-primitives')
   const example = page.getByTestId('presentation-primitives-example')
   await expect(example).toHaveAttribute('data-ready', 'true')
@@ -58,8 +82,9 @@ test('presentation primitives update, switch variants and remount without render
   await expect(page.getByTestId('main-bar-right')).toHaveText('Right')
   await expect(page.getByTestId('main-bar-inner')).toHaveText('Inner')
   await expect(page.getByTestId('presentation-breadcrumbs').getByRole('link', { name: 'Library', exact: true }))
-    .toHaveAttribute('href', '/library')
+    .toHaveAttribute('href', '/')
   await expect(page.getByTestId('presentation-breadcrumbs')).toContainText('Current page')
+  await expectBreadcrumbTrail(page)
   await expect(page.getByTestId('breadcrumbs-append')).toHaveText('Append')
   await expect(page.getByTestId('breadcrumbs-right')).toHaveText('Right')
   await expect(page.getByTestId('presentation-banner')).toContainText('Banner content')
@@ -89,26 +114,23 @@ test('presentation primitives update, switch variants and remount without render
   await expect(page.getByTestId('formatter-custom-empty')).toHaveText('Empty')
   await expect(page.getByTestId('presentation-separator')).toHaveClass(/(?:^|\s)is-horizontal(?:\s|$)/)
   await expect(page.getByTestId('presentation-skeleton')).toHaveClass(/variant--wave/)
-  await expect(page.getByTestId('presentation-loader')).toHaveAttribute('id', 'L7')
-  await expect(page.getByTestId('presentation-loader-block')).toHaveClass(/h-6/)
-  await expect(page.getByTestId('presentation-loader-inline')).toHaveClass(/h-6/)
+  // Variants are told apart by their shapes and sizes by the rendered box, not by classes or ids
+  const loaderSize = testId => page.getByTestId(testId).evaluate(svg => {
+    const { width, height } = svg.getBoundingClientRect()
+
+    return [Math.round(width), Math.round(height)]
+  })
+  await expect(page.getByTestId('presentation-loader').locator('path')).toHaveCount(3)
+  expect(await loaderSize('presentation-loader')).toEqual([48, 48])
+  expect(await loaderSize('presentation-loader-block')).toEqual([24, 24])
+  await expect(page.getByTestId('presentation-loader-inline').locator('circle')).toHaveCount(3)
+  expect(await loaderSize('presentation-loader-inline')).toEqual([24, 24])
   await expect(page.getByTestId('presentation-progress')).toContainText('Loaded 25%')
   await page.getByRole('button', { name: 'Toggle progress label', exact: true }).click()
   await expect(page.getByTestId('presentation-progress').locator('.progress-bar__text')).toHaveCount(0)
   await expect(page.getByTestId('presentation-progress')).toHaveText('')
   await page.getByRole('button', { name: 'Toggle progress label', exact: true }).click()
-  await expect(page.getByTestId('presentation-progress')).toContainText('Loaded 25%')
-  const progressBar = page.getByTestId('presentation-progress')
-  const progressFill = progressBar.locator('.progress-bar__black')
-  const progressRatio = await progressFill.evaluate(fill => {
-    const container = fill.parentElement
-
-    return fill.getBoundingClientRect().width / (container?.getBoundingClientRect().width ?? 1)
-  })
-  expect(progressRatio).toBeCloseTo(0.25, 2)
-  await expect(page.getByTestId('presentation-circle')).toContainText('25%')
-  await expect(page.getByTestId('presentation-circle').locator('.circle-progress__circle'))
-    .toHaveAttribute('stroke-dasharray', '25, 100')
+  await expectProgress(page, 25)
   await expect(page.getByTestId('circle-slot')).toHaveText('slot')
   await expectCircleFixtureLayout(page.getByTestId('presentation-circle'))
 
@@ -120,29 +142,40 @@ test('presentation primitives update, switch variants and remount without render
   await expect(page.getByTestId('presentation-banner')).toContainText('Banner content')
   await page.getByRole('button', { name: 'Toggle section loading', exact: true }).click()
   await expect(page.getByTestId('presentation-section').locator('.skeleton')).toBeVisible()
-  await page.getByRole('button', { name: 'Change progress', exact: true }).click()
-  await expect(page.getByTestId('presentation-progress')).toContainText('Loaded 70%')
-  await expect(page.getByTestId('presentation-circle')).toContainText('70%')
+  const changeProgress = page.getByRole('button', { name: 'Change progress', exact: true })
+  await changeProgress.click()
+  await expectProgress(page, 70)
   await expectCircleFixtureLayout(page.getByTestId('presentation-circle'))
+  // And back and forth again
+  await changeProgress.click()
+  await expectProgress(page, 25)
+  await changeProgress.click()
+  await expectProgress(page, 70)
 
   await page.getByRole('button', { name: 'Toggle separator', exact: true }).click()
   await expect(page.getByTestId('presentation-separator')).toHaveClass(/(?:^|\s)is-vertical(?:\s|$)/)
   await page.getByLabel('Skeleton variant', { exact: true }).selectOption('blink')
   await expect(page.getByTestId('presentation-skeleton')).toHaveClass(/variant--blink/)
   await page.getByLabel('Loader variant', { exact: true }).selectOption('inline')
-  await expect(page.getByTestId('presentation-loader')).toHaveAttribute('id', 'L4')
+  await expect(page.getByTestId('presentation-loader').locator('circle')).toHaveCount(3)
+  expect(await loaderSize('presentation-loader')).toEqual([96, 48])
 
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
   await expect(page.getByTestId('presentation-owner')).toHaveCount(0)
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
-  await expect(page.getByTestId('presentation-progress')).toContainText('Loaded 70%')
+  await expectProgress(page, 70)
   await expect(page.getByTestId('presentation-banner').locator('.badge')).toHaveText('2')
+  await expect(page.getByTestId('presentation-navigation')).toHaveClass(/(?:^|\s)is-sticky(?:\s|$)/)
+  await expect(page.getByTestId('navigation-content')).toHaveText('Navigation content')
+  await expectBreadcrumbTrail(page)
+  await expect(page.getByTestId('breadcrumbs-append')).toHaveText('Append')
+  await expect(page.getByTestId('presentation-page-title')).toContainText('BeforePresentation titleAfter')
+  await expect(page.getByTestId('page-title-below')).toHaveText('Below')
   await expect(page.getByTestId('presentation-section').locator('.skeleton')).toBeVisible()
   await expect(page.getByTestId('presentation-skeleton')).toHaveClass(/variant--blink/)
   await expect(page.getByTestId('presentation-collapse')).toHaveAttribute('data-state', 'open')
   await page.getByTestId('presentation-collapse').locator('.collapse__header').click()
   await expect(page.getByTestId('collapse-content')).not.toBeVisible()
-  expect(problems).toEqual([])
 })
 
 test('presentation primitives and localized navigation render during SSR', async ({ browser, baseURL }) => {
@@ -171,8 +204,7 @@ test('presentation primitives and localized navigation render during SSR', async
     await expect(page.getByTestId('formatter-empty-case')).toHaveText(['Empty', 'Empty', 'Empty', 'Empty', '0', 'false'])
     await expect(page.getByTestId('formatter-empty-previous')).toHaveText('CurrentEmpty')
     await expect(page.getByTestId('formatter-custom-empty')).toHaveText('Empty')
-    await expect(page.getByTestId('presentation-progress')).toContainText('Loaded 25%')
-    await expect(page.getByTestId('presentation-circle')).toContainText('25%')
+    await expectProgress(page, 25)
     await expect(page.getByRole('link', { name: 'Prezentační prvky · Vapor', exact: true }))
       .toHaveAttribute('href', '/cs-CZ/vapor-presentation-primitives')
   } finally {

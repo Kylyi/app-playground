@@ -5,13 +5,6 @@ assertRendererDiagnostics(test)
 
 for (const mode of ['static', 'direct-fallback', 'provided', 'forwarded-fallback']) {
   test(`native ${mode} children dispose after hydration`, async ({ page }) => {
-    const errors = []
-    page.on('pageerror', error => errors.push(error.message))
-    page.on('console', message => {
-      if (/hydration|no active component/i.test(message.text())) {
-        errors.push(message.text())
-      }
-    })
     await page.goto(`/cs-CZ/vapor-slot-lifecycle?mode=${mode}`)
     await expect(page.getByTestId('slot-lifecycle')).toHaveAttribute('data-ready', 'true')
     for (let cycle = 1; cycle <= 2; cycle++) {
@@ -29,7 +22,6 @@ for (const mode of ['static', 'direct-fallback', 'provided', 'forwarded-fallback
         await page.getByRole('button', { name: 'Show children' }).click()
       }
     }
-    expect(errors).toEqual([])
   })
 }
 

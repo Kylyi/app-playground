@@ -11,6 +11,7 @@ const confirmationModel = ref(false)
 const confirmationCleanups = ref(0)
 const groupSaves = ref(0)
 const groupDeletes = ref(0)
+const groupArchives = ref(0)
 const groupRestores = ref(0)
 const drawerPanelOpen = ref(true)
 const drawerPanelWidth = ref(480)
@@ -226,6 +227,7 @@ onMounted(() => ready.value = true)
         :actions="{ save: true, delete: true, archive: true }"
         @save="groupSaves++"
         @delete="groupDeletes++"
+        @archive="groupArchives++"
       >
         <template #prepend="{ loaderType, labels }">
           <span data-testid="crud-group-prepend">{{ loaderType }}:{{ labels }}</span>
@@ -246,7 +248,7 @@ onMounted(() => ready.value = true)
       <output
         data-example-output
         data-testid="crud-group-counts"
-      >{{ groupSaves }}:{{ groupDeletes }}:{{ groupRestores }}</output>
+      >{{ groupSaves }}:{{ groupDeletes }}:{{ groupRestores }}:{{ groupArchives }}</output>
 
       <DrawerTitle
         v-model="drawerOpen"

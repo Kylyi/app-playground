@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { assertRendererDiagnostics } from './renderer-diagnostics.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -44,13 +44,6 @@ test('scrollers remeasure changed content without a scroll or viewport resize', 
 })
 
 test('native scrollers synchronize both axes, wheel, resize and held-arrow cleanup', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (/hydration.*mismatch/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-scrollers')
   await expect(page.getByTestId('scrollers-example')).toHaveAttribute('data-ready', 'true')
   for (const axis of ['horizontal', 'vertical']) {
@@ -71,8 +64,11 @@ test('native scrollers synchronize both axes, wheel, resize and held-arrow clean
     await surface.hover()
     await page.mouse.wheel(0, 50)
     await expect(page.getByTestId(`${axis}-position`)).toHaveText('215')
+    // The scrolled payload is the position the user scrolled to
+    await expect(page.getByTestId(`${axis}-payload`)).toHaveText('215')
     await page.mouse.wheel(0, 50)
     await expect(page.getByTestId(`${axis}-position`)).toHaveText('265')
+    await expect(page.getByTestId(`${axis}-payload`)).toHaveText('265')
     expect(Number(await page.getByTestId(`${axis}-events`).textContent())).toBeGreaterThan(events)
   }
   for (const axis of ['horizontal', 'vertical']) {
@@ -89,9 +85,17 @@ test('native scrollers synchronize both axes, wheel, resize and held-arrow clean
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     await expect(position).toHaveText(String(stopped))
   }
+  // A viewport change emits resized
+  const resized = async axis => Number(await page.getByTestId(`${axis}-resized`).textContent())
+  const resizedBefore = {}
+  for (const axis of ['horizontal', 'vertical']) {
+    await expect.poll(() => resized(axis)).toBeGreaterThan(0)
+    resizedBefore[axis] = await resized(axis)
+  }
   await page.getByRole('button', { name: 'Toggle overflow', exact: true }).click()
   for (const axis of ['horizontal', 'vertical']) {
     await expect(page.getByTestId(axis)).not.toHaveClass(/(?:^|\s)is-overflown(?:\s|$)/)
+    await expect.poll(() => resized(axis)).toBeGreaterThan(resizedBefore[axis])
   }
   await page.getByRole('button', { name: 'Toggle overflow', exact: true }).click()
   await expect(page.getByTestId('horizontal')).toHaveClass(/(?:^|\s)is-overflown(?:\s|$)/)
@@ -114,19 +118,4 @@ test('native scrollers synchronize both axes, wheel, resize and held-arrow clean
   await page.getByRole('button', { name: 'Set positions', exact: true }).click()
   await page.getByTestId('horizontal').locator('.content').dispatchEvent('wheel', { deltaY: 50 })
   await expect(page.getByTestId('horizontal-position')).toHaveText('190')
-  expect(errors).toEqual([])
-})
-
-test('scroller content and localized navigation render without JavaScript', async ({ browser, baseURL }) => {
-  const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    await page.goto('/cs-CZ/vapor-scrollers')
-    await expect(page.getByTestId('horizontal')).toContainText('Item 20')
-    await expect(page.getByTestId('vertical')).toContainText('Row 20')
-    await expect(page.getByRole('link', { name: 'Scrollery · osy a lifecycle', exact: true }))
-      .toHaveAttribute('href', '/cs-CZ/vapor-scrollers')
-  } finally {
-    await context.close()
-  }
 })

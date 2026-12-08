@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('hide selects explicit DOM owners and preserves filtering, boundaries and persistence', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (message.type() === 'error' || /hydration/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/vapor-hide')
   await expect(page.getByTestId('hide-fixture')).toHaveAttribute('data-ready', 'true')
   const models = page.getByTestId('hide-models')
@@ -59,15 +52,48 @@ test('hide selects explicit DOM owners and preserves filtering, boundaries and p
   await expect(models).toHaveText('true/true/true')
   await action('Force all')
   await expect(models).toHaveText('false/false/false')
-  expect(errors).toEqual([])
+})
+
+test('hide closes the overlay of a legacy VDOM fragment owner and lets an explicit target win', async ({ page }) => {
+  await page.goto('/vapor-hide?owner=vdom')
+  await expect(page.getByTestId('hide-fixture')).toHaveAttribute('data-ready', 'true')
+  const models = page.getByTestId('hide-models')
+  const action = name => page.getByRole('button', { name, exact: true }).dispatchEvent('click')
+  const open = async () => {
+    await action('Force all')
+    await expect(page.locator('.floating-element')).toHaveCount(0)
+    await action('Open overlays')
+    await expect(models).toHaveText('true/true/true')
+    // The owner sits in the outer menu, so closing the latest overlay would close the inner one
+    await expect(page.getByTestId('hide-vdom-owner')).toBeVisible()
+  }
+
+  await open()
+  await action('Hide missing VDOM owner')
+  await action('Hide missing target over VDOM owner')
+  await expect(models).toHaveText('true/true/true')
+  // A stray close of either no-op above would change this result too
+  await action('Hide dialog target')
+  await expect(models).toHaveText('false/true/true')
+  await open()
+  await action('Hide VDOM owner')
+  await expect(models).toHaveText('true/false/true')
+  await open()
+  await action('Hide inner over VDOM owner')
+  await expect(models).toHaveText('true/true/false')
+  await open()
+  await action('Toggle persistent')
+  await action('Hide VDOM owner')
+  await expect(models).toHaveText('true/true/true')
+  await action('Force VDOM owner')
+  await expect(models).toHaveText('true/false/true')
 })
 
 test('hide is safe during server rendering', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { javaScriptEnabled: false, baseURL })
   try {
     const page = await context.newPage()
-    const response = await page.goto('/vapor-hide')
-    expect(response.status()).toBe(200)
+    await page.goto('/vapor-hide')
     await expect(page.getByTestId('hide-models')).toHaveText('false/false/false')
     await expect(page.getByTestId('hide-fixture')).toHaveAttribute('data-ready', 'false')
   } finally {

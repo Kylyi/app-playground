@@ -4,13 +4,6 @@ import { assertRendererDiagnostics } from './renderer-diagnostics.mjs'
 assertRendererDiagnostics(test)
 
 test('one bubble hands off without reopening delay and keeps author slots reactive', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (message.type() === 'error' || /hydration/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/shared-tooltip')
   await expect(page.getByTestId('shared-tooltip-page')).toHaveAttribute('data-ready', 'true')
   // Timer boundaries must not depend on a busy browser's elapsed wall time.
@@ -80,7 +73,6 @@ test('one bubble hands off without reopening delay and keeps author slots reacti
   await expect(bubble).toContainText('Updated Beta')
   await page.getByRole('button', { name: 'Toggle declarations' }).evaluate(el => el.click())
   await expect(bubble).toHaveCount(0)
-  expect(errors).toEqual([])
 })
 
 test('an outside pointer press dismisses a hover tooltip and its next opening sees updated content', async ({ page }) => {

@@ -6,6 +6,10 @@ const visible = ref(true)
 const inputVisible = ref(true)
 const number = ref<number | null>(12.5)
 const currency = ref<number | null>(0)
+const currencyUpdates = ref(0)
+const emptyNumber = ref<number | null>(null)
+const emptyPattern = ref<string | null>(null)
+const patternMask = { mask: '00:00', lazy: false }
 const date = ref('2026-05-20')
 </script>
 
@@ -68,11 +72,50 @@ const date = ref('2026-05-20')
       >{{ number ?? 'empty' }}</output>
     </div>
     <div data-testid="mask-currency">
-      <CurrencyInput v-model="currency" />
+      <CurrencyInput
+        v-model="currency"
+        @update:model-value="currencyUpdates++"
+      />
       <output
         data-example-output
         aria-label="Value"
       >{{ currency ?? 'empty' }}</output>
+    </div>
+    <div flex="~ gap-3 wrap">
+      <output
+        data-example-output
+        aria-label="Currency updates"
+        data-testid="mask-currency-updates"
+      >{{ currencyUpdates }}</output>
+      <button
+        data-example-control
+        @click="currency = 0"
+      >
+        Currency zero
+      </button>
+      <button
+        data-example-control
+        @click="currency = null"
+      >
+        Currency empty
+      </button>
+    </div>
+    <div data-testid="mask-number-empty">
+      <NumberInput v-model="emptyNumber" />
+      <output
+        data-example-output
+        aria-label="Value"
+      >{{ emptyNumber ?? 'empty' }}</output>
+    </div>
+    <div data-testid="mask-pattern-empty">
+      <TextInput
+        v-model="emptyPattern"
+        :mask="patternMask"
+      />
+      <output
+        data-example-output
+        aria-label="Value"
+      >{{ emptyPattern ?? 'empty' }}</output>
     </div>
     <div data-testid="mask-date">
       <DateInput

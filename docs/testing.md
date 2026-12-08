@@ -220,16 +220,39 @@ event: a captured first Pivot hydration took longer than ten seconds. Developmen
 therefore uses a 90-second test / 30-second assertion budget; production keeps
 45 seconds / 10 seconds. These limits do not permit browser errors or retries.
 
-The shared renderer diagnostics ignore exactly one harness message: WebKit's
-`web-inspector://bootstrap.js` snapshot injection into Nuxt hints' sandboxed
-`mb-preview-frame`. The frame intentionally permits no scripts. Console errors
-from application sources, browser exceptions and renderer warnings still fail;
-the native bootstrap does not include this preview iframe.
-Secondary contexts created for SSR, touch or other isolated tests use
-`createObservedContext` so their errors and renderer warnings also fail.
-Renderer warnings match actual Vue hydration messages and mismatch/completion
-diagnostics, not filenames or URLs containing `hydration`. Firefox's ordinary
-stylesheet/layout warning remains visible without being misclassified.
+The shared browser diagnostics (`tests/e2e/renderer-diagnostics.mjs`) fail a
+test on:
+
+- every console error, warning and failed `console.assert`
+- framework messages at any console level: `[Vue warn]`, `[Vapor warn]`,
+  `[Vue Router warn]`, `VUE_*` and `NUXT_*` codes, `[intlify]`, `[nuxt]` and
+  hydration mismatch or completion text
+- page errors, page crashes and window errors without an Error object (for
+  example ResizeObserver loops, which Chromium and Firefox never report as page errors)
+- same-origin responses with status 400 or higher, failed same-origin
+  requests and failed main-frame navigations
+- a Nuxt app that has not finished hydrating when the test ends
+
+Before the hooks assert, they wait until Nuxt stops hydrating and two frames
+pass, so late mismatches are not missed. They observe every page of the
+default context, popups included. Secondary contexts for SSR, touch or other
+isolated tests use `createObservedContext`. Closing one asserts its diagnostics
+softly, so an error that the test already threw stays in the report. Failure
+messages show element arguments as markup (the first 200 characters), and a
+failing test gets a `renderer-diagnostics` JSON attachment with every
+diagnostic, allowed ones included.
+
+The shared allowlist has two entries, each with its reason in the code:
+WebKit's `web-inspector://bootstrap.js` snapshot injection into the sandboxed
+preview frame of Nuxt hints, and requests that the browser cancels itself
+(navigation, a closed page, a download or an `AbortController`). A spec allows
+an intentional diagnostic with `allowDiagnostic(pattern, reason)` before the
+action that emits it. The reason is recorded as a test annotation.
+`renderer-diagnostics.spec.mjs` triggers each failure class to prove that the
+detector still works. This policy is verified in Chromium development runs
+only. Firefox's development stylesheet/layout warning was previously only
+visible; it is expected to fail Firefox runs until it is fixed or allowed
+with a reason.
 
 Hold-repeat tests install Playwright's clock before navigation and pause it
 before pressing. Only `runFor` advances the hold, so real elapsed time between
@@ -251,9 +274,8 @@ Playwright uses Chromium, Firefox and WebKit, one worker, no retries, and retain
 screenshots and video on failure. Reports are ignored by Git. The initial suite
 checks server HTML without JavaScript, hydration, model/slot/event updates,
 VDOM Badge interop, unmount/remount, keyboard activation and axe WCAG A/AA checks
-scoped to the probe. Browser errors and hydration warnings fail the suite.
-Other existing app warnings (for example the missing `/zz` route) remain visible.
-This does not certify every optional UI branch or all accessibility. The
+scoped to the probe. Browser errors, warnings and failed requests fail the
+suite (see the shared diagnostics above). This does not certify every optional UI branch or all accessibility. The
 standalone consumer's precise coverage and remaining native routing/icon gates
 are recorded in the [native audit](research/native-vapor-audit.md).
 
@@ -1211,12 +1233,19 @@ for I05. F09 resolves that backlog below.
 
 ## Native input component unit tests
 
-`bun run test:run packages/UI/app/components/Inputs/functions/input-components.spec.ts`
-runs 25 cases through `createVaporApp`, without `vaporInteropPlugin` or a VDOM
-test-utils mount. The compiled fixtures live in `packages/UI/tests/fixtures`.
-They preserve the original unit isolation with native InputWrapper, button and
-day-cell stubs; real layout, overlays, button and calendar-cell behavior remains
-covered by browser tests. No application component or runtime patch is required.
+Superseded on 2026-12-02. The happy-dom component mounts
+(`input-components.spec.ts`, its fixtures in `packages/UI/tests/fixtures`, and
+the mount-based cases of `useInputUtils`, `useFileInput` and `useListKeyboard`)
+were removed. What they checked now runs as Playwright tests on real pages:
+`vapor-number-input` (`?mode=local`, `?mode=rejecting`), `vapor-text-area`
+(`?mask=true`), `vapor-input-mask`, `release-cross-cutting-locale`,
+`release-date-time-editing`, `release-date-time-picker`, `picker-touch-focus`,
+`vapor-file-input` and `release-list-and-selector`.
+
+Unit tests stay for pure logic that a page reaches slowly or not at all:
+parsing, date and time-zone maths, filtering, aggregation, sort keys, URL
+parsing and the Pivot worker contract, plus the `tests/unit/vapor-*` runtime
+checks. Behaviour a user sees or does is tested in the browser.
 
 The 24 migrated cases retain local/one-way input editing, external prop updates,
 numeric paste, currency beforeinput, textarea emissions, locale changes during

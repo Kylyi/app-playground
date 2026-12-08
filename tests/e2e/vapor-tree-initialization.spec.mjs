@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext, observeRendererDiagnostics } from './renderer-diagnostics.mjs'
+import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
 import { captureState } from '../visual/capture-state.mjs'
 import { assertTreeSourceCommit } from './tree-source-contracts.mjs'
 
@@ -7,13 +7,6 @@ assertRendererDiagnostics(test)
 
 const sortedLabels = ['Alpha', 'Match A', 'Other A', 'Beta', 'Match B', 'Zulu']
 const filteredLabels = ['Alpha', 'Match A', 'Beta', 'Match B']
-
-for (const mode of ['filtered', 'custom']) {
-  test(`Tree keeps source edits after a model commit, ${mode} search and remount`, async ({ page }) => {
-    await page.goto(`/cs-CZ/vapor-tree-initialization?mode=${mode}`)
-    await assertTreeSourceCommit(page)
-  })
-}
 
 test('Tree leaf placeholders preserve geometry and become live collapse buttons when children arrive', async ({ browser, page, baseURL }) => {
   const path = '/cs-CZ/vapor-tree-initialization?mode=known-leaves'
@@ -85,7 +78,6 @@ test('a rejected custom search leaves the pending state, exposes its error and r
 })
 
 test('Tree preserves numeric zero IDs and parent/children search metadata', async ({ page }) => {
-  const errors = observeRendererDiagnostics(page)
   await page.goto('/cs-CZ/vapor-tree-initialization?mode=zero')
   await expect(page.getByTestId('tree-initialization')).toHaveAttribute('data-ready', 'true')
   const labels = page.locator('.tree-node__content-label')
@@ -101,12 +93,10 @@ test('Tree preserves numeric zero IDs and parent/children search metadata', asyn
   await expect(labels).toHaveText(['Match zero parent', 'Match zero child'])
   await expect(page.getByRole('link', { name: 'Tree · číselné ID nula', exact: true }))
     .toHaveAttribute('href', '/cs-CZ/vapor-tree-initialization?mode=zero')
-  expect(errors).toEqual([])
 })
 
 for (const mode of ['sorted', 'filtered', 'custom', 'empty']) {
   test(`Tree initializes synchronously and survives remount (${mode})`, async ({ page }) => {
-    const errors = observeRendererDiagnostics(page)
     await page.goto(`/cs-CZ/vapor-tree-initialization?mode=${mode}`)
     await expect(page.getByTestId('tree-initialization')).toHaveAttribute('data-ready', 'true')
     const labels = page.locator('.tree-node__content')
@@ -126,7 +116,10 @@ for (const mode of ['sorted', 'filtered', 'custom', 'empty']) {
     await expect(page.locator('.tree')).toHaveCount(0)
     await page.getByRole('button', { name: 'Toggle initialized tree', exact: true }).click()
     await expect(labels).toHaveText(mode === 'empty' ? [] : filteredLabels)
-    expect(errors).toEqual([])
+    // A source edit survives a model commit, the active search and remounts
+    if (mode === 'filtered' || mode === 'custom') {
+      await assertTreeSourceCommit(page)
+    }
   })
 }
 
@@ -151,7 +144,6 @@ test('Tree search actions remain reachable in a narrow viewport', async ({ page 
 })
 
 test('Tree ignores stale custom search results and results from an unmounted owner', async ({ page }) => {
-  const errors = observeRendererDiagnostics(page)
   await page.goto('/cs-CZ/vapor-tree-initialization?mode=async')
   await expect(page.getByTestId('tree-initialization')).toHaveAttribute('data-ready', 'true')
   await expect(page.getByTestId('tree-initial-pending')).toBeVisible()
@@ -175,7 +167,6 @@ test('Tree ignores stale custom search results and results from an unmounted own
   await expect(page.getByTestId('tree-initial-pending')).toBeVisible()
   await page.getByRole('button', { name: 'Resolve newest search', exact: true }).click()
   await expect(page.locator('.tree-node__content')).toHaveText(filteredLabels)
-  expect(errors).toEqual([])
 })
 
 test('Tree preserves initial SSR output and localized variant links', async ({ browser, baseURL }) => {
@@ -192,8 +183,7 @@ test('Tree preserves initial SSR output and localized variant links', async ({ b
       ['zero', 'Tree · číselné ID nula', ['Match zero parent', 'Match zero child']],
     ]) {
       const path = `/cs-CZ/vapor-tree-initialization?mode=${mode}`
-      const response = await page.goto(path)
-      expect(response.status()).toBe(200)
+      await page.goto(path)
       await expect(page.getByTestId('tree-initialization')).toHaveAttribute('data-ready', 'false')
       await expect(page.locator('.tree-node__content-label')).toHaveText(expected)
       await expect(page.getByTestId('tree-initial-pending')).toHaveCount(mode === 'async' || mode === 'failed' ? 1 : 0)

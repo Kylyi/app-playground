@@ -1,0 +1,3 @@
+<template>
+  <ReleaseMovementResize />
+</template>

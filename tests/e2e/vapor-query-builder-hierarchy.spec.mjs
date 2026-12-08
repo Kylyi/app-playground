@@ -18,8 +18,6 @@ function centerDragTarget(locator) {
 }
 
 test('hierarchical QueryBuilder remains responsive during repeated drag movement', async ({ page }, testInfo) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/vapor-query-builder-dom')
   await waitForHydration(page)
   await expect(page.locator('.query-builder .qb-item')).toHaveCount(24)
@@ -63,12 +61,9 @@ test('hierarchical QueryBuilder remains responsive during repeated drag movement
   console.log('QueryBuilder drag frames:', timings)
   // A generous interaction budget catches repeated stalls, not isolated startup/GC noise.
   expect(timings.p95).toBeLessThan(100)
-  expect(errors).toEqual([])
 })
 
 test('moving a two-digit sibling index between groups preserves every item and path', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/vapor-query-builder-dom')
   await waitForHydration(page)
   const source = page.locator('.qb-item[data-path="0.children.10"] .query-builder-move-handler')
@@ -100,7 +95,6 @@ test('moving a two-digit sibling index between groups preserves every item and p
   checkPaths(structure)
   expect(ids).toHaveLength(28)
   expect(new Set(ids).size).toBe(28)
-  expect(errors).toEqual([])
 })
 
 test('a sibling at index 10 is a valid target and reordered rows retain their DOM', async ({ page }) => {

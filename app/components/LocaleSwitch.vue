@@ -18,6 +18,7 @@ const _locales = computed(() => locales.value as LocaleObject[])
     w="7"
     h="7"
     name="locale-switch"
+    :aria-label="$t('general.language')"
   >
     <Menu
       :no-arrow="false"
@@ -28,6 +29,7 @@ const _locales = computed(() => locales.value as LocaleObject[])
           v-for="(_locale, idx) in _locales"
           :key="idx"
           :icon="`${_locale.icon} w-8 h-8`"
+          :aria-label="_locale.name ?? _locale.code"
           size="auto"
           round
           @click="[handleSetLocale(_locale), hide()]"

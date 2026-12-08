@@ -13,7 +13,8 @@ const sectionLoading = ref(false)
 const sectionTitleElement = ref<string>()
 
 const breadcrumbs = [
-  { label: 'Library', to: '/library' },
+  // A real route: an unknown path makes Vue Router warn while resolving the link.
+  { label: 'Library', to: '/' },
   { label: 'Current page' },
 ]
 

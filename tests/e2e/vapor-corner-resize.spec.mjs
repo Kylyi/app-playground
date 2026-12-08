@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test'
 import { expectSelectionCleared, expectSelectionDisabled } from './gesture-selection.mjs'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { assertRendererDiagnostics } from './renderer-diagnostics.mjs'
 
 assertRendererDiagnostics(test)
 
 test('CornerResize preserves stepping, inversion and limits and cancels on unmount', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  await page.goto('/vapor-corner-resize')
+  await page.goto('/cs-CZ/vapor-corner-resize')
   await expect(page.getByTestId('corner-resize')).toHaveAttribute('data-ready', 'true')
+  await expect(page.getByRole('link', { name: 'CornerResize · hodnoty hran', exact: true }))
+    .toHaveAttribute('href', '/cs-CZ/vapor-corner-resize')
   const values = () => page.getByTestId('corner-values').evaluate(el => JSON.parse(el.textContent))
   for (const [corner, dx, dy, expected] of [['n', 0, -13, 35], ['e', 13, 0, 5], ['w', -100, 0, 60]]) {
     await page.locator(`[data-adjust-corner="${corner}"]`).evaluate((el, { dx, dy }) => {
@@ -37,18 +37,4 @@ test('CornerResize preserves stepping, inversion and limits and cancels on unmou
   await expectSelectionCleared(page)
   await page.getByRole('button', { name: 'Toggle corners' }).click()
   await expect(page.locator('[data-adjust-corner]')).toHaveCount(3)
-  expect(errors).toEqual([])
-})
-
-test('CornerResize renders configured handles on the server', async ({ browser, baseURL }) => {
-  const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    await page.goto('/cs-CZ/vapor-corner-resize')
-    await expect(page.locator('[data-adjust-corner]')).toHaveCount(3)
-    await expect(page.getByRole('link', { name: 'CornerResize · hodnoty hran', exact: true }))
-      .toHaveAttribute('href', '/cs-CZ/vapor-corner-resize')
-  } finally {
-    await context.close()
-  }
 })

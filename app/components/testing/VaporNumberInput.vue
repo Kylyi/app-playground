@@ -5,12 +5,29 @@ const ready = ref(false)
 const route = useRoute()
 const isCell = route.query.mode === 'cell'
 const isExact = route.query.mode === 'exact'
-const model = ref<number | null>(isExact ? 1e-21 : 12.5)
+// `local` renders inputs without an update listener (uncontrolled), and
+// `rejecting` keeps the parent model while counting the requested updates.
+const isLocal = route.query.mode === 'local'
+const isRejecting = route.query.mode === 'rejecting'
+const model = ref<number | null>(isExact ? 1e-21 : isRejecting ? 12 : 12.5)
+const localModels = ref<{ empty?: number, initial?: number }>({ initial: 12 })
 const updates = ref(0)
 const slotsVisible = ref(false)
 const visible = ref(true)
 const readonlyMode = ref(false)
 const input = ref<INumberInputExpose>()
+
+function handleUpdate(value?: number | null) {
+  updates.value++
+
+  if (!isRejecting) {
+    model.value = value ?? null
+  }
+}
+
+function setLocalModels(value?: number) {
+  localModels.value = { empty: value, initial: value }
+}
 
 onMounted(() => ready.value = true)
 </script>
@@ -72,11 +89,72 @@ onMounted(() => ready.value = true)
       >
         Toggle owner
       </button>
+      <button
+        data-example-control
+        type="button"
+        @click="model = 0"
+      >
+        Set zero
+      </button>
+      <button
+        data-example-control
+        type="button"
+        @click="model = null"
+      >
+        Set empty
+      </button>
+      <template v-if="isRejecting">
+        <button
+          data-example-control
+          type="button"
+          @click="model = 34"
+        >
+          Set 34
+        </button>
+        <button
+          data-example-control
+          type="button"
+          @click="model = 56"
+        >
+          Set 56
+        </button>
+      </template>
+      <template v-if="isLocal">
+        <button
+          data-example-control
+          type="button"
+          @click="setLocalModels(56)"
+        >
+          Set local 56
+        </button>
+        <button
+          data-example-control
+          type="button"
+          @click="setLocalModels()"
+        >
+          Unset local
+        </button>
+      </template>
     </div>
+    <template v-if="isLocal">
+      <NumberInput
+        data-testid="number-input-local-empty"
+        :model-value="localModels.empty"
+        :empty-value="null"
+        label="Local without value"
+      />
+      <NumberInput
+        data-testid="number-input-local-initial"
+        :model-value="localModels.initial"
+        :empty-value="null"
+        label="Local with value"
+      />
+      <output data-testid="number-input-local-models">{{ JSON.stringify(localModels) }}</output>
+    </template>
     <NumberInput
       v-if="visible"
       ref="input"
-      v-model="model"
+      :model-value="model"
       data-testid="number-input-field"
       :readonly="readonlyMode"
       :variant="isCell ? 'cell' : 'regular'"
@@ -91,7 +169,7 @@ onMounted(() => ready.value = true)
       label="Number"
       placeholder="Number value"
       layout="regular"
-      @update:model-value="updates++"
+      @update:model-value="handleUpdate"
     >
       <template
         v-if="slotsVisible"

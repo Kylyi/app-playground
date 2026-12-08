@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('async row saves lock actions, retain rejected drafts and allow retry', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (/hydration.*mismatch/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-table-edit?mode=row-save')
   await expect(page.getByTestId('table-edit')).toHaveAttribute('data-ready', 'true')
   const rows = page.getByTestId('edited-rows')
@@ -38,7 +31,6 @@ test('async row saves lock actions, retain rejected drafts and allow retry', asy
   await expect(page.locator('[data-row-edit="2"]')).toBeEnabled()
   await expect(page.getByRole('link', { name: 'Table · asynchronní uložení řádku', exact: true }))
     .toHaveAttribute('href', '/cs-CZ/vapor-table-edit?mode=row-save')
-  expect(errors).toEqual([])
 })
 
 test('async row editor renders its data and localized navigation without JavaScript', async ({ browser, baseURL }) => {

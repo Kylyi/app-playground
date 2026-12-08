@@ -1,0 +1,3 @@
+<template>
+  <ReleaseQueryBuilderRemoval />
+</template>

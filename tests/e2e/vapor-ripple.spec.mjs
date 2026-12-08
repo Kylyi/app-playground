@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('VDOM and Vapor ripple follow live values and dispose listeners and animations', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (/hydration.*mismatch/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-ripple')
   await expect(page.getByTestId('ripple-example')).toHaveAttribute('data-ready', 'true')
   const rippleCount = target => target.evaluate(el => el.getAnimations({ subtree: true })
@@ -71,7 +64,6 @@ test('VDOM and Vapor ripple follow live values and dispose listeners and animati
     await page.getByTestId(id).click({ position: { x: 4, y: 4 } })
     expect(await rippleCount(page.getByTestId(id))).toBe(1)
   }
-  expect(errors).toEqual([])
 })
 
 test('ripple and native Chip render with SSR and localized navigation', async ({ browser, baseURL }) => {

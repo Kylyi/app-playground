@@ -40,7 +40,8 @@ onMounted(() => ready.value = true)
         :sorting-config="{ enabled: false }"
       />
       <Tree
-        :nodes="[]"
+        :model-value="[{ id: 'synced', label: 'Synced node' }]"
+        data-testid="sync-tree"
         :search-config="{ enabled: !!(revision % 2) }"
         :selection-config="{ enabled: true }"
       />

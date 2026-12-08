@@ -10,6 +10,10 @@ const x = ref(60)
 const y = ref(60)
 const horizontalEvents = ref(0)
 const verticalEvents = ref(0)
+const horizontalPayload = ref<number>()
+const verticalPayload = ref<number>()
+const horizontalResized = ref(0)
+const verticalResized = ref(0)
 const ready = ref(false)
 onMounted(() => ready.value = true)
 </script>
@@ -26,7 +30,8 @@ onMounted(() => ready.value = true)
       data-testid="horizontal"
       :arrows
       :ui="{ containerStyle: () => ({ width: expandedViewport ? '1200px' : '300px' }) }"
-      @scrolled="horizontalEvents++"
+      @scrolled="horizontalEvents++; horizontalPayload = $event"
+      @resized="horizontalResized++"
     >
       <div class="horizontal-items">
         <span
@@ -42,7 +47,8 @@ onMounted(() => ready.value = true)
       data-testid="vertical"
       :arrows
       :ui="{ containerStyle: () => ({ height: expandedViewport ? '900px' : '180px', width: '220px' }) }"
-      @scrolled="verticalEvents++"
+      @scrolled="verticalEvents++; verticalPayload = $event"
+      @resized="verticalResized++"
     >
       <div class="vertical-items">
         <span
@@ -113,6 +119,26 @@ onMounted(() => ready.value = true)
       aria-label="Vertical events"
       data-testid="vertical-events"
     >{{ verticalEvents }}</output>
+    <output
+      data-example-output
+      aria-label="Horizontal scrolled payload"
+      data-testid="horizontal-payload"
+    >{{ horizontalPayload }}</output>
+    <output
+      data-example-output
+      aria-label="Vertical scrolled payload"
+      data-testid="vertical-payload"
+    >{{ verticalPayload }}</output>
+    <output
+      data-example-output
+      aria-label="Horizontal resizes"
+      data-testid="horizontal-resized"
+    >{{ horizontalResized }}</output>
+    <output
+      data-example-output
+      aria-label="Vertical resizes"
+      data-testid="vertical-resized"
+    >{{ verticalResized }}</output>
   </section>
 </template>
 

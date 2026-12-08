@@ -1,0 +1,3 @@
+<template>
+  <ReleaseCrossCuttingEscape />
+</template>

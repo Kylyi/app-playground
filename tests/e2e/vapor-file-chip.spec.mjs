@@ -4,17 +4,10 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('FileChip updates its label, downloads and isolates click events', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-file-chip')
   await expect(page.getByTestId('file-chip-example')).toHaveAttribute('data-ready', 'true')
   const chip = page.getByTestId('file-chip')
-  const download = chip.getByRole('button', { name: 'i-material-symbols:download', exact: true })
+  const download = chip.getByRole('button', { name: 'Stáhnout soubor', exact: true })
   await expect(chip).toContainText('example.txt (4 B)')
   await chip.locator('span[truncate]').click()
   await expect(page.getByTestId('file-chip-events')).toHaveText('0/0')
@@ -37,7 +30,6 @@ test('FileChip updates its label, downloads and isolates click events', async ({
     await page.getByRole('button', { name: `Toggle ${mode}`, exact: true }).click()
     await expect(chip.getByRole('button')).toHaveCount(1)
   }
-  expect(problems).toEqual([])
 })
 
 test('FileChip renders its formatted label in SSR with localized navigation', async ({ browser, baseURL }) => {

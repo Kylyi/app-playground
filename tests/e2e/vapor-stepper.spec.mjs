@@ -12,13 +12,6 @@ function iconImage(locator) {
 }
 
 test('native Stepper navigates linearly and renders its icons natively', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (/hydration.*mismatch/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-stepper')
   await expect(page.getByTestId('stepper-example')).toHaveAttribute('data-ready', 'true')
 
@@ -80,7 +73,6 @@ test('native Stepper navigates linearly and renders its icons natively', async (
   await page.getByRole('button', { name: 'Previous step', exact: true }).click()
   await expect(page.getByTestId('active-step')).toHaveText('profile')
   await expect(done).toHaveCount(0)
-  expect(errors).toEqual([])
 })
 
 test('Stepper and its localized navigation render on the server', async ({ browser, baseURL }) => {

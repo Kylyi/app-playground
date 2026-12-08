@@ -16,6 +16,7 @@ function examplePageKey(route: RouteLocationNormalizedLoaded) {
     'controls',
     'header',
     'updates',
+    'utc',
   ]
 
   return JSON.stringify([route.path, ...variants.map(key => route.query[key] ?? null)])
@@ -26,6 +27,9 @@ useHead({
     // class: 'bg-black color-white',
   },
 })
+
+// Unhead's development validation warns about indexable pages without one.
+useSeoMeta({ description: 'Gentl UI component playground and browser test fixtures.' })
 </script>
 
 <template>

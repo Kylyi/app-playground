@@ -1,0 +1,3 @@
+<template>
+  <ReleaseFileInputsPreview />
+</template>

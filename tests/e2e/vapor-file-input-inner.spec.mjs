@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('FileInputInner restores its add fallback and respects editing modes', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-file-input-inner')
   await expect(page.getByTestId('file-inner-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('file-inner-field')
@@ -45,7 +38,6 @@ test('FileInputInner restores its add fallback and respects editing modes', asyn
     await expect(page.getByTestId('file-inner-dialogs')).toHaveText('3')
     await page.getByRole('button', { name: `Toggle ${mode}`, exact: true }).click()
   }
-  expect(problems).toEqual([])
 })
 
 test('FileInputInner renders file and default add control during SSR', async ({ browser, baseURL }) => {

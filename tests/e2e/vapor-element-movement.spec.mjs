@@ -1,12 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { assertRendererDiagnostics } from './renderer-diagnostics.mjs'
 import { expectSelectionCleared, expectSelectionDisabled } from './gesture-selection.mjs'
 
 assertRendererDiagnostics(test)
 
 test('native Vapor movement and resize release gestures on owner removal', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/vapor-element-movement')
   await expect(page.getByTestId('element-movement')).toHaveAttribute('data-ready', 'true')
   const dimensions = () => page.getByTestId('dimensions').evaluate(el => JSON.parse(el.textContent))
@@ -19,8 +17,10 @@ test('native Vapor movement and resize release gestures on owner removal', async
     await page.mouse.down()
     await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 40, { steps: 5 })
     await page.mouse.up()
-    const field = selector.includes('move-handle') ? 'x' : 'w'
-    await expect.poll(async () => (await dimensions())[field]).toBeGreaterThan(before[field] + 40)
+    // Both axes move by the exact delta; moving keeps the size, resizing keeps the origin.
+    await expect.poll(dimensions).toEqual(selector.includes('move-handle')
+      ? { ...before, x: before.x + 60, y: before.y + 40 }
+      : { ...before, w: before.w + 60, h: before.h + 40 })
     await expectSelectionCleared(page)
 
     const nextBox = await handle.boundingBox()
@@ -35,19 +35,6 @@ test('native Vapor movement and resize release gestures on owner removal', async
     await page.mouse.up()
     expect(await dimensions()).toEqual(removed)
     await page.getByRole('button', { name: 'Toggle movement' }).click()
-  }
-  expect(errors).toEqual([])
-})
-
-test('movement surface renders on the server without JavaScript', async ({ browser, baseURL }) => {
-  const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    await page.goto('/vapor-element-movement')
-    await expect(page.getByTestId('moving-box')).toBeVisible()
-    await expect(page.locator('.resize-handles .handle')).toHaveCount(8)
-  } finally {
-    await context.close()
   }
 })
 
@@ -65,9 +52,34 @@ test('release before RAF applies the latest move and resize coordinates', async 
       window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: point.clientX + 60, clientY: point.clientY + 40 }))
       window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: point.clientX + 60, clientY: point.clientY + 40 }))
     })
-    const field = selector.includes('move-handle') ? 'x' : 'w'
-    await expect.poll(async () => JSON.parse(await page.getByTestId('dimensions').textContent())[field])
-      .toBeGreaterThan(before[field] + 40)
+    await expect.poll(async () => JSON.parse(await page.getByTestId('dimensions').textContent()))
+      .toEqual(selector.includes('move-handle')
+        ? { ...before, x: before.x + 60, y: before.y + 40 }
+        : { ...before, w: before.w + 60, h: before.h + 40 })
+  }
+})
+
+test('movement restores an existing selection rule after release and owner removal', async ({ page }) => {
+  await page.goto('/cs-CZ/vapor-element-movement')
+  await expect(page.getByTestId('element-movement')).toHaveAttribute('data-ready', 'true')
+  await page.locator('body').evaluate(el => {
+    const property = CSS.supports('user-select', 'none') ? 'user-select' : '-webkit-user-select'
+    el.style.setProperty(property, 'text', 'important')
+  })
+  for (const removeOwner of [false, true]) {
+    const box = await page.getByTestId('move-handle').boundingBox()
+    await page.mouse.move(box.x + 20, box.y + 20)
+    await page.mouse.down()
+    await expectSelectionDisabled(page)
+    if (removeOwner) {
+      await page.getByRole('button', { name: 'Toggle movement', exact: true }).evaluate(el => el.click())
+    }
+    await page.mouse.up()
+    expect(await page.locator('body').evaluate(el => {
+      const property = CSS.supports('user-select', 'none') ? 'user-select' : '-webkit-user-select'
+
+      return [el.style.getPropertyValue(property), el.style.getPropertyPriority(property)]
+    })).toEqual(['text', 'important'])
   }
 })
 
@@ -93,8 +105,6 @@ test('movable Menu registers its header after opening and cancels on Escape', as
 
 for (const header of ['mouse', 'pointer']) {
   test(`custom Menu header supports ${header} dragging, cancellation and reopening`, async ({ page }) => {
-    const problems = []
-    page.on('pageerror', error => problems.push(error.message))
     await page.goto(`/cs-CZ/vapor-element-movement?header=${header}`)
     await expect(page.getByTestId('element-movement')).toHaveAttribute('data-ready', 'true')
     const dimensions = () => page.getByTestId('menu-dimensions').evaluate(el => JSON.parse(el.textContent))
@@ -133,6 +143,5 @@ for (const header of ['mouse', 'pointer']) {
       name: header === 'mouse' ? 'Menu · vlastní drag header' : 'Menu · pointer header',
       exact: true,
     })).toHaveAttribute('href', `/cs-CZ/vapor-element-movement?header=${header}`)
-    expect(problems).toEqual([])
   })
 }

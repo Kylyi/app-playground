@@ -138,7 +138,7 @@ onMounted(measure)
       separator="cell"
       style="height: 300px"
       :style="{ maxWidth: narrowTable ? '640px' : undefined }"
-      @column-resize="measure"
+      @resize:column="measure"
     />
     <p>Toggle the header font after mount: column widths and orange resize handles should remain aligned. Both default and legacy 40ch inputs should measure 320px with zero drift.</p>
     <p v-if="guideMeasurement">

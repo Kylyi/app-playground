@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('SearchInput synchronizes external models and restores slot fallbacks', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-search-input')
   await expect(page.getByTestId('search-input-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('search-input-field')
@@ -61,7 +54,6 @@ test('SearchInput synchronizes external models and restores slot fallbacks', asy
   await page.getByRole('button', { name: 'Focus input', exact: true }).click()
   await expect(input).toBeFocused()
   await expect(input).toHaveValue('Parent value')
-  expect(problems).toEqual([])
 })
 
 test('SearchInput renders its fallback icon and attrs in SSR with localized navigation', async ({ browser, baseURL }) => {

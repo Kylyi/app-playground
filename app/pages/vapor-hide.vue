@@ -1,4 +1,5 @@
 <script setup lang="ts" vapor>
+import type { ComponentInternalInstance } from 'vue'
 import Dialog from '#layers/ui/app/components/Dialog/Dialog.vue'
 import Menu from '#layers/ui/app/components/Menu/Menu.vue'
 
@@ -7,6 +8,11 @@ const outer = ref(false)
 const inner = ref(false)
 const persistent = ref(false)
 const ready = ref(false)
+
+// `?owner=vdom`: a legacy VDOM owner inside the outer menu, for `$hide({ instance })`
+const route = useRoute()
+const hasVdomOwner = route.query.owner === 'vdom'
+const vdomOwner = shallowRef<ComponentInternalInstance | null>(null)
 
 const dialogTarget = useTemplateRef<HTMLSpanElement>('dialogTarget')
 const outerTarget = useTemplateRef<HTMLSpanElement>('outerTarget')
@@ -137,6 +143,43 @@ async function open() {
       Hide after outer
     </button>
 
+    <template v-if="hasVdomOwner">
+      <button
+        data-example-control
+        @click="$hide({ instance: vdomOwner })"
+      >
+        Hide VDOM owner
+      </button>
+
+      <button
+        data-example-control
+        @click="$hide({ instance: vdomOwner, force: true })"
+      >
+        Force VDOM owner
+      </button>
+
+      <button
+        data-example-control
+        @click="$hide({ instance: vdomOwner, target: innerTarget })"
+      >
+        Hide inner over VDOM owner
+      </button>
+
+      <button
+        data-example-control
+        @click="$hide({ instance: vdomOwner, target: null })"
+      >
+        Hide missing target over VDOM owner
+      </button>
+
+      <button
+        data-example-control
+        @click="$hide({ instance: null })"
+      >
+        Hide missing VDOM owner
+      </button>
+    </template>
+
     <output
       data-example-output
       aria-label="Hide models"
@@ -170,6 +213,10 @@ async function open() {
       no-bounce
     >
       <span ref="outerTarget">Outer menu content</span>
+      <VaporHideVdomOwner
+        v-if="hasVdomOwner"
+        @owner="vdomOwner = $event"
+      />
     </Menu>
 
     <Menu

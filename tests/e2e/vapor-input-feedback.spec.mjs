@@ -4,8 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('five inputs clear once after confirmation and keep values on cancellation', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
   await page.goto('/cs-CZ/vapor-input-feedback')
   await expect(page.getByTestId('feedback-example')).toHaveAttribute('data-ready', 'true')
   const counts = { text: 0, number: 0, area: 0, color: 0, icon: 0 }
@@ -28,17 +26,9 @@ test('five inputs clear once after confirmation and keep values on cancellation'
     counts[name]++
     await expect(page.getByTestId('clear-counts')).toHaveText(JSON.stringify(counts))
   }
-  expect(problems).toEqual([])
 })
 
 test('hint fallback, function values and error transitions survive remount', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-input-feedback')
   await expect(page.getByTestId('feedback-example')).toHaveAttribute('data-ready', 'true')
   await expect(page.getByTestId('hint')).toHaveText('Ready to edit')
@@ -55,7 +45,6 @@ test('hint fallback, function values and error transitions survive remount', asy
   await expect(page.getByTestId('errors')).toContainText('First error')
   await page.getByRole('button', { name: 'Toggle errors', exact: true }).click()
   await expect(page.getByTestId('errors')).not.toBeVisible()
-  expect(problems).toEqual([])
 })
 
 test('feedback example renders initial hint and localized link without JavaScript', async ({ browser, baseURL }) => {

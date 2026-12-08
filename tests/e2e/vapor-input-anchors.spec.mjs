@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('input menus keep their wrapper anchors after remount', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (message.type() === 'error' || /hydration/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/vapor-input-anchors')
   await expect(page.getByTestId('input-anchors')).toHaveAttribute('data-ready', 'true')
   for (const remount of [false, true]) {
@@ -37,15 +30,13 @@ test('input menus keep their wrapper anchors after remount', async ({ page }) =>
       }
     }
   }
-  expect(errors).toEqual([])
 })
 
 test('input anchor fixture renders on the server without open menus', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })
   try {
     const page = await context.newPage()
-    const response = await page.goto('/vapor-input-anchors')
-    expect(response.status()).toBe(200)
+    await page.goto('/vapor-input-anchors')
     await expect(page.getByTestId('color-anchor').locator('input')).toHaveValue('#ff0000')
     await expect(page.getByTestId('month-anchor')).toContainText('Month')
     await expect(page.locator('.menu')).toHaveCount(0)

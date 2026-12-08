@@ -49,14 +49,6 @@ test('leaf example keeps its standalone icon and badges inside the content', asy
 })
 
 test('leaf primitives preserve models, slots, DOM state and remount', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
-
   await page.goto('/cs-CZ/vapor-leaf-primitives')
   await expect(page.getByTestId('leaf-primitives-example')).toHaveAttribute('data-ready', 'true')
   await expect(page.getByTestId('leaf-badge')).toHaveText('2')
@@ -73,10 +65,11 @@ test('leaf primitives preserve models, slots, DOM state and remount', async ({ p
   await expect(page.getByTestId('leaf-close').locator('path').first()).toHaveCSS('animation-delay', '0.02s')
   await expect(page.getByTestId('leaf-indeterminate').locator('path')).toHaveCSS('animation-delay', '0.03s')
   await expect(page.getByTestId('leaf-radio-icon').locator('.inner')).toHaveClass(/unchecked/)
+  // The server renders 0ms; only the post-mount randomisation makes it positive.
   const movementDelay = await page.getByTestId('leaf-movement-element').evaluate(element => {
     return Number.parseFloat(getComputedStyle(element).getPropertyValue('--delay'))
   })
-  expect(movementDelay).toBeGreaterThanOrEqual(0)
+  expect(movementDelay).toBeGreaterThan(0)
   expect(movementDelay).toBeLessThan(2000)
   await expect(page.getByTestId('leaf-radio-first')).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
 
@@ -90,8 +83,15 @@ test('leaf primitives preserve models, slots, DOM state and remount', async ({ p
   await expect(page.getByTestId('leaf-radio-icon').locator('.inner')).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
   await page.getByTestId('leaf-radio-second').click()
   await expect(page.getByTestId('radio-value')).toHaveText('second')
-  await page.getByTestId('leaf-radio-disabled').click()
+  await expect(page.getByTestId('leaf-radio-second')).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+  await expect(page.getByTestId('leaf-radio-second').locator('input')).toBeChecked()
+  await expect(page.getByTestId('leaf-radio-first')).not.toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+  await expect(page.getByTestId('leaf-radio-first').locator('input')).not.toBeChecked()
+  // aria-disabled fails Playwright's actionability check, so force the real pointer click
+  await page.getByTestId('leaf-radio-disabled').click({ force: true })
   await expect(page.getByTestId('radio-value')).toHaveText('second')
+  await expect(page.getByTestId('leaf-radio-disabled').locator('input')).not.toBeChecked()
+  await expect(page.getByTestId('leaf-radio-second').locator('input')).toBeChecked()
 
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
   await expect(page.getByTestId('leaf-primitives-owner')).toHaveCount(0)
@@ -102,7 +102,13 @@ test('leaf primitives preserve models, slots, DOM state and remount', async ({ p
     .toHaveAttribute('d', 'M3,3L5,5L7,3M5,5L5,5M3,7L5,5L7,7')
   await expect(page.getByTestId('button-group-value')).toHaveText('right')
   await expect(page.getByTestId('radio-value')).toHaveText('second')
-  expect(problems).toEqual([])
+  // The remounted Radio renders the kept model and still responds
+  await expect(page.getByTestId('leaf-radio-second')).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+  await expect(page.getByTestId('leaf-radio-first')).not.toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+  await page.getByTestId('leaf-radio-first').click()
+  await expect(page.getByTestId('radio-value')).toHaveText('first')
+  await expect(page.getByTestId('leaf-radio-first')).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+  await expect(page.getByTestId('leaf-radio-first').locator('input')).toBeChecked()
 })
 
 test('leaf primitives and localized navigation render during SSR', async ({ browser, baseURL }) => {
@@ -119,6 +125,11 @@ test('leaf primitives and localized navigation render during SSR', async ({ brow
     await expect(page.getByTestId('leaf-shortcut')).toHaveCount(0)
     await expect(page.getByTestId('leaf-movement-element')).toHaveAttribute('style', /--delay:\s*0ms/)
     await expect(page.getByTestId('leaf-radio-first')).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+    await expect(page.getByTestId('leaf-radio-first').locator('input')).toBeChecked()
+    await expect(page.getByTestId('leaf-radio-second')).not.toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+    await expect(page.getByTestId('leaf-radio-second').locator('input')).not.toBeChecked()
+    await expect(page.getByTestId('leaf-radio-disabled')).toHaveClass(/(?:^|\s)is-disabled(?:\s|$)/)
+    await expect(page.getByTestId('leaf-radio-disabled').locator('input')).toBeDisabled()
     await expect(page.getByRole('link', { name: 'Leaf prvky · Vapor', exact: true }))
       .toHaveAttribute('href', '/cs-CZ/vapor-leaf-primitives')
   } finally {

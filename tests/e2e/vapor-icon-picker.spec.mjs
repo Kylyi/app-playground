@@ -4,15 +4,8 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('IconPicker restores slots, searches and prevents readonly selection', async ({ page }) => {
-  const problems = []
   const queries = []
   let delayedRequest
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.route('https://api.iconify.design/search?*', async route => {
     const query = new URL(route.request().url()).searchParams.get('query')
     queries.push(query)
@@ -67,7 +60,6 @@ test('IconPicker restores slots, searches and prevents readonly selection', asyn
   await expect(field).toHaveCount(0)
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
   await expect(search).toHaveValue('a')
-  expect(problems).toEqual([])
 })
 
 test('IconPicker renders its initial fallback and localized navigation in SSR', async ({ browser, baseURL }) => {
@@ -78,7 +70,7 @@ test('IconPicker renders its initial fallback and localized navigation in SSR', 
     const field = page.getByTestId('icon-picker-field')
     await expect(field.getByPlaceholder('Search icons')).toHaveValue('')
     await expect(field.locator('.icon-picker__content-item')).toHaveCount(0)
-    await expect(field).toContainText('3')
+    await expect(field).toContainText('Pro vyhledávání zadejte alespoň 3 znaky')
     await expect(page.getByRole('link', { name: 'IconPicker · hledání a sloty', exact: true }))
       .toHaveAttribute('href', '/cs-CZ/vapor-icon-picker')
   } finally {

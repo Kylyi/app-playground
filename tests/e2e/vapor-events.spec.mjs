@@ -4,13 +4,6 @@ import { assertRendererDiagnostics } from './renderer-diagnostics.mjs'
 assertRendererDiagnostics(test)
 
 test('scroll callbacks work in native Vapor and both List submit paths reach the owner once', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (message.type() === 'error' || /hydration/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/vapor-events')
   const scroll = page.getByTestId('scroll-target')
   await expect(scroll).toHaveAttribute('data-ready', 'true')
@@ -34,5 +27,4 @@ test('scroll callbacks work in native Vapor and both List submit paths reach the
   await item.press('Meta+Enter')
   await expect(page.getByTestId('list-submits')).toHaveText('3')
   await expect(page.getByTestId('form-submits')).toHaveText('3')
-  expect(errors).toEqual([])
 })

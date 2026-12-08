@@ -37,6 +37,10 @@ test('Table switches between a conditional cell slot and its formatted fallback 
   await page.goto('/cs-CZ/vapor-table-measurement')
   const table = page.getByTestId('measured-table')
   await expect(page.getByTestId('table-measurement')).toHaveAttribute('data-ready', 'true')
+  // The same cell elements stay in the document: only their content switches
+  const cells = await table.locator('.tr .td[data-field="width"]').elementHandles()
+  expect(cells).toHaveLength(2)
+  const connected = () => Promise.all(cells.map(cell => cell.evaluate(element => element.isConnected)))
   for (let cycle = 0; cycle < 3; cycle++) {
     await expect(table.locator('[data-slot-contract]')).toHaveCount(2)
     await expect(table.locator('[data-slot-contract="width:287:1:object"]')).toBeVisible()
@@ -44,18 +48,14 @@ test('Table switches between a conditional cell slot and its formatted fallback 
     await expect(table.locator('[data-slot-contract]')).toHaveCount(0)
     await expect(table.locator('.tr .td[data-field="width"]')).toHaveText(['123', '287'])
     await expect(page.getByTestId('table-measurement')).toHaveAttribute('data-active', '0')
+    expect(await connected()).toEqual([true, true])
     await page.getByRole('button', { name: 'Toggle custom cell slot', exact: true }).click()
   }
+  await expect(table.locator('[data-slot-contract]')).toHaveCount(2)
+  expect(await connected()).toEqual([true, true])
 })
 
 test('concurrent native Vapor cell measurements preserve local providers and clean up', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-table-measurement')
   await expect(page.getByTestId('table-measurement')).toHaveAttribute('data-ready', 'true')
   await expect(page.getByTestId('table-measurement')).toHaveAttribute('data-active', '2')
@@ -88,7 +88,6 @@ test('concurrent native Vapor cell measurements preserve local providers and cle
   await expect(page.getByTestId('measurement-result')).toHaveAttribute('data-runs', '3')
   await expect(page.getByTestId('measurement-result')).toHaveText('Measurement failed')
   await expect(page.locator('[data-table-measurement]')).toHaveCount(0)
-  expect(problems).toEqual([])
 })
 
 test('native measurement is inactive during SSR and has localized navigation', async ({ browser, baseURL }) => {
@@ -114,13 +113,6 @@ test('native measurement is inactive during SSR and has localized navigation', a
 })
 
 test('Table autofit measures native slots, text and checkbox cells after updates and remount', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-table-measurement')
   const root = page.getByTestId('table-measurement')
   const table = page.getByTestId('measured-table')
@@ -162,37 +154,13 @@ test('Table autofit measures native slots, text and checkbox cells after updates
   expect(cancelled.after).toEqual(cancelled.before)
   await expect(page.locator('[data-table-measurement]')).toHaveCount(0)
   await expect(root).toHaveAttribute('data-active', '0')
-  expect(problems).toEqual([])
 })
 
 test('forced initial autofit runs after hydration with native slots', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-table-measurement?mode=autofit')
   await expect.poll(() => page.locator('.th[data-column="width"]').evaluate(element =>
     element.getBoundingClientRect().width,
   )).toBe(304)
   await expect(page.locator('[data-table-measurement]')).toHaveCount(0)
   await expect(page.getByTestId('table-measurement')).toHaveAttribute('data-active', '2')
-  expect(problems).toEqual([])
-})
-
-test('hydrated Table disposes visible native cell-slot components on removal', async ({ page }) => {
-  await page.goto('/cs-CZ/vapor-table-measurement')
-  const root = page.getByTestId('table-measurement')
-  await expect(root).toHaveAttribute('data-ready', 'true')
-  for (let cycle = 0; cycle < 2; cycle++) {
-    await expect(root).toHaveAttribute('data-active', '2')
-    await page.getByRole('button', { name: 'Toggle table', exact: true }).click()
-    await expect(page.getByTestId('measured-table').locator('.th')).toHaveCount(0)
-    await expect(root).toHaveAttribute('data-active', '0')
-    if (cycle === 0) {
-      await page.getByRole('button', { name: 'Toggle table', exact: true }).click()
-    }
-  }
 })

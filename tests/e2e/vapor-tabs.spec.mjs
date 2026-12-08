@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
 
@@ -43,13 +44,6 @@ test('individual cache variants preserve SSR content and localized navigation', 
 
 for (const mode of ['cached', 'plain', 'filtered']) {
   test(`tabs render Vapor content with ${mode} lifecycle`, async ({ page }) => {
-    const problems = []
-    page.on('pageerror', error => problems.push(error.message))
-    page.on('console', message => {
-      if (/hydration|no active component|outside of the render function/i.test(message.text())) {
-        problems.push(message.text())
-      }
-    })
     await page.goto(`/cs-CZ/vapor-tabs?mode=${mode}`)
     await expect(page.getByTestId('tabs-example')).toHaveAttribute('data-ready', 'true')
     const nav = page.locator('.tabs-navigation')
@@ -86,19 +80,42 @@ for (const mode of ['cached', 'plain', 'filtered']) {
     await expect(page.locator('.tab')).toHaveCount(0)
     await page.getByRole('button', { name: 'Toggle tabs owner', exact: true }).click()
     await expect(page.getByTestId('panel-gamma')).toContainText('Count gamma: 0')
-    expect(problems).toEqual([])
   })
 }
 
-test('KeepAlive max evicts the least recently used panel', async ({ page }) => {
+test('KeepAlive max evicts the least recently used panel; the default tabs pass keyboard and axe checks', async ({ page }) => {
   await page.goto('/cs-CZ/vapor-tabs')
   await expect(page.getByTestId('tabs-example')).toHaveAttribute('data-ready', 'true')
-  await page.getByRole('button', { name: 'Count alpha: 0', exact: true }).click()
   const nav = page.locator('.tabs-navigation')
-  for (const name of ['Beta', 'Gamma', 'Alpha']) {
-    await nav.getByRole('tab', { name, exact: true }).click()
-  }
+  const visit = name => nav.getByRole('tab', { name, exact: true }).click()
+
+  // max: 2 keeps both panels: their counts survive a revisit
+  await page.getByRole('button', { name: 'Count alpha: 0', exact: true }).click()
+  await visit('Beta')
+  await page.getByRole('button', { name: 'Count beta: 0', exact: true }).click()
+  await visit('Alpha')
+  await expect(page.getByTestId('panel-alpha')).toContainText('Count alpha: 1')
+
+  // A third panel evicts the least recently used one (Beta), not the recent Alpha
+  await visit('Gamma')
+  await visit('Alpha')
+  await expect(page.getByTestId('panel-alpha')).toContainText('Count alpha: 1')
+  await visit('Beta')
+  await expect(page.getByTestId('panel-beta')).toContainText('Count beta: 0')
+
+  // Now Gamma and Beta were used after Alpha, so Alpha goes
+  await visit('Gamma')
+  await visit('Alpha')
   await expect(page.getByTestId('panel-alpha')).toContainText('Count alpha: 0')
+
+  // Enter activates a focused tab and keeps the focus on it
+  const beta = nav.getByRole('tab', { name: 'Beta', exact: true })
+  await beta.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('panel-beta')).toBeVisible()
+  await expect(beta).toBeFocused()
+  const results = await new AxeBuilder({ page }).include('[data-testid="tabs-example"]').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(results.violations).toEqual([])
 })
 
 test('tabs navigation and selected panel render during SSR with localized variants', async ({ browser, baseURL }) => {
@@ -118,13 +135,6 @@ test('tabs navigation and selected panel render during SSR with localized varian
 })
 
 test('nested Tab declarations work without items or v-model and isolate nested Tabs', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component|outside of the render function/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-tabs?mode=basic')
   const outer = page.getByTestId('basic-tabs')
   await expect(outer).toHaveAttribute('data-ready', 'true')
@@ -137,7 +147,6 @@ test('nested Tab declarations work without items or v-model and isolate nested T
   await outer.getByRole('tab', { name: 'tab1', exact: true }).click()
   await expect(outer.locator('.tab')).toHaveText('Content')
   await expect(page.getByTestId('inner-tabs')).toHaveCount(0)
-  expect(problems).toEqual([])
 })
 
 test('literal nested Tab syntax renders the first panel and navigation in SSR', async ({ browser, baseURL }) => {

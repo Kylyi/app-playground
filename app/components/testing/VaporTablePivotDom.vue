@@ -81,8 +81,9 @@ const loadData = route.query.loading
   ? {
       immediate: route.query.loading === 'immediate',
       fnc: async () => {
-        // Make the initial loading state visible in this playground example.
-        await new Promise(resolve => setTimeout(resolve, 1200))
+        // Keep the client's initial loading state visible in this playground
+        // example; the server only needs a real async gap to await
+        await new Promise(resolve => setTimeout(resolve, import.meta.server ? 50 : 500))
 
         return { data: rows }
       },

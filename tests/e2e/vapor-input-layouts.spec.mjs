@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('input layouts retain label focus, styles, slots and state across renderer changes', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-input-layouts')
   await expect(page.getByTestId('input-layouts-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('layout-field')
@@ -59,6 +52,7 @@ test('input layouts retain label focus, styles, slots and state across renderer 
     await page.getByRole('button', { name: 'Toggle loading', exact: true }).click()
     await expect(field.locator('.loading')).toBeVisible()
     await page.getByRole('button', { name: 'Toggle loading', exact: true }).click()
+    await expect(field.locator('.loading')).toHaveCount(0)
   }
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
   await expect(input).toHaveCount(0)
@@ -66,7 +60,6 @@ test('input layouts retain label focus, styles, slots and state across renderer 
   await page.getByRole('button', { name: 'Focus input', exact: true }).click()
   await expect(input).toBeFocused()
   await expect(input).toHaveValue('regular')
-  expect(problems).toEqual([])
 })
 
 test('input layout renders label, hint and localized navigation during SSR', async ({ browser, baseURL }) => {

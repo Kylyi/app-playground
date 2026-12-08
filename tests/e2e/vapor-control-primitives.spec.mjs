@@ -43,14 +43,6 @@ test('custom Toggle bullet fits its control without overlapping the prepend slot
 })
 
 test('control primitives preserve models, slots, DOM properties and remount', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
-
   await page.goto('/cs-CZ/vapor-control-primitives')
   await expect(page.getByTestId('control-primitives-example')).toHaveAttribute('data-ready', 'true')
 
@@ -77,6 +69,10 @@ test('control primitives preserve models, slots, DOM properties and remount', as
   await expect(page.getByTestId('checkbox-array-model')).toHaveText('beta')
   await page.getByTestId('readonly-checkbox').click()
   await expect(page.getByTestId('readonly-checkbox-model')).toHaveText('false')
+  await expect(page.getByTestId('readonly-checkbox')).toHaveAttribute('aria-readonly', 'true')
+  await page.getByTestId('readonly-checkbox').press('Space')
+  await expect(page.getByTestId('readonly-checkbox-model')).toHaveText('false')
+  await expect(page.getByTestId('readonly-checkbox')).toHaveAttribute('aria-checked', 'false')
 
   const toggle = page.getByTestId('state-toggle')
   await expect(toggle).toHaveClass(/(?:^|\s)is-unchecked(?:\s|$)/)
@@ -108,6 +104,13 @@ test('control primitives preserve models, slots, DOM properties and remount', as
   await expect(page.getByTestId('string-toggle-model')).toHaveText('false')
   await page.getByTestId('readonly-toggle').click()
   await expect(page.getByTestId('readonly-toggle-model')).toHaveText('false')
+  await expect(page.getByTestId('readonly-toggle')).toHaveAttribute('aria-readonly', 'true')
+  await page.getByTestId('readonly-toggle').press('Space')
+  // Checked between the keys: a flip by both would cancel out
+  await expect(page.getByTestId('readonly-toggle-model')).toHaveText('false')
+  await page.getByTestId('readonly-toggle').press('Enter')
+  await expect(page.getByTestId('readonly-toggle-model')).toHaveText('false')
+  await expect(page.getByTestId('readonly-toggle')).toHaveAttribute('aria-checked', 'false')
 
   const queryBoolean = page.getByTestId('query-boolean')
   await expect(page.getByTestId('query-boolean-state')).toHaveText('true:0')
@@ -152,7 +155,23 @@ test('control primitives preserve models, slots, DOM properties and remount', as
   await expect(page.getByTestId('query-boolean-state')).toHaveText('true:1')
   await expect(page.getByTestId('confirmation-state')).toHaveText('false:1')
   await expect(page.getByTestId('state-marquee').getByTestId('marquee-content')).toHaveCount(3)
-  expect(problems).toEqual([])
+
+  // The outputs above belong to the page; the remounted controls must render and handle that state too
+  await expect(checkbox).toHaveAttribute('aria-checked', 'true')
+  await expect(checkbox).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+  await expect(checkboxInput).toBeChecked()
+  await expect(toggle).toHaveAttribute('aria-checked', 'true')
+  await expect(toggle).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+  await expect(stringToggle).toHaveAttribute('aria-checked', 'false')
+  await expect(page.getByTestId('array-checkbox-beta')).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByTestId('array-checkbox-alpha')).toHaveAttribute('aria-checked', 'false')
+  await checkbox.click()
+  await expect(page.getByTestId('checkbox-model')).toHaveText('false')
+  await expect(checkbox).toHaveAttribute('aria-checked', 'false')
+  await expect(checkboxInput).not.toBeChecked()
+  await toggle.click()
+  await expect(page.getByTestId('toggle-model')).toHaveText('false')
+  await expect(toggle).toHaveClass(/(?:^|\s)is-unchecked(?:\s|$)/)
 })
 
 test('control primitives and localized navigation render during SSR', async ({ browser, baseURL }) => {
@@ -161,8 +180,23 @@ test('control primitives and localized navigation render during SSR', async ({ b
     const page = await context.newPage()
     await page.goto('/cs-CZ/vapor-control-primitives')
     await expect(page.getByTestId('state-checkbox')).toContainText('Checkbox: false')
+    await expect(page.getByTestId('state-checkbox')).toHaveAttribute('aria-checked', 'false')
     await expect(page.getByTestId('checkbox-append')).toHaveText('checkbox append')
+    const alpha = page.getByTestId('array-checkbox-alpha')
+    await expect(alpha).toHaveAttribute('aria-checked', 'true')
+    await expect(alpha).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+    await expect(alpha.locator('input')).toBeChecked()
+    await expect(page.getByTestId('array-checkbox-beta')).toHaveAttribute('aria-checked', 'false')
+    await expect(page.getByTestId('array-checkbox-beta').locator('input')).not.toBeChecked()
+    await expect(page.getByTestId('readonly-checkbox')).toHaveAttribute('aria-readonly', 'true')
     await expect(page.getByTestId('state-toggle')).toContainText('Toggle: unchecked')
+    await expect(page.getByTestId('state-toggle')).toHaveAttribute('aria-checked', 'false')
+    await expect(page.getByTestId('state-toggle')).toHaveClass(/(?:^|\s)is-unchecked(?:\s|$)/)
+    const stringToggle = page.getByTestId('string-toggle')
+    await expect(stringToggle).toHaveAttribute('role', 'switch')
+    await expect(stringToggle).toHaveAttribute('aria-checked', 'true')
+    await expect(stringToggle).toHaveClass(/(?:^|\s)is-checked(?:\s|$)/)
+    await expect(page.getByTestId('readonly-toggle')).toHaveAttribute('aria-readonly', 'true')
     await expect(page.getByTestId('toggle-bullet')).toHaveAccessibleName('Custom toggle bullet')
     await expect(page.getByTestId('query-boolean-state')).toHaveText('true:0')
     await expect(page.getByTestId('query-move-handler')).toBeVisible()

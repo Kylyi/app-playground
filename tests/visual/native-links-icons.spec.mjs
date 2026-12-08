@@ -12,7 +12,8 @@ test('native link surfaces and table row focus retain readable labels', async ({
   await page.goto('/cs-CZ/vapor-native-links?mode=card')
   await expect(page.getByTestId('native-links')).toHaveAttribute('data-ready', 'true')
   const contrast = await page.getByTestId('current-link').evaluate(element => {
-    const context = document.createElement('canvas').getContext('2d')
+    // Repeated pixel readbacks: without the hint Chromium warns about slow getImageData.
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
     const color = value => {
       context.clearRect(0, 0, 1, 1)
       context.fillStyle = value

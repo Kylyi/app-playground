@@ -5,8 +5,6 @@ assertRendererDiagnostics(test)
 
 for (const virtual of [false, true]) {
   test(`List mounts configured handles and cancels disposed drags (virtual=${virtual})`, async ({ page }) => {
-    const errors = []
-    page.on('pageerror', error => errors.push(error.message))
     await page.goto(`/vapor-list-drag?virtual=${virtual}`)
     await expect(page.getByTestId('list-drag')).toHaveAttribute('data-ready', 'true')
     await expect(page.getByTestId('drag-count')).toHaveText(virtual ? '1000' : '3')
@@ -58,7 +56,6 @@ for (const virtual of [false, true]) {
     await page.mouse.up()
     await expect(page.getByTestId('drag-order')).toHaveText('Alpha,Beta,Gamma')
     await expect(page.getByTestId('drag-moves')).toHaveText('3')
-    expect(errors).toEqual([])
   })
 }
 
@@ -66,11 +63,15 @@ test('List drag handles render during SSR without creating ghosts', async ({ bro
   const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })
   try {
     const page = await context.newPage()
-    const response = await page.goto('/vapor-list-drag')
-    expect(response.status()).toBe(200)
+    await page.goto('/vapor-list-drag')
     await expect(page.getByTestId('list-drag')).toHaveAttribute('data-ready', 'false')
     await expect(page.locator('.ghost')).toHaveCount(0)
     await expect(page.getByTestId('drag-order')).toHaveText('Alpha,Beta,Gamma')
+    // The List itself renders its rows, each reorderable with its move handle, in the server HTML
+    const rows = page.getByTestId('list-drag').locator('.list-row-item')
+    await expect(rows).toHaveText([/Alpha/, /Beta/, /Gamma/])
+    await expect(rows.and(page.locator('.is-reorderable'))).toHaveCount(3)
+    await expect(rows.locator('.list-move-handle')).toHaveCount(3)
   } finally {
     await context.close()
   }
@@ -117,8 +118,6 @@ test('virtual drop indicator aligns with row boundaries before and after scrolli
 
 for (const cancel of [false, true]) {
   test(`active drag survives recycling its source row (cancel=${cancel})`, async ({ page }) => {
-    const errors = []
-    page.on('pageerror', error => errors.push(error.message))
     await page.goto('/vapor-list-drag?virtual=true')
     await expect(page.getByTestId('list-drag')).toHaveAttribute('data-ready', 'true')
     const scroller = page.locator('.list-content')
@@ -149,7 +148,6 @@ for (const cancel of [false, true]) {
     }
     await expect(page.locator('.ghost')).toHaveCount(0)
     await expect(page.locator('html')).not.toHaveClass(/select-none/)
-    expect(errors).toEqual([])
   })
 }
 

@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext, observeRendererDiagnostics } from './renderer-diagnostics.mjs'
+import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
 
 assertRendererDiagnostics(test)
 
 test('dialog anchors follow targets, event types and native Vapor owner lifetime', async ({ page }) => {
-  const errors = observeRendererDiagnostics(page)
   await page.goto('/vapor-dialog-anchor')
   const model = page.getByTestId('native-dialog-model')
   const toggles = page.getByTestId('native-toggles')
@@ -49,15 +48,13 @@ test('dialog anchors follow targets, event types and native Vapor owner lifetime
     await expect(page.getByTestId('real-dialog-model')).toHaveText('false')
     await expect(page.getByTestId('real-dialog-close')).toHaveCount(0)
   }
-  expect(errors).toEqual([])
 })
 
 test('dialog declaration and native owner render on the server without JavaScript', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { javaScriptEnabled: false, baseURL })
   const page = await context.newPage()
   try {
-    const response = await page.goto('/vapor-dialog-anchor')
-    expect(response.status()).toBe(200)
+    await page.goto('/vapor-dialog-anchor')
     await expect(page.getByTestId('dialog-anchor-page')).toHaveAttribute('data-ready', 'false')
     await expect(page.getByTestId('native-dialog-model')).toHaveText('false')
     await expect(page.getByTestId('real-dialog-trigger')).toBeVisible()
@@ -69,7 +66,6 @@ test('dialog declaration and native owner render on the server without JavaScrip
 })
 
 test('MenuProxy hydrates and switches between mobile Dialog and desktop Menu', async ({ page }) => {
-  const errors = observeRendererDiagnostics(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/selector-vapor')
   await expect(page.getByTestId('selector-fixture')).toHaveAttribute('data-ready', 'true')
@@ -83,5 +79,4 @@ test('MenuProxy hydrates and switches between mobile Dialog and desktop Menu', a
     await expect(page.getByTestId('selector')).toContainText(label)
     await expect(surface).toHaveCount(0)
   }
-  expect(errors).toEqual([])
 })

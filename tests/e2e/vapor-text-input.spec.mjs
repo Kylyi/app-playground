@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('TextInput preserves slots, password visibility, events and public input methods', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-text-input')
   await expect(page.getByTestId('text-input-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('text-input-field')
@@ -63,7 +56,6 @@ test('TextInput preserves slots, password visibility, events and public input me
   await page.getByRole('button', { name: 'Focus input', exact: true }).click()
   await expect(input).toBeFocused()
   await expect(input).toHaveValue('replacement')
-  expect(problems).toEqual([])
 })
 
 test('TextInput renders fallback label, hint and localized navigation without JavaScript', async ({ browser, baseURL }) => {

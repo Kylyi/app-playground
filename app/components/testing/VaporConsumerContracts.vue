@@ -56,7 +56,7 @@ function finishSearch(oldest = false, reject = false) {
 }
 const descriptor: IComponent<typeof TextInput> = {
   component: markRaw(TextInput),
-  props: { placeholder: 'Consumer editor', clearable: false, hasCopyBtn: false, layout: 'regular' },
+  props: { placeholder: 'Consumer editor', clearable: false, noCopy: true, layout: 'regular' },
   icon: 'lucide:pencil',
 }
 const component = createComponent<typeof TextInput>({

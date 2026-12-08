@@ -99,6 +99,11 @@ test('explicit events report valid row zero, noScrollEmit suppresses events, and
   const disposed = await count(page)
   await control(page, 'Contract emit').click()
   await control(page, 'Contract rerender').click()
+  // The template ref is null now; call the API on the retained instance
+  await expect(page.getByTestId('contract-retained')).toHaveText('true')
+  await control(page, 'Contract call disposed').click()
+  // A live scroller returns rows 2..4 for this range; a disposed one none
+  await expect(page.getByTestId('contract-rendered')).toHaveText('{"disposedRows":0}')
   await settle(page)
   await expect(page.getByTestId('contract-events')).toHaveText(String(disposed))
   await control(page, 'Contract toggle owner').click()
@@ -120,6 +125,47 @@ test('sticky rows honor clear on both scrollers and recover on rerender', async 
   await expect(main.locator('.content-row')).toHaveCount(0)
   await control(page, 'Main rerender sticky').click()
   await expect(row(main, 0)).toBeVisible()
+})
+
+// Distance of a row's top from the top of its viewport
+function rowOffset(scroller, index) {
+  return row(scroller, index).evaluate(element => {
+    const viewport = element.closest('.virtual-scroll')
+
+    return element.getBoundingClientRect().top - viewport.getBoundingClientRect().top - viewport.clientTop
+  })
+}
+
+test('sticky rows pin to the viewport and hand over while scrolling past them', async ({ page }) => {
+  const vertical = await open(page, 'sticky')
+  const main = page.getByTestId('main-sticky-contract')
+  for (const scroller of [vertical, main]) {
+    // Three rows past index 60: unpinned, row 60 would sit 108 px above the top
+    await scroller.evaluate(element => element.scrollTop = 36 * 63 + 10)
+    await expect(row(scroller, 60)).toHaveClass(/is-sticky-active/)
+    await expect.poll(() => rowOffset(scroller, 60)).toBeGreaterThan(-1)
+    expect(await rowOffset(scroller, 60)).toBeLessThan(1)
+    await expect(scroller.locator('.is-sticky-active')).toHaveCount(1)
+
+    // Past the next sticky index the pin hands over and row 60 scrolls away
+    await scroller.evaluate(element => element.scrollTop = 36 * 83 + 10)
+    await expect(row(scroller, 80)).toHaveClass(/is-sticky-active/)
+    await expect.poll(() => rowOffset(scroller, 80)).toBeGreaterThan(-1)
+    expect(await rowOffset(scroller, 80)).toBeLessThan(1)
+    await expect(scroller.locator('.is-sticky-active')).toHaveCount(1)
+
+    // Back above the first hand-over, the earlier row pins again
+    await scroller.evaluate(element => element.scrollTop = 36 * 25)
+    await expect(row(scroller, 20)).toHaveClass(/is-sticky-active/)
+    await expect.poll(() => rowOffset(scroller, 20)).toBeGreaterThan(-1)
+    expect(await rowOffset(scroller, 20)).toBeLessThan(1)
+    await expect(scroller.locator('.is-sticky-active')).toHaveCount(1)
+  }
+  // Only the main scroller reports the pinned state to its rows
+  await main.evaluate(element => element.scrollTop = 36 * 25)
+  await expect(row(main, 20)).toHaveClass(/is-stuck/)
+  await main.evaluate(element => element.scrollTop = 36 * 20)
+  await expect(row(main, 20)).not.toHaveClass(/is-stuck/)
 })
 
 test('Tree accepts main-scroller options, reacts to overscan and owns canonical IDs', async ({ page }) => {

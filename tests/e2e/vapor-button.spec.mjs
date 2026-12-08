@@ -38,8 +38,6 @@ test('button label follows its container width for native roots, slots and remou
 })
 
 test('button preserves content, submit, loading and DOM ownership through root changes', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/cs-CZ/vapor-button')
   await expect(page.getByTestId('button-example')).toHaveAttribute('data-ready', 'true')
   const subject = page.getByTestId('subject')
@@ -92,7 +90,6 @@ test('button preserves content, submit, loading and DOM ownership through root c
   await page.getByRole('button', { name: 'Toggle link', exact: true }).click()
   await subject.click()
   await expect(page).toHaveURL(/\/cs-CZ\/vapor-button\?visited=true$/)
-  expect(errors).toEqual([])
 })
 
 test('link attributes, replace navigation, SSR and localized example links survive refactor', async ({ browser, page, baseURL }) => {

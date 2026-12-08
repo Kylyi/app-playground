@@ -36,6 +36,13 @@ for (const locale of ['cs-CZ', 'en-US']) {
       .toEqual([0, locale === 'cs-CZ' ? 16 : 19])
     await page.getByRole('button', { name: 'Blur datetime', exact: true }).click()
     await expect(input).not.toBeFocused()
+    // Fill and 'Select datetime' focus, Escape and 'Blur datetime' blur; the
+    // picker's own refocus of the time part is local (focusInputWithoutClosingPicker)
+    await expect.poll(async () => {
+      const { focus, blur } = JSON.parse(await page.getByTestId('datetime-full-events').textContent())
+
+      return { focus, blur }
+    }).toEqual({ focus: 2, blur: 2 })
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Toggle slots', exact: true }).click()
     await expect(field.locator('label')).toHaveText('Custom datetime')

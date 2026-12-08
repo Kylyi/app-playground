@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('native grid recycles both axes, aligns headers and recalculates resized columns', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (/hydration.*mismatch/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-virtual-grid')
   await expect(page.getByTestId('virtual-grid-example')).toHaveAttribute('data-ready', 'true')
   const scroller = page.locator('.table-content.virtual-scroll')
@@ -63,7 +56,6 @@ test('native grid recycles both axes, aligns headers and recalculates resized co
   await expect(scroller).toHaveCount(0)
   await page.getByRole('button', { name: 'Toggle grid', exact: true }).click()
   await expect(cell(0, 0)).toHaveText('Row 0 · Col 0')
-  expect(errors).toEqual([])
 })
 
 test('grid SSR renders a bounded initial rectangle without JavaScript', async ({ browser, baseURL }) => {

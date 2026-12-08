@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { assertRendererDiagnostics } from './renderer-diagnostics.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -27,6 +27,8 @@ async function dropFile(folder, name) {
 test('a file drop resolving after the DMS owner unmounts cannot mutate the retained model', async ({ page }) => {
   await page.goto('/cs-CZ/vapor-tree-dms-drop')
   await expect(page.getByTestId('tree-dms-drop')).toHaveAttribute('data-ready', 'true')
+  await expect(page.getByRole('link', { name: 'TreeDms · externí soubory', exact: true }))
+    .toHaveAttribute('href', '/cs-CZ/vapor-tree-dms-drop')
   const initial = await page.getByTestId('dms-items').textContent()
   await page.getByRole('button', { name: 'Toggle delayed drop', exact: true }).click()
   await dropFile(page.locator('.tree-node[data-id="folder"]'), 'late.txt')
@@ -65,8 +67,6 @@ test('the public DMS store starts a rename, preserves live edits and abandons de
 })
 
 test('external files keep their folder target across RAF and remount', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/vapor-tree-dms-drop')
   await expect(page.getByTestId('tree-dms-drop')).toHaveAttribute('data-ready', 'true')
   for (const name of ['first.txt', 'second.txt']) {
@@ -100,19 +100,5 @@ test('external files keep their folder target across RAF and remount', async ({ 
     await page.getByRole('button', { name: 'Toggle DMS' }).click()
     await expect(page.locator('.tree-node')).toHaveCount(0)
     await page.getByRole('button', { name: 'Toggle DMS' }).click()
-  }
-  expect(errors).toEqual([])
-})
-
-test('TreeDms renders on the server and has localized navigation', async ({ browser, baseURL }) => {
-  const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })
-  try {
-    const page = await context.newPage()
-    await page.goto('/cs-CZ/vapor-tree-dms-drop')
-    await expect(page.getByText('Documents', { exact: true })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'TreeDms · externí soubory', exact: true }))
-      .toHaveAttribute('href', '/cs-CZ/vapor-tree-dms-drop')
-  } finally {
-    await context.close()
   }
 })

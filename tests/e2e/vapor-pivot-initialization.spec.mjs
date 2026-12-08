@@ -9,7 +9,7 @@ for (const mode of ['static', 'immediate', 'deferred']) {
     const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })
     try {
       const serverPage = await context.newPage()
-      expect((await serverPage.goto(url)).status()).toBe(200)
+      await serverPage.goto(url)
       await expect(serverPage.locator('.pivot-loading.is-initial')).toBeVisible()
       if (mode === 'deferred') {
         await expect(serverPage.locator('.pivot-content')).toHaveCount(0)
@@ -22,8 +22,18 @@ for (const mode of ['static', 'immediate', 'deferred']) {
       await context.close()
     }
 
+    // The initial overlay covers a running load instead of an empty state
+    async function expectInitialLoading() {
+      await expect(page.locator('.pivot-loading.is-initial')).toBeVisible()
+      await expect(page.locator('.pivot-empty')).toHaveCount(0)
+    }
+
     await page.goto(url)
     await expect(page.getByTestId('table-pivot-dom')).toHaveAttribute('data-ready', 'true')
+    // A deferred loader starts after mount; an immediate one already ran on the server
+    if (mode === 'deferred') {
+      await expectInitialLoading()
+    }
     await expect(page.locator('.pivot-loading')).toHaveCount(0)
     await expect(page.locator('.pivot-content')).toHaveCount(1)
     await expect(page.locator('.pivot-row-item').first()).toContainText('Item 0')
@@ -31,6 +41,10 @@ for (const mode of ['static', 'immediate', 'deferred']) {
     await page.getByRole('button', { name: 'Toggle tables', exact: true }).click()
     await expect(page.locator('.pivot')).toHaveCount(0)
     await page.getByRole('button', { name: 'Toggle tables', exact: true }).click()
+    // A client mount runs either loader again
+    if (mode !== 'static') {
+      await expectInitialLoading()
+    }
     await expect(page.locator('.pivot-content')).toHaveCount(1)
     await expect(page.locator('.pivot-row-item').first()).toContainText('Item 0')
     await expect(page.locator('.pivot-loading')).toHaveCount(0)

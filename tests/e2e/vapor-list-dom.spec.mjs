@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('List measures empty DOM and keyboard navigation follows the remounted scroll root', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (/hydration/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   await page.goto('/vapor-list-dom')
   await expect(page.getByTestId('list-dom')).toHaveAttribute('data-ready', 'true')
   const size = () => page.getByTestId('empty-size').textContent().then(JSON.parse)
@@ -39,15 +32,13 @@ test('List measures empty DOM and keyboard navigation follows the remounted scro
     await expect(page.locator('.list-no-data')).toBeVisible()
     await expect.poll(async () => (await size()).height).toBe(48)
   }
-  expect(errors).toEqual([])
 })
 
 test('List empty state renders on the server without measuring DOM', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { javaScriptEnabled: false, baseURL })
   try {
     const page = await context.newPage()
-    const response = await page.goto('/vapor-list-dom')
-    expect(response.status()).toBe(200)
+    await page.goto('/vapor-list-dom')
     await expect(page.locator('.list-no-data')).toBeVisible()
     await expect(page.getByTestId('empty-size')).toHaveText('{"height":0,"width":0}')
   } finally {

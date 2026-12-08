@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('async Comark rows resize, collapse and recycle without overlap', async ({ page }) => {
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => {
-    if (/hydration.*mismatch/i.test(message.text())) {
-      errors.push(message.text())
-    }
-  })
   // Hold the real endpoint so the pre/post loading geometry is deterministic.
   let release
   let firstRequests = 0
@@ -57,15 +50,13 @@ test('async Comark rows resize, collapse and recycle without overlap', async ({ 
   await expect(first.locator('h2')).toBeVisible()
   await expect.poll(noOverlap).toBe(true)
   expect(firstRequests).toBe(1)
-  expect(errors).toEqual([])
 })
 
 test('Markdown example serves bounded SSR previews and localized variants', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })
   try {
     const page = await context.newPage()
-    const response = await page.goto('/cs-CZ/vapor-virtual-markdown?slow=true')
-    expect(response.status()).toBe(200)
+    await page.goto('/cs-CZ/vapor-virtual-markdown?slow=true')
     await expect(page.locator('[data-note]')).toHaveCount(6)
     await expect(page.locator('[data-note="0"]')).toContainText('Náhled poznámky 1')
     await expect(page.getByRole('link', { name: 'VirtualScroller · async Markdown', exact: true }))

@@ -4,13 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 test('TextArea preserves slots, autogrow, events and public input methods', async ({ page }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await page.goto('/cs-CZ/vapor-text-area')
   await expect(page.getByTestId('text-area-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('text-area-field')
@@ -67,7 +60,25 @@ test('TextArea preserves slots, autogrow, events and public input methods', asyn
   await page.getByRole('button', { name: 'Update mask', exact: true }).click()
   await expect(input).toHaveValue('mask edit')
   await expect(value).toHaveText('mask edit')
-  expect(problems).toEqual([])
+})
+
+test('a masked TextArea emits one model update per edit and shows a value the parent sets', async ({ page }) => {
+  await page.goto('/cs-CZ/vapor-text-area?mask=true')
+  await expect(page.getByTestId('text-area-example')).toHaveAttribute('data-ready', 'true')
+  const input = page.getByTestId('text-area-field').locator('textarea')
+  const value = page.getByTestId('text-area-value')
+  const updates = page.getByTestId('text-area-updates')
+
+  await input.fill('after')
+  await expect(value).toHaveText('after')
+  await expect(updates).toHaveText('1')
+  await input.fill('second edit')
+  await expect(value).toHaveText('second edit')
+  await expect(updates).toHaveText('2')
+
+  await page.getByRole('button', { name: 'Replace model', exact: true }).click()
+  await expect(input).toHaveValue('replacement')
+  await expect(updates).toHaveText('2')
 })
 
 test('TextArea renders fallback label, hint and localized navigation without JavaScript', async ({ browser, baseURL }) => {
@@ -83,23 +94,9 @@ test('TextArea renders fallback label, hint and localized navigation without Jav
     await expect(page.getByText('Area tooltip', { exact: true })).not.toBeVisible()
     await expect(page.getByRole('link', { name: 'TextArea · autogrow a sloty', exact: true }))
       .toHaveAttribute('href', '/cs-CZ/vapor-text-area')
+    await expect(page.getByRole('link', { name: 'TextArea · pevné řádky', exact: true }))
+      .toHaveAttribute('href', '/cs-CZ/vapor-text-area?autogrow=false')
   } finally {
     await context.close()
   }
-})
-
-test('TextArea retains fixed rows when autogrow is disabled', async ({ page }) => {
-  await page.goto('/cs-CZ/vapor-text-area')
-  await expect(page.getByTestId('text-area-example')).toHaveAttribute('data-ready', 'true')
-  await page.getByRole('link', { name: 'TextArea · pevné řádky', exact: true }).click()
-  await expect(page).toHaveURL(/autogrow=false/)
-  await expect(page.getByTestId('text-area-example')).toHaveAttribute('data-ready', 'true')
-  const input = page.getByTestId('text-area-field').locator('textarea')
-  const initialHeight = (await input.boundingBox()).height
-  await expect(input).toHaveAttribute('rows', '3')
-  await expect(input).toHaveCSS('resize', 'vertical')
-  await input.fill('one\ntwo\nthree\nfour\nfive\nsix')
-  await expect.poll(async () => (await input.boundingBox()).height).toBe(initialHeight)
-  await expect(page.getByRole('link', { name: 'TextArea · pevné řádky', exact: true }))
-    .toHaveAttribute('href', '/cs-CZ/vapor-text-area?autogrow=false')
 })

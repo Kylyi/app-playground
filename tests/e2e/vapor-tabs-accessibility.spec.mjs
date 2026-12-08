@@ -1,13 +1,12 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { assertRendererDiagnostics, createObservedContext, waitForAppReady } from './renderer-diagnostics.mjs'
 
 assertRendererDiagnostics(test)
 
 async function open(page, mode = 'keyboard') {
-  const manifest = page.waitForResponse(response => response.url().includes('/builds/meta/'))
   await page.goto(`/cs-CZ/vapor-tabs?mode=${mode}`)
-  expect(await (await manifest).finished()).toBeNull()
+  await waitForAppReady(page)
   await expect(page.getByTestId('accessible-tabs')).toHaveAttribute('data-ready', 'true')
 
   return page.getByTestId('keyboard-tabs')

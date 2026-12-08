@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { assertRendererDiagnostics, createObservedContext, waitForAppReady } from './renderer-diagnostics.mjs'
 
 assertRendererDiagnostics(test)
 
 async function open(page, options = {}) {
   const locale = options.locale ?? 'cs-CZ'
-  const manifest = page.waitForResponse(response => response.url().includes('/builds/meta/'))
   await page.goto(`/${locale}/vapor-native-links${options.card ? '?mode=card' : ''}`)
-  expect(await (await manifest).finished()).toBeNull()
+  await waitForAppReady(page)
   await expect(page.getByTestId('native-links')).toHaveAttribute('data-ready', 'true')
 
   return page.getByTestId('link-owner')
@@ -29,8 +28,15 @@ for (const card of [false, true]) {
     await expect(mixed.locator('.td a')).toHaveAttribute('href', '/cs-CZ/vapor-native-links-target?item=alpha')
     await expect(owner.getByTestId('current-link')).toHaveClass(/router-link-exact-active/)
     await expect(owner.getByTestId('current-link')).toHaveAttribute('aria-current', 'page')
+    // MiniCard links its current value through `to` and its previous one through `toPreviousValue`
+    const miniCard = owner.getByTestId('card-link')
+    const currentCardLink = miniCard.getByRole('link', { name: 'Current card destination', exact: true })
+    const previousCardLink = miniCard.getByRole('link', { name: 'Previous card destination', exact: true })
+    await expect(previousCardLink).toHaveAttribute('href', '/cs-CZ/vapor-native-links-target?item=alpha')
     await page.getByRole('button', { name: 'Change link target', exact: true }).click()
     await expect(owner.getByTestId('chip-link').getByRole('link')).toHaveAttribute('href', '/cs-CZ/vapor-native-links-target?item=beta')
+    await expect(currentCardLink).toHaveAttribute('href', '/cs-CZ/vapor-native-links-target?item=beta')
+    await expect(previousCardLink).toHaveAttribute('href', '/cs-CZ/vapor-native-links-target?item=beta')
     await page.getByRole('button', { name: 'Focus native link', exact: true }).click()
     await expect(owner.getByTestId('plain-link')).toBeFocused()
     await page.getByRole('button', { name: 'Toggle link owner', exact: true }).click()
@@ -39,6 +45,10 @@ for (const card of [false, true]) {
     await expect(owner.getByTestId('plain-link')).toHaveAttribute('href', '/cs-CZ/vapor-native-links-target?item=beta')
     await expect(page.getByRole('link', { name: card ? 'Nativní odkazy · kartová tabulka' : 'Nativní UI odkazy', exact: true }))
       .toHaveAttribute('href', `/cs-CZ/vapor-native-links${card ? '?mode=card' : ''}`)
+    // The changed MiniCard target is where the link navigates
+    await currentCardLink.click()
+    await expect(page).toHaveURL(/\/cs-CZ\/vapor-native-links-target\?item=beta$/)
+    await expect(page.getByTestId('destination-item')).toHaveText('beta')
   })
 }
 

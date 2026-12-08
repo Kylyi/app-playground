@@ -27,13 +27,6 @@ for (const hints of [false, true]) {
 }
 
 test('Nuxt startup replaces the SSR guess after hydration without component lifecycle warnings', async ({ page, context, baseURL }) => {
-  const problems = []
-  page.on('pageerror', error => problems.push(error.message))
-  page.on('console', message => {
-    if (/hydration|no active component|onMounted is called/i.test(message.text())) {
-      problems.push(message.text())
-    }
-  })
   await context.addCookies([
     { name: 'screen_size', value: '900', url: baseURL },
     { name: 'screen_height', value: '600', url: baseURL },
@@ -53,5 +46,4 @@ test('Nuxt startup replaces the SSR guess after hydration without component life
   await expect(page.getByTestId('viewport')).toHaveText('1280 × 800')
   await page.reload()
   await expect(page.getByTestId('viewport')).toHaveText('1000 × 720')
-  expect(problems).toEqual([])
 })
