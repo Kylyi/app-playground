@@ -1181,6 +1181,15 @@ k obecnému procházení interních instancí. U wrapperů určit, který elemen
     used none of them.
   - Code bundled without auto-imports (the Pivot worker) imports the helpers from
     `#layers/utilities/shared/utils/object-path` and `.../merge`.
+  - `DraggableContainer` drags on the same ui-sdk engine (`attachPointerDrag`) as
+    List, Tree, QueryBuilder and the Pivot configuration: the 3 px threshold, a
+    copy in the top layer (above modal dialogs), auto-scroll of any scroller under
+    the pointer, Escape, and on touch a 250 ms hold (`touchHold`) before the drag,
+    so a swipe still scrolls. The live reordering, the rollback and the commit stay.
+    **Breaking:** `useDragAndDrop(options, containerEl)` attaches to the container
+    itself and no longer returns `handleMouseDown`/`handleTouchStart`;
+    `onDragStart` runs when the drag starts (not on every press) and gets the
+    `PointerEvent` of the press.
 
 ## G. Převod komponent a regresní ověření
 

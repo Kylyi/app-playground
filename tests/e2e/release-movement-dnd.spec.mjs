@@ -7,8 +7,29 @@ const PAGE = '/cs-CZ/release-movement-dnd'
 
 const container = (page, name) => page.getByTestId(`release-dnd-${name}`)
 const card = (page, name, id) => container(page, name).locator(`[data-card-id="${id}"]`)
-// The drag clone is a deep copy appended to body, so it repeats every hook of the item.
+// The drag preview is a deep copy appended to body (in the top layer), so it repeats every hook of the item.
 const clones = page => page.locator('body > [data-draggable-item]')
+
+// Synthetic pointer events, dispatched in one task, so no animation frame runs between them. The drag engine follows
+// pointer events; a mouse move needs a pressed button, or it reads as the release.
+function dispatchDrag(locator, { from, to, pointerType = 'mouse' }) {
+  return locator.evaluate((el, { from, to, pointerType }) => {
+    const init = { bubbles: true, cancelable: true, pointerId: 7, isPrimary: true, pointerType }
+    el.dispatchEvent(new PointerEvent('pointerdown', { ...init, button: 0, buttons: 1, clientX: from.x, clientY: from.y }))
+    document.dispatchEvent(new PointerEvent('pointermove', { ...init, buttons: 1, clientX: to.x, clientY: to.y }))
+    document.dispatchEvent(new PointerEvent('pointerup', { ...init, button: 0, buttons: 0, clientX: to.x, clientY: to.y }))
+  }, { from, to, pointerType })
+}
+
+// One synthetic touch pointer event at `point`
+function touch(target, type, point) {
+  return target.evaluate((el, { type, point }) => {
+    const init = { bubbles: true, cancelable: true, pointerId: 9, isPrimary: true, pointerType: 'touch' }
+    const buttons = type === 'pointerup' ? 0 : 1
+    const node = type === 'pointerdown' ? el : document
+    node.dispatchEvent(new PointerEvent(type, { ...init, button: 0, buttons, clientX: point.x, clientY: point.y }))
+  }, { type, point })
+}
 
 function model(page, name) {
   return page.getByTestId(`release-dnd-${name}-model`).evaluate(el => JSON.parse(el.textContent))
@@ -75,8 +96,9 @@ test('mouse drag reorders items inside one vertical container', async ({ page })
   await expect(container(page, 'todo').locator(':scope > .is-dragged [data-card-id]'))
     .toHaveAttribute('data-card-id', 'a')
   await expect(clones(page)).toHaveCount(1)
-  expect(await clones(page).evaluate(el => [el.style.position, el.style.pointerEvents]))
-    .toEqual(['fixed', 'none'])
+  expect(await clones(page).evaluate(el => [el.style.position, el.style.pointerEvents, el.matches(':popover-open')]))
+    .toEqual(['fixed', 'none', true])
+  await expect(clones(page)).not.toHaveClass(/(?:^|\s)is-dragged(?:\s|$)/)
   expect(await page.evaluate(() => document.documentElement.style.overflowX)).toBe('hidden')
 
   await page.mouse.up()
@@ -205,12 +227,8 @@ test('a release before the first animation frame still drops the item', async ({
   const from = await center(card(page, 'todo', 'a'))
   const delta = await card(page, 'todo', 'd').boundingBox()
   const to = { x: from.x, y: Math.round(delta.y + 5) }
-  await card(page, 'todo', 'a').evaluate((el, { from, to }) => {
-    // One task: no frame can run between the move and the release.
-    el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: from.x, clientY: from.y }))
-    document.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: to.x, clientY: to.y }))
-    document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: to.x, clientY: to.y }))
-  }, { from, to })
+  // One task: no frame can run between the move and the release.
+  await dispatchDrag(card(page, 'todo', 'a'), { from, to })
 
   await expectIdle(page)
   await expect.poll(() => model(page, 'todo')).toEqual(['b', 'c', 'a', 'd'])
@@ -235,20 +253,54 @@ test('a fast release outside every container cancels instead of reusing the prev
   const done = await container(page, 'done').boundingBox()
   // Right of Done, level with the lists: no container is under the pointer.
   const to = { x: Math.round(done.x + done.width + 150), y: from.y }
-  await card(page, 'todo', 'a').evaluate((el, { from, to }) => {
-    if (document.elementFromPoint(to.x, to.y)?.closest('[data-draggable-container]')) {
-      throw new Error('The release point must be outside every container.')
-    }
-    el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: from.x, clientY: from.y }))
-    document.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: to.x, clientY: to.y }))
-    document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: to.x, clientY: to.y }))
-  }, { from, to })
+  expect(await page.evaluate(({ x, y }) => {
+    return !!document.elementFromPoint(x, y)?.closest('[data-draggable-container]')
+  }, to), 'The release point must be outside every container.').toBe(false)
+  // The drag must start, or the cancel proves nothing
+  await page.evaluate(() => {
+    window.__dndPreviews = 0
+    new MutationObserver(records => {
+      window.__dndPreviews += records.flatMap(r => [...r.addedNodes]).filter(n => n.dataset?.dragPreview !== undefined).length
+    }).observe(document.body, { childList: true })
+  })
+  await dispatchDrag(card(page, 'todo', 'a'), { from, to })
+  expect(await page.evaluate(() => window.__dndPreviews)).toBe(1)
 
   await expectIdle(page)
   expect(await model(page, 'todo')).toEqual(['a', 'c', 'd'])
   expect(await model(page, 'done')).toEqual(['e', 'b', 'f'])
   await expect(page.getByTestId('release-dnd-events')).toHaveText('insert:done:b@1,remove:todo:b')
   await expectDomMatchesModel(page, ['todo', 'done'])
+})
+
+test('a touch drags after the finger rests, and a quick swipe scrolls instead', async ({ page }) => {
+  await open(page)
+  const source = card(page, 'todo', 'a')
+  const from = await center(source)
+  const delta = await card(page, 'todo', 'd').boundingBox()
+  const to = { x: from.x, y: Math.round(delta.y + 5) }
+
+  // A finger that moves away before the hold is a swipe: no drag
+  await touch(source, 'pointerdown', from)
+  await touch(source, 'pointermove', { x: from.x, y: from.y + 20 })
+  await page.waitForTimeout(350)
+  await touch(source, 'pointermove', to)
+  await touch(source, 'pointerup', to)
+  await expect(clones(page)).toHaveCount(0)
+  expect(await model(page, 'todo')).toEqual(['a', 'b', 'c', 'd'])
+
+  // A finger that rests for the hold drags
+  await touch(source, 'pointerdown', from)
+  await page.waitForTimeout(350)
+  await touch(source, 'pointermove', { x: from.x, y: from.y + 8 })
+  await touch(source, 'pointermove', to)
+  await expect.poll(() => draggedIndex(page, 'todo')).toBe(2)
+  await expect(clones(page)).toHaveCount(1)
+  await touch(source, 'pointerup', to)
+
+  await expect.poll(() => model(page, 'todo')).toEqual(['b', 'c', 'a', 'd'])
+  await expectDomMatchesModel(page, ['todo'])
+  await expectIdle(page)
 })
 
 test('horizontal drag into an empty container inserts the item', async ({ page }) => {
