@@ -80,7 +80,7 @@ onMounted(() => ready.value = true)
       :sorting-config="{ enabled: false }"
       :scroller-config="{ threshold: virtual ? 0 : 100 }"
       :move-handle-target="customHandle ? '.custom-handle' : undefined"
-      :ui="{ containerStyle: () => ({ width: '300px', height: '200px' }) }"
+      :style="{ width: '300px', height: '200px' }"
       @move:item="moves++"
     >
       <template #item="{ row }">

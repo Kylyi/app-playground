@@ -42,7 +42,7 @@ test('open dialog, selector search and tooltip retain their owner content', asyn
   const control = page.getByTestId('selector').locator('.control')
   await control.click()
   const menu = page.locator('.selector-menu:visible')
-  const input = menu.getByRole('textbox')
+  const input = menu.getByRole('combobox')
   await input.fill('Gamma')
   await expect(page.getByTestId('search')).toHaveText('Gamma')
   await expect(menu.getByText('Gamma', { exact: true })).toBeVisible()

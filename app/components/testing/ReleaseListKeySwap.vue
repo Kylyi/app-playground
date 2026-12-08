@@ -53,7 +53,7 @@ onMounted(() => ready.value = true)
         :search-config
         :sorting-config
         :selection-config
-        :ui="{ containerStyle: () => ({ height: '160px' }) }"
+        :style="{ height: '160px' }"
       />
     </div>
     <output data-testid="keys-selection">{{ selection === undefined ? 'undefined' : JSON.stringify(selection) }}</output>

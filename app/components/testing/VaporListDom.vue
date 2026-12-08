@@ -37,10 +37,8 @@ onMounted(() => {
       :search-config="{ enabled: false }"
       :sorting-config="{ enabled: false }"
       :scroller-config="{ threshold: 10, rowHeight: 36 }"
-      :ui="{
-        containerStyle: () => ({ width: wide ? '360px' : '240px', height: '180px' }),
-        noDataStyle: () => ({ height: '48px' }),
-      }"
+      :style="{ width: wide ? '360px' : '240px', height: '180px' }"
+      :ui="{ noData: 'h-[48px]' }"
       @change:content-size="contentSize = { ...contentSize, ...$event }"
     >
       <template #item="{ row }">

@@ -19,14 +19,14 @@ test('List initially focuses a selected numeric zero and keeps keyboard selectio
   await page.goto('/cs-CZ/vapor-value-contracts')
   await expect(page.getByTestId('value-contracts')).toHaveAttribute('data-ready', 'true')
   const list = page.getByTestId('zero-list')
-  await expect(list.locator('.list-row-item.is-focused')).toContainText('Zero item')
+  await expect(list.locator('.list-row-item[data-highlighted]')).toContainText('Zero item')
   await list.locator('.list-content').focus()
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('zero-selection')).toHaveText('1')
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
-  await expect(list.locator('.list-row-item.is-focused')).toContainText('One item')
+  await expect(list.locator('.list-row-item[data-highlighted]')).toContainText('One item')
 })
 
 test('multi Selector retains numeric zero chips across both layouts, removal and owner remount', async ({ page }) => {

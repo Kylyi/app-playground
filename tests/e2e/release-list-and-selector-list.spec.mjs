@@ -32,7 +32,7 @@ test('a click selects a single List row with its emits, and a second click unsel
   await one.click()
   await expect(page.getByTestId('single-value')).toHaveText('1')
   await expect(one).toHaveAttribute('data-selected', 'true')
-  await expect(one).toHaveClass(/(?:^|\s)is-selected(?:\s|$)/)
+  await expect(one).toHaveAttribute('aria-selected', 'true')
   await expect(row(list, 'Two item')).toHaveAttribute('data-selected', 'false')
   await expect(page.getByTestId('single-counts'))
     .toHaveText(JSON.stringify({ select: 1, unselect: 0, click: 1, update: 1 }))
@@ -73,32 +73,33 @@ test('a preselected List row renders as selected on the server and after hydrati
 test('checkbox multi selection toggles keys, mirrors them in the checkboxes and drops the row highlight', async ({ page }) => {
   await open(page)
   const list = page.getByTestId('list-checkbox')
-  const checked = list.getByRole('checkbox', { checked: true })
-  await expect(list.getByRole('checkbox')).toHaveCount(3)
+  // The row is the option (aria-selected); its Checkbox only shows the state, hidden from assistive technology
+  const checked = list.locator('[data-slot="checkbox"][data-state="checked"]')
+  await expect(list.locator('[data-slot="checkbox"]')).toHaveCount(3)
   await expect(checked).toHaveCount(0)
 
   await row(list, 'One item').click()
   await row(list, 'Three item').click()
   await expect(page.getByTestId('checkbox-value')).toHaveText('[1,3]')
   await expect(checked).toHaveCount(2)
-  await expect(row(list, 'One item').getByRole('checkbox')).toHaveAttribute('aria-checked', 'true')
-  await expect(row(list, 'Two item').getByRole('checkbox')).toHaveAttribute('aria-checked', 'false')
-  await expect(row(list, 'Three item').getByRole('checkbox')).toHaveAttribute('aria-checked', 'true')
+  await expect(row(list, 'One item')).toHaveAttribute('aria-selected', 'true')
+  await expect(row(list, 'Two item')).toHaveAttribute('aria-selected', 'false')
+  await expect(row(list, 'Three item')).toHaveAttribute('aria-selected', 'true')
 
   await row(list, 'One item').click()
   await expect(page.getByTestId('checkbox-value')).toHaveText('[3]')
   await expect(checked).toHaveCount(1)
-  await expect(row(list, 'One item').getByRole('checkbox')).toHaveAttribute('aria-checked', 'false')
+  await expect(row(list, 'One item')).toHaveAttribute('aria-selected', 'false')
 
   // A selected checkbox row keeps the plain background; a selected row without checkboxes is highlighted
   // The preset List focuses its selected row on mount; passing the pointer over it clears that focus
   const highlightedRow = row(page.getByTestId('list-preset'), 'Two item')
   await highlightedRow.hover()
   await page.mouse.move(0, 0)
-  await expect(highlightedRow).not.toHaveClass(/(?:^|\s)is-focused(?:\s|$)/)
+  await expect(highlightedRow).not.toHaveAttribute('data-highlighted')
   const selectedCheckboxRow = row(list, 'Three item')
   const unselectedCheckboxRow = row(list, 'Two item')
-  await expect(selectedCheckboxRow).toHaveClass(/(?:^|\s)uses-checkbox(?:\s|$)/)
+  await expect(selectedCheckboxRow).toHaveAttribute('data-checkbox')
   await expect(highlightedRow).toHaveAttribute('data-selected', 'true')
   expect(await background(selectedCheckboxRow)).toBe(await background(unselectedCheckboxRow))
   expect(await background(highlightedRow)).not.toBe(await background(selectedCheckboxRow))
@@ -107,7 +108,7 @@ test('checkbox multi selection toggles keys, mirrors them in the checkboxes and 
 test('arrow and page keys wrap around a long List, scroll the focused row into view and follow the pointer', async ({ page }) => {
   await open(page)
   const list = page.getByTestId('list-keyboard')
-  const focused = list.locator('.list-row-item.is-focused')
+  const focused = list.locator('.list-row-item[data-highlighted]')
   const isInView = () => focused.evaluate(element => {
     const box = element.getBoundingClientRect()
     const viewport = element.closest('.list-content').getBoundingClientRect()
@@ -154,7 +155,7 @@ test('arrow and page keys wrap around a long List, scroll the focused row into v
 test('the keyboard passes over group headers in both directions', async ({ page }) => {
   await open(page)
   const list = page.getByTestId('list-groups')
-  const focused = list.locator('.list-row-item.is-focused')
+  const focused = list.locator('.list-row-item[data-highlighted]')
   await expect(list.locator('.list-row-group')).toHaveText([/Team A/, /Team B/])
   await page.mouse.move(0, 0)
   await focusSearch(list)

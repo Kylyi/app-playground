@@ -197,7 +197,7 @@ test('Ctrl+Enter on a List item inside a Form submits the Form exactly once', as
   await expect(menu).toHaveCount(1)
   await menu.locator('input').first().focus()
   await page.keyboard.press('ArrowDown')
-  await expect(menu.locator('.list-row-item.is-focused')).toHaveCount(1)
+  await expect(menu.locator('.list-row-item[data-highlighted]')).toHaveCount(1)
   await page.keyboard.press('ControlOrMeta+Enter')
   await expect(submits).toHaveText('2')
   await settle(page)

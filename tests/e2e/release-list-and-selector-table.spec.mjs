@@ -17,11 +17,11 @@ test('Table column selection keyboard cannot turn off an always-visible column',
   const columns = page.locator('.columns__left:visible')
   await expect(columns).toHaveCount(1)
   const code = columns.locator('.list-row-item').filter({ hasText: 'Code' })
-  await expect(code).toHaveClass(/(?:^|\s)is-disabled(?:\s|$)/)
+  await expect(code).toHaveAttribute('aria-disabled', 'true')
 
   await columns.locator('input').first().focus()
   await page.keyboard.press('ArrowDown')
-  const focused = columns.locator('.list-row-item.is-focused')
+  const focused = columns.locator('.list-row-item[data-highlighted]')
   await expect(focused).toHaveCount(1)
   await expect(focused).not.toHaveText(/Code/)
   await page.keyboard.press('Enter')

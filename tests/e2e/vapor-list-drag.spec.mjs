@@ -10,7 +10,7 @@ for (const virtual of [false, true]) {
     await expect(page.getByTestId('drag-count')).toHaveText(virtual ? '1000' : '3')
     const row = label => page.locator('.list-row-item').filter({ has: page.getByRole('button', { name: label, exact: true }) })
     async function drag(label, target, custom = false) {
-      const handle = row(label).locator(custom ? '.custom-handle' : '.list-move-handle')
+      const handle = row(label).locator(custom ? '.custom-handle' : '[data-slot="move-handle"]')
       const from = await handle.boundingBox()
       const to = await row(target).boundingBox()
       await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
@@ -70,8 +70,8 @@ test('List drag handles render during SSR without creating ghosts', async ({ bro
     // The List itself renders its rows, each reorderable with its move handle, in the server HTML
     const rows = page.getByTestId('list-drag').locator('.list-row-item')
     await expect(rows).toHaveText([/Alpha/, /Beta/, /Gamma/])
-    await expect(rows.and(page.locator('.is-reorderable'))).toHaveCount(3)
-    await expect(rows.locator('.list-move-handle')).toHaveCount(3)
+    await expect(rows.and(page.locator('[data-reorderable]'))).toHaveCount(3)
+    await expect(rows.locator('[data-slot="move-handle"]')).toHaveCount(3)
   } finally {
     await context.close()
   }
@@ -88,7 +88,7 @@ test('virtual drop indicator aligns with row boundaries before and after scrolli
     const source = scrollTop ? 'Item 12' : 'Alpha'
     const target = scrollTop ? 'Item 13' : 'Gamma'
     const row = label => page.locator('.list-row-item').filter({ has: page.getByRole('button', { name: label, exact: true }) })
-    const from = await row(source).locator('.list-move-handle').boundingBox()
+    const from = await row(source).locator('[data-slot="move-handle"]').boundingBox()
     const to = await row(target).boundingBox()
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
     await page.mouse.down()
@@ -122,7 +122,7 @@ for (const cancel of [false, true]) {
     await expect(page.getByTestId('list-drag')).toHaveAttribute('data-ready', 'true')
     const scroller = page.locator('.list-content')
     const source = scroller.locator('.list-row-item[data-id="0"]')
-    const handle = await source.locator('.list-move-handle').boundingBox()
+    const handle = await source.locator('[data-slot="move-handle"]').boundingBox()
     await page.mouse.move(handle.x + 10, handle.y + 10)
     await page.mouse.down()
     await page.mouse.move(handle.x + 90, handle.y + 45, { steps: 12 })

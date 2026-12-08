@@ -91,7 +91,7 @@ onMounted(() => ready.value = true)
         :search-config
         :sorting-config
         :selection-config="singleSelection"
-        :ui="{ containerStyle: () => ({ height: '240px' }) }"
+        :style="{ height: '240px' }"
       />
       <output data-testid="list-disabled-value">{{ singleValue ?? 'none' }}</output>
     </div>
@@ -108,7 +108,7 @@ onMounted(() => ready.value = true)
         :search-config
         :sorting-config
         :selection-config="multiSelection"
-        :ui="{ containerStyle: () => ({ height: '240px' }) }"
+        :style="{ height: '240px' }"
       />
       <output data-testid="list-disabled-multi-value">{{ JSON.stringify(multiValue) }}</output>
     </div>
@@ -125,7 +125,7 @@ onMounted(() => ready.value = true)
         :search-config
         :sorting-config
         :selection-config="singleSelection"
-        :ui="{ containerStyle: () => ({ height: '240px' }) }"
+        :style="{ height: '240px' }"
       />
       <output data-testid="list-all-disabled-value">{{ allLockedValue ?? 'none' }}</output>
     </div>
@@ -142,7 +142,7 @@ onMounted(() => ready.value = true)
         :search-config
         :sorting-config
         :selection-config="singleSelection"
-        :ui="{ containerStyle: () => ({ height: '120px' }) }"
+        :style="{ height: '120px' }"
       />
       <output data-testid="list-all-groups-value">{{ allGroupsValue ?? 'none' }}</output>
     </div>
@@ -158,7 +158,7 @@ onMounted(() => ready.value = true)
         :sorting-config
         :selection-config="singleSelection"
         :add-config
-        :ui="{ containerStyle: () => ({ height: '240px' }) }"
+        :style="{ height: '240px' }"
         @add:item="handleAdd"
       />
       <output data-testid="list-transform-added">{{ addedPayload || 'none' }}</output>

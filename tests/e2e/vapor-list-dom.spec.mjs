@@ -20,7 +20,7 @@ test('List measures empty DOM and keyboard navigation follows the remounted scro
     for (let step = 0; step < 3; step++) {
       await page.keyboard.press('PageDown')
     }
-    const focused = page.locator('.list-row-item.is-focused')
+    const focused = page.locator('.list-row-item[data-highlighted]')
     await expect(focused).toContainText('Item 16')
     await expect.poll(async () => focused.evaluate(element => {
       const row = element.getBoundingClientRect()

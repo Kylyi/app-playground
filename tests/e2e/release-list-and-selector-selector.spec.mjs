@@ -19,7 +19,7 @@ function option(page, label) {
 }
 
 function focusedOption(page) {
-  return menu(page).locator('.list-row-item.is-focused')
+  return menu(page).locator('.list-row-item[data-highlighted]')
 }
 
 test('the clear button resets a clearable Selector to its emptyValue and emits clear without opening the menu', async ({ page }) => {
@@ -101,7 +101,7 @@ test('typing filters the options, updates the search model and the search clears
   await open(page)
   const field = page.getByTestId('search-selector')
   await field.locator('.control').click()
-  const input = menu(page).getByRole('textbox')
+  const input = menu(page).getByRole('combobox')
   await expect(input).toBeFocused()
   await expect(menu(page).locator('.list-row-item')).toHaveCount(3)
 
@@ -117,7 +117,7 @@ test('typing filters the options, updates the search model and the search clears
   await expect(page.getByTestId('search-value')).toHaveText('undefined')
 
   await field.locator('.control').click()
-  await expect(menu(page).getByRole('textbox')).toHaveValue('')
+  await expect(menu(page).getByRole('combobox')).toHaveValue('')
   await expect(menu(page).locator('.list-row-item')).toHaveText([/Alpha/, /Beta/, /Gamma/])
 })
 
@@ -128,7 +128,7 @@ test('arrow keys move the focused option with wrap-around and Enter selects it',
   // Keep the pointer away from the rows: hovering a row moves the List focus
   await page.mouse.move(0, 0)
   await control.focus()
-  await expect(menu(page).getByRole('textbox')).toBeFocused()
+  await expect(menu(page).getByRole('combobox')).toBeFocused()
   await expect(menu(page).locator('.list-row-item')).toHaveCount(3)
   await expect(focusedOption(page)).toHaveCount(0)
 
@@ -160,7 +160,7 @@ test('Tab into the control, Space and clicks open the menu with the search focus
 
   await page.keyboard.press('Tab')
   await expect(menu(page)).toHaveCount(1)
-  await expect(menu(page).getByRole('textbox')).toBeFocused()
+  await expect(menu(page).getByRole('combobox')).toBeFocused()
 
   await page.keyboard.press('Escape')
   await expect(menu(page)).toHaveCount(0)
@@ -168,7 +168,7 @@ test('Tab into the control, Space and clicks open the menu with the search focus
 
   await page.keyboard.press('Space')
   await expect(menu(page)).toHaveCount(1)
-  await expect(menu(page).getByRole('textbox')).toBeFocused()
+  await expect(menu(page).getByRole('combobox')).toBeFocused()
   // Space opens the menu; it is not typed into the search
   await expect(page.getByTestId('search-term')).toHaveText('')
   await page.keyboard.press('Escape')
@@ -176,14 +176,14 @@ test('Tab into the control, Space and clicks open the menu with the search focus
 
   await field.locator('.dropdown-icon').click()
   await expect(menu(page)).toHaveCount(1)
-  await expect(menu(page).getByRole('textbox')).toBeFocused()
+  await expect(menu(page).getByRole('combobox')).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(menu(page)).toHaveCount(0)
 
   // A slow click must not hand the focus back to the control on mouseup
   await control.click({ delay: 150 })
   await expect(menu(page)).toHaveCount(1)
-  await expect(menu(page).getByRole('textbox')).toBeFocused()
+  await expect(menu(page).getByRole('combobox')).toBeFocused()
   await expect(page.getByTestId('search-value')).toHaveText('undefined')
 })
 
@@ -204,7 +204,7 @@ test('a click outside and Tab out of the search close the menu without changing 
   await expect(value).toHaveText(JSON.stringify({ id: 3, label: 'Gamma' }))
 
   await control.click()
-  const input = menu(page).getByRole('textbox')
+  const input = menu(page).getByRole('combobox')
   await expect(input).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(menu(page)).toHaveCount(0)
@@ -218,7 +218,7 @@ test('a click on the control of an open menu closes it without changing the valu
   await open(page)
   const control = page.getByTestId('search-selector').locator('.control')
   await control.click()
-  await expect(menu(page).getByRole('textbox')).toBeFocused()
+  await expect(menu(page).getByRole('combobox')).toBeFocused()
 
   await control.click()
   await expect(menu(page)).toHaveCount(0)
@@ -291,7 +291,7 @@ test('async options load when the menu opens, refetch once per debounced search 
   await expect(menu(page).locator('.list-loading')).toHaveCount(0)
 
   // Two keystrokes inside the debounce make a single request with the whole term
-  const input = menu(page).getByRole('textbox')
+  const input = menu(page).getByRole('combobox')
   await input.pressSequentially('al')
   await expect.poll(requests).toEqual([{ id: 1, search: '' }, { id: 2, search: 'al' }])
 

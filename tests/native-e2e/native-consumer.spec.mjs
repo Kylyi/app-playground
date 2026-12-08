@@ -299,7 +299,7 @@ test('native unavailable icons retain a quiet fallback and recover without inter
 
 test('native value contracts preserve readonly fallback and relative time without interop', async ({ page }) => {
   await open(page, 'values')
-  await expect(page.getByTestId('zero-list').locator('.list-row-item.is-focused')).toContainText('Zero item')
+  await expect(page.getByTestId('zero-list').locator('.list-row-item[data-highlighted]')).toContainText('Zero item')
   await expect(page.getByTestId('zero-selector').locator('[data-slot="chip"]')).toContainText('Zero item')
   await expect(page.locator('[data-testid="input-block"].input-block__readonly')).toContainText('Current')
   const input = page.getByTestId('relative-time').locator('input')

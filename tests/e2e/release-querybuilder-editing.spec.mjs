@@ -160,10 +160,10 @@ test('QueryBuilder add condition appends a row prefilled with the first column a
 
   const added = itemRow(builder, '0.children.5')
   // The field selector takes focus, which opens its option menu
-  await expect(added.locator('.qb-item__content-field')).toHaveClass(/(?:^|\s)is-active(?:\s|$)/)
+  await expect(added.locator('.qb-item__content-field')).toHaveAttribute('data-state', 'open')
   await expect(page.locator('.selector-menu:visible')).toHaveCount(1)
   await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.selector-menu'))).toBe(true)
-  await expect(builder.locator('.qb-item__content-field.is-active')).toHaveCount(1)
+  await expect(builder.locator('.qb-item__content-field[data-state="open"]')).toHaveCount(1)
   await expect.poll(async () => (await structure(page))[0].children[5]).toEqual({
     id: 'generated',
     path: '0.children.5',
@@ -399,7 +399,7 @@ test('QueryBuilderInline add first condition adds a prefilled condition and open
   await expect(inline.locator('li.qb-item')).toHaveCount(1)
   await expect(inlineEditor(page)).toHaveCount(1)
   // An empty condition focuses its field selector
-  await expect(inlineEditor(page).locator('.qb-item__content-field')).toHaveClass(/(?:^|\s)is-active(?:\s|$)/)
+  await expect(inlineEditor(page).locator('.qb-item__content-field')).toHaveAttribute('data-state', 'open')
   await expect.poll(async () => (await structure(page, 'inline-first-structure'))[0].children).toEqual([{
     id: 'generated',
     path: '0.children.0',

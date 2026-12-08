@@ -92,7 +92,7 @@ onMounted(() => ready.value = true)
         :search-config
         :sorting-config
         :selection-config="singleSelection"
-        :ui="{ containerStyle: () => ({ height: '160px' }) }"
+        :style="{ height: '160px' }"
         @select:item="count('select')"
         @unselect:item="count('unselect')"
         @click:item="count('click')"
@@ -113,7 +113,7 @@ onMounted(() => ready.value = true)
         :search-config="noSearch"
         :sorting-config
         :selection-config="singleSelection"
-        :ui="{ containerStyle: () => ({ height: '120px' }) }"
+        :style="{ height: '120px' }"
       />
       <output data-testid="preset-value">{{ JSON.stringify(presetValue) }}</output>
     </div>
@@ -129,7 +129,7 @@ onMounted(() => ready.value = true)
         :search-config="noSearch"
         :sorting-config
         :selection-config="checkboxSelection"
-        :ui="{ containerStyle: () => ({ height: '120px' }) }"
+        :style="{ height: '120px' }"
       />
       <output data-testid="checkbox-value">{{ JSON.stringify(checkboxValue) }}</output>
     </div>
@@ -143,7 +143,7 @@ onMounted(() => ready.value = true)
         :items="manyItems"
         :search-config
         :sorting-config
-        :ui="{ containerStyle: () => ({ height: '220px' }) }"
+        :style="{ height: '220px' }"
       />
     </div>
 
@@ -157,7 +157,7 @@ onMounted(() => ready.value = true)
         :group-by
         :search-config
         :sorting-config
-        :ui="{ containerStyle: () => ({ height: '240px' }) }"
+        :style="{ height: '240px' }"
       />
     </div>
 
@@ -180,7 +180,7 @@ onMounted(() => ready.value = true)
         :load-data
         :search-config
         :sorting-config
-        :ui="{ containerStyle: () => ({ height: '240px' }) }"
+        :style="{ height: '240px' }"
         @fetch:data="fetches++"
       />
       <output data-testid="load-count">{{ loadedItems.length }}</output>

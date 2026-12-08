@@ -14,6 +14,14 @@ function row(scope, label) {
   return scope.locator('.list-row-item').filter({ hasText: label })
 }
 
+// Playwright's click waits for an aria-disabled option to become enabled, and a forced click skips the wait for a
+// stable (opening menu) position too: hover waits for that, then the mouse clicks where it is
+async function clickDisabled(locator) {
+  await locator.hover()
+  await locator.page().mouse.down()
+  await locator.page().mouse.up()
+}
+
 // The keyboard moves only while focus is inside the List, so it starts from the search input
 async function focusSearch(scope) {
   await scope.locator('input').first().focus()
@@ -22,8 +30,8 @@ async function focusSearch(scope) {
 test('List keyboard passes over disabled rows and Enter selects an enabled one', async ({ page }) => {
   await open(page)
   const list = page.getByTestId('list-disabled')
-  const focused = list.locator('.list-row-item.is-focused')
-  await expect(row(list, 'Alpha')).toHaveClass(/(?:^|\s)is-disabled(?:\s|$)/)
+  const focused = list.locator('.list-row-item[data-highlighted]')
+  await expect(row(list, 'Alpha')).toHaveAttribute('aria-disabled', 'true')
   await focusSearch(list)
 
   await page.keyboard.press('ArrowDown')
@@ -48,11 +56,11 @@ test('hovering a disabled List row does not focus it, so Enter selects nothing',
   const list = page.getByTestId('list-disabled')
   await focusSearch(list)
   await row(list, 'Alpha').hover()
-  await expect(list.locator('.list-row-item.is-focused')).toHaveCount(0)
+  await expect(list.locator('.list-row-item[data-highlighted]')).toHaveCount(0)
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('list-disabled-value')).toHaveText('none')
 
-  await row(list, 'Alpha').click()
+  await clickDisabled(row(list, 'Alpha'))
   await expect(page.getByTestId('list-disabled-value')).toHaveText('none')
 })
 
@@ -66,7 +74,7 @@ test('Enter on a disabled row focused on mount does not unselect it', async ({ p
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('list-disabled-multi-value')).toHaveText('["a"]')
   await page.keyboard.press('ArrowDown')
-  await expect(list.locator('.list-row-item.is-focused')).toHaveText(/Bravo/)
+  await expect(list.locator('.list-row-item[data-highlighted]')).toHaveText(/Bravo/)
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('list-disabled-multi-value')).toHaveText('["a","b"]')
 })
@@ -85,7 +93,7 @@ test('keyboard moves in Lists without an enabled row end without a focused row',
     for (const key of ['ArrowDown', 'PageDown', 'ArrowUp', 'PageUp', 'Enter']) {
       await page.keyboard.press(key)
     }
-    await expect(list.locator('.list-row-item.is-focused')).toHaveCount(0)
+    await expect(list.locator('.list-row-item[data-highlighted]')).toHaveCount(0)
     await expect(page.getByTestId(`${testId}-value`)).toHaveText('none')
   }
 
@@ -93,7 +101,7 @@ test('keyboard moves in Lists without an enabled row end without a focused row',
   const enabled = page.getByTestId('list-disabled')
   await focusSearch(enabled)
   await page.keyboard.press('ArrowDown')
-  await expect(enabled.locator('.list-row-item.is-focused')).toHaveText(/Bravo/)
+  await expect(enabled.locator('.list-row-item[data-highlighted]')).toHaveText(/Bravo/)
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('list-disabled-value')).toHaveText('b')
 })
@@ -102,7 +110,7 @@ test('transformAddedItem can use its callback on the row being added', async ({ 
   await open(page)
   const list = page.getByTestId('list-transform')
   await list.locator('input').first().fill('Zulu')
-  const created = list.locator('.list-row-item.is-new')
+  const created = list.locator('.list-row-item[data-new]')
   await expect(created).toContainText('Zulu')
   await created.click()
   await expect(page.getByTestId('list-transform-added'))
@@ -116,19 +124,19 @@ test('Selector listProps disable options, reach the rows and keep the keyboard o
   await field.locator('.control').click()
   const menu = page.locator('.selector-menu:visible')
   await expect(menu).toHaveCount(1)
-  await expect(menu.locator('.list-content')).toHaveClass(/(?:^|\s)is-dense(?:\s|$)/)
-  await expect(row(menu, 'Alpha')).toHaveClass(/(?:^|\s)is-disabled(?:\s|$)/)
-  await expect(row(menu, 'Charlie')).toHaveClass(/(?:^|\s)is-disabled(?:\s|$)/)
-  await expect(row(menu, 'Bravo')).not.toHaveClass(/(?:^|\s)is-disabled(?:\s|$)/)
+  await expect(menu.locator('.list-content')).toHaveAttribute('data-dense')
+  await expect(row(menu, 'Alpha')).toHaveAttribute('aria-disabled', 'true')
+  await expect(row(menu, 'Charlie')).toHaveAttribute('aria-disabled', 'true')
+  await expect(row(menu, 'Bravo')).not.toHaveAttribute('aria-disabled', 'true')
 
   // A click on a disabled option neither selects it nor closes the menu
-  await row(menu, 'Alpha').click()
+  await clickDisabled(row(menu, 'Alpha'))
   await expect(value).toHaveText('none')
   await expect(menu).toHaveCount(1)
 
   await focusSearch(menu)
-  const focused = menu.locator('.list-row-item.is-focused')
-  const focusedLabel = () => focused.locator('.list-row-item__content > span').first().textContent()
+  const focused = menu.locator('.list-row-item[data-highlighted]')
+  const focusedLabel = () => focused.locator('[data-slot="label"]').first().textContent()
   const seen = []
   for (let step = 0; step < 4; step++) {
     await page.keyboard.press('ArrowDown')
