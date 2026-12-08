@@ -20,10 +20,7 @@ function open(legacy = false) {
       return allowClose.value
     },
     ignoreClickOutside: ['[data-dialog-controls]'],
-    ui: {
-      wrapperStyle: () => ({ alignItems: 'center', justifyContent: 'center' }),
-      dialogStyle: () => ({ width: '320px', height: 'auto' }),
-    },
+    ui: { wrapper: 'items-center justify-center', base: 'h-auto w-80' },
   }, {
     elRef: target,
     children: legacy ? { default: LegacyDialogContent, header: LegacyDialogHeader } : undefined,

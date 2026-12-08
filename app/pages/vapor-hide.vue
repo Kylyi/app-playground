@@ -189,7 +189,7 @@ async function open() {
     <Dialog
       v-model="dialog"
       position="right"
-      :ui="{ dialogStyle: () => ({ width: '240px', height: '120px' }) }"
+      :ui="{ base: 'h-30 w-60' }"
       :persistent
       :ignore-click-outside="['button']"
       manual

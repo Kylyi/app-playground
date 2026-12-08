@@ -177,7 +177,7 @@ test.describe('theme scope', () => {
     await expect(wrapper).toHaveCount(0)
 
     await page.getByRole('button', { name: 'Toggle scoped tooltip', exact: true }).click()
-    const bubble = page.locator('.tooltip', { hasText: 'Scoped tooltip' })
+    const bubble = page.locator('[data-slot="tooltip"]', { hasText: 'Scoped tooltip' })
     await expect(bubble).toBeVisible()
     // The shared host owns the bubble, so the variables sit on its root
     const theme = await bubble.evaluate(element => {

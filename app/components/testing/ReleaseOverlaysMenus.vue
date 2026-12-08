@@ -31,27 +31,31 @@ onMounted(() => ready.value = true)
       flex="~ gap-4 items-center"
       m="y-4"
     >
-      <button
-        data-example-control
-        data-testid="release-guarded-trigger"
+      <Menu
+        v-model="guardedOpen"
+        :before-hide-fnc="guardClose"
+        no-overlay
+        no-uplift
+        no-transition
+        data-testid="release-guarded-menu"
       >
-        Guarded trigger
-        <Menu
-          v-model="guardedOpen"
-          :before-hide-fnc="guardClose"
-          no-overlay
-          no-uplift
-          no-transition
-          data-testid="release-guarded-menu"
-        >
+        <template #trigger="{ props }">
           <button
             data-example-control
-            data-testid="release-guarded-inside"
+            data-testid="release-guarded-trigger"
+            v-bind="props"
           >
-            Inside guarded
+            Guarded trigger
           </button>
-        </Menu>
-      </button>
+        </template>
+
+        <button
+          data-example-control
+          data-testid="release-guarded-inside"
+        >
+          Inside guarded
+        </button>
+      </Menu>
       <label>
         <input
           v-model="allowClose"
@@ -71,27 +75,31 @@ onMounted(() => ready.value = true)
       flex="~ gap-4 items-center"
       m="y-4"
     >
-      <button
-        data-example-control
-        data-testid="release-persistent-trigger"
+      <Menu
+        v-model="persistentOpen"
+        persistent
+        no-overlay
+        no-uplift
+        no-transition
+        data-testid="release-persistent-menu"
       >
-        Persistent trigger
-        <Menu
-          v-model="persistentOpen"
-          persistent
-          no-overlay
-          no-uplift
-          no-transition
-          data-testid="release-persistent-menu"
-        >
+        <template #trigger="{ props }">
           <button
             data-example-control
-            data-testid="release-persistent-inside"
+            data-testid="release-persistent-trigger"
+            v-bind="props"
           >
-            Inside persistent
+            Persistent trigger
           </button>
-        </Menu>
-      </button>
+        </template>
+
+        <button
+          data-example-control
+          data-testid="release-persistent-inside"
+        >
+          Inside persistent
+        </button>
+      </Menu>
       <output
         data-example-output
         aria-label="Persistent state"
@@ -101,58 +109,70 @@ onMounted(() => ready.value = true)
 
     <!-- vh max height: 50vh must cap the menu below the available height -->
     <div m="y-4">
-      <button
-        data-example-control
-        data-testid="release-vh-trigger"
+      <Menu
+        max-height="50vh"
+        no-overlay
+        no-uplift
+        no-transition
+        data-testid="release-vh-menu"
       >
-        Vh trigger
-        <Menu
-          max-height="50vh"
-          no-overlay
-          no-uplift
-          no-transition
-          data-testid="release-vh-menu"
-        >
-          <div h="[1500px]">
-            Tall content
-          </div>
-        </Menu>
-      </button>
+        <template #trigger="{ props }">
+          <button
+            data-example-control
+            data-testid="release-vh-trigger"
+            v-bind="props"
+          >
+            Vh trigger
+          </button>
+        </template>
+
+        <div h="[1500px]">
+          Tall content
+        </div>
+      </Menu>
     </div>
 
     <!-- Menu with a title and no-close: no close button in its header -->
     <div m="y-4">
-      <button
-        data-example-control
-        data-testid="release-no-close-trigger"
+      <Menu
+        title="No-close menu"
+        no-close
+        no-overlay
+        no-uplift
+        no-transition
+        data-testid="release-no-close-menu"
       >
-        No-close trigger
-        <Menu
-          title="No-close menu"
-          no-close
-          no-overlay
-          no-uplift
-          no-transition
-          data-testid="release-no-close-menu"
-        >
-          <p>No close button</p>
-        </Menu>
-      </button>
-      <button
-        data-example-control
-        data-testid="release-closable-trigger"
+        <template #trigger="{ props }">
+          <button
+            data-example-control
+            data-testid="release-no-close-trigger"
+            v-bind="props"
+          >
+            No-close trigger
+          </button>
+        </template>
+
+        <p>No close button</p>
+      </Menu>
+      <Menu
+        title="Closable menu"
+        no-overlay
+        no-uplift
+        no-transition
+        data-testid="release-closable-menu"
       >
-        Closable trigger
-        <Menu
-          title="Closable menu"
-          no-overlay
-          no-uplift
-          no-transition
-          data-testid="release-closable-menu"
-        >
-          <p>Header close button</p>
-        </Menu>
-      </button>
+        <template #trigger="{ props }">
+          <button
+            data-example-control
+            data-testid="release-closable-trigger"
+            v-bind="props"
+          >
+            Closable trigger
+          </button>
+        </template>
+
+        <p>Header close button</p>
+      </Menu>
     </div>
 
     <!-- MenuConfirmation forwards declared Menu props (trigger, noClose) -->
@@ -160,21 +180,25 @@ onMounted(() => ready.value = true)
       flex="~ gap-4 items-center"
       m="y-4"
     >
-      <button
-        data-example-control
-        data-testid="release-confirmation-trigger"
+      <MenuConfirmation
+        trigger="contextmenu"
+        no-close
+        no-transition
+        no-uplift
+        confirmation-text="Confirm from context menu"
+        data-testid="release-confirmation-menu"
+        @ok="confirmations++"
       >
-        Context confirmation
-        <MenuConfirmation
-          trigger="contextmenu"
-          no-close
-          no-transition
-          no-uplift
-          confirmation-text="Confirm from context menu"
-          data-testid="release-confirmation-menu"
-          @ok="confirmations++"
-        />
-      </button>
+        <template #trigger="{ props }">
+          <button
+            data-example-control
+            data-testid="release-confirmation-trigger"
+            v-bind="props"
+          >
+            Context confirmation
+          </button>
+        </template>
+      </MenuConfirmation>
       <output
         data-example-output
         aria-label="Confirmations"
@@ -212,27 +236,31 @@ onMounted(() => ready.value = true)
       flex="~ justify-center"
       p="y-60"
     >
-      <button
-        data-example-control
-        data-testid="release-cover-trigger"
-        h="10"
-        w="40"
+      <Menu
+        cover
+        placement="top"
+        no-arrow
+        no-overlay
+        no-uplift
+        no-transition
+        data-testid="release-cover-menu"
       >
-        Cover trigger
-        <Menu
-          cover
-          placement="top"
-          no-arrow
-          no-overlay
-          no-uplift
-          no-transition
-          data-testid="release-cover-menu"
-        >
-          <div h="20">
-            Cover content
-          </div>
-        </Menu>
-      </button>
+        <template #trigger="{ props }">
+          <button
+            data-example-control
+            data-testid="release-cover-trigger"
+            h="10"
+            w="40"
+            v-bind="props"
+          >
+            Cover trigger
+          </button>
+        </template>
+
+        <div h="20">
+          Cover content
+        </div>
+      </Menu>
     </div>
   </section>
 </template>

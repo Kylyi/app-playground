@@ -14,9 +14,9 @@ test('a notification title renders as text, not HTML', async ({ page }) => {
   await openPage(page)
   await page.getByRole('button', { name: 'Notify HTML title', exact: true }).click()
 
-  const row = page.locator('.notification-row')
+  const row = page.locator('[data-slot="notification"]')
   await expect(row).toHaveCount(1)
-  await expect(row.locator('.notification-row__title-text')).toHaveText(HTML_TITLE)
+  await expect(row.locator('[data-slot="title-text"]')).toHaveText(HTML_TITLE)
   await expect(row.locator('img')).toHaveCount(0)
   expect(await page.evaluate(() => window.__releaseOverlaysXss)).toBeUndefined()
 })
@@ -27,10 +27,10 @@ test('equal notifications with a new subtitle array are merged', async ({ page }
   await button.click()
   await button.click()
 
-  const row = page.locator('.notification-row')
+  const row = page.locator('[data-slot="notification"]')
   await expect(row).toHaveCount(1)
-  await expect(row.locator('.notification-row__counter')).toHaveText('2')
-  await expect(row.locator('.notification-row__subtitle-item')).toHaveText(['First line', 'Second line'])
+  await expect(row.locator('[data-slot="counter"]')).toHaveText('2')
+  await expect(row.locator('[data-slot="subtitle-item"]')).toHaveText(['First line', 'Second line'])
 })
 
 test('a notification without timeout has a valid progress and stays', async ({ page }) => {
@@ -38,7 +38,7 @@ test('a notification without timeout has a valid progress and stays', async ({ p
   await openPage(page)
   await page.getByRole('button', { name: 'Notify sticky', exact: true }).click()
 
-  const row = page.locator('.notification-row')
+  const row = page.locator('[data-slot="notification"]')
   await expect(row).toHaveCount(1)
   await expect(row).toHaveAttribute('style', /--progress:\s*100%/)
 
@@ -68,7 +68,7 @@ async function watchRowLeave(page) {
   await page.evaluate(() => {
     window.__releaseRowLeftAt = undefined
     const observer = new MutationObserver(() => {
-      const row = document.querySelector('.notification-row')
+      const row = document.querySelector('[data-slot="notification"]')
       if (!row || row.classList.contains('list-leave-active')) {
         window.__releaseRowLeftAt = Date.now()
         observer.disconnect()
@@ -84,7 +84,7 @@ test('a timed notification closes after its timeout; hovering pauses the countdo
   await page.clock.install()
   await openPage(page)
   await pauseClock(page)
-  const row = page.locator('.notification-row')
+  const row = page.locator('[data-slot="notification"]')
   const notifyTimed = page.getByRole('button', { name: 'Notify timed', exact: true })
 
   await notifyTimed.click()
@@ -127,7 +127,7 @@ test('a timed notification closes after its timeout; hovering pauses the countdo
 
 test('the close button removes one notification and Escape removes them all', async ({ page }) => {
   await openPage(page)
-  const rows = page.locator('.notification-row')
+  const rows = page.locator('[data-slot="notification"]')
 
   await page.getByRole('button', { name: 'Notify sticky', exact: true }).click()
   await page.getByRole('button', { name: 'Notify list subtitle', exact: true }).click()
@@ -151,7 +151,7 @@ test('a corner notification host keeps its rows on screen', async ({ page }) => 
   const host = page.getByTestId('release-corner-notifications')
   await page.getByRole('button', { name: 'Notify corner', exact: true }).click()
 
-  const row = host.locator('.notification-row')
+  const row = host.locator('[data-slot="notification"]')
   await expect(row).toHaveCount(1)
   await expect.poll(async () => {
     const [rowBox, hostBox] = await Promise.all([row.boundingBox(), host.boundingBox()])
@@ -170,7 +170,7 @@ test('notification release page renders without rows with SSR', async ({ browser
     await page.goto('/cs-CZ/release-overlays-notifications?variant=corner')
     await expect(page.getByRole('button', { name: 'Notify HTML title', exact: true })).toBeVisible()
     await expect(page.getByTestId('release-corner-notifications')).toHaveCount(1)
-    await expect(page.locator('.notification-row')).toHaveCount(0)
+    await expect(page.locator('[data-slot="notification"]')).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Notifikace · text, slučování a šířka', exact: true }))
       .toHaveAttribute('href', '/cs-CZ/release-overlays-notifications')
     await expect(page.getByRole('link', { name: 'Notifikace · pravý dolní roh', exact: true }))

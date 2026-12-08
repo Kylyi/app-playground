@@ -9,7 +9,7 @@ const transitionLog = ref({
   hide: 0,
   menusAtBeforeHide: [] as number[],
   leavingAtNextFrame: [] as string[],
-  openAtNextFrame: [] as (string | null)[],
+  stateAtNextFrame: [] as (string | null)[],
   menusAtHide: [] as number[],
 })
 
@@ -24,7 +24,7 @@ function onTransitionBeforeHide() {
   requestAnimationFrame(() => {
     const leaving = document.querySelector('.release-transition-menu.v-leave-active')
     transitionLog.value.leavingAtNextFrame.push(leaving ? 'leaving' : 'none')
-    transitionLog.value.openAtNextFrame.push(leaving?.getAttribute('data-open') ?? null)
+    transitionLog.value.stateAtNextFrame.push(leaving?.getAttribute('data-state') ?? null)
   })
 }
 
@@ -97,29 +97,33 @@ onMounted(() => ready.value = true)
       flex="~ gap-4 items-center"
       m="y-4"
     >
-      <button
-        data-example-control
-        data-testid="release-layers-transition-trigger"
+      <Menu
+        v-model="transitionOpen"
+        :no-overlay="false"
+        class="release-transition-menu"
+        data-testid="release-layers-transition-menu"
+        @before-hide="onTransitionBeforeHide"
+        @hide="onTransitionHide"
       >
-        Transition trigger
-        <Menu
-          v-model="transitionOpen"
-          :no-overlay="false"
-          class="release-transition-menu"
-          data-testid="release-layers-transition-menu"
-          @before-hide="onTransitionBeforeHide"
-          @hide="onTransitionHide"
-        >
-          <template #default="{ hide }">
-            <button
-              data-example-control
-              @click="hide()"
-            >
-              Close transition menu
-            </button>
-          </template>
-        </Menu>
-      </button>
+        <template #trigger="{ props }">
+          <button
+            data-example-control
+            data-testid="release-layers-transition-trigger"
+            v-bind="props"
+          >
+            Transition trigger
+          </button>
+        </template>
+
+        <template #default="{ hide }">
+          <button
+            data-example-control
+            @click="hide()"
+          >
+            Close transition menu
+          </button>
+        </template>
+      </Menu>
       <output
         data-example-output
         aria-label="Transition log"
@@ -150,30 +154,38 @@ onMounted(() => ready.value = true)
         data-testid="release-layers-stack-dialog"
       >
         <p>Stack dialog content</p>
-        <button
-          data-example-control
-          data-testid="release-layers-outer-trigger"
+        <Menu
+          v-model="stackOuter"
+          data-testid="release-layers-outer-menu"
         >
-          Open outer menu
-          <Menu
-            v-model="stackOuter"
-            data-testid="release-layers-outer-menu"
-          >
-            <p>Outer menu content</p>
+          <template #trigger="{ props }">
             <button
               data-example-control
-              data-testid="release-layers-inner-trigger"
+              data-testid="release-layers-outer-trigger"
+              v-bind="props"
             >
-              Open inner menu
-              <Menu
-                v-model="stackInner"
-                data-testid="release-layers-inner-menu"
-              >
-                <p>Inner menu content</p>
-              </Menu>
+              Open outer menu
             </button>
+          </template>
+
+          <p>Outer menu content</p>
+          <Menu
+            v-model="stackInner"
+            data-testid="release-layers-inner-menu"
+          >
+            <template #trigger="{ props }">
+              <button
+                data-example-control
+                data-testid="release-layers-inner-trigger"
+                v-bind="props"
+              >
+                Open inner menu
+              </button>
+            </template>
+
+            <p>Inner menu content</p>
           </Menu>
-        </button>
+        </Menu>
       </Dialog>
     </div>
 
@@ -182,20 +194,24 @@ onMounted(() => ready.value = true)
       flex="~ gap-4 items-center"
       m="y-4"
     >
-      <button
-        data-example-control
-        data-testid="release-layers-manual-reference"
+      <Menu
+        v-model="manualOpen"
+        manual
+        no-transition
+        data-testid="release-layers-manual-menu"
       >
-        Manual reference
-        <Menu
-          v-model="manualOpen"
-          manual
-          no-transition
-          data-testid="release-layers-manual-menu"
-        >
-          <p>Manual menu content</p>
-        </Menu>
-      </button>
+        <template #trigger="{ props }">
+          <button
+            data-example-control
+            data-testid="release-layers-manual-reference"
+            v-bind="props"
+          >
+            Manual reference
+          </button>
+        </template>
+
+        <p>Manual menu content</p>
+      </Menu>
       <button
         data-example-control
         @click="manualOpen = true"
@@ -327,19 +343,23 @@ onMounted(() => ready.value = true)
       flex="~ gap-4 items-center"
       m="y-4"
     >
-      <button
-        data-example-control
-        data-testid="release-layers-initial-reference"
+      <Menu
+        v-model="initialMenu"
+        manual
+        data-testid="release-layers-initial-menu"
       >
-        Initial menu reference
-        <Menu
-          v-model="initialMenu"
-          manual
-          data-testid="release-layers-initial-menu"
-        >
-          <p>Initial menu content</p>
-        </Menu>
-      </button>
+        <template #trigger="{ props }">
+          <button
+            data-example-control
+            data-testid="release-layers-initial-reference"
+            v-bind="props"
+          >
+            Initial menu reference
+          </button>
+        </template>
+
+        <p>Initial menu content</p>
+      </Menu>
       <output
         data-example-output
         aria-label="Initial models"

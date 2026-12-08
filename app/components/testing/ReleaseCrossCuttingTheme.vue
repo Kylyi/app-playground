@@ -83,27 +83,31 @@ onMounted(() => ready.value = true)
         data-testid="release-theme-card"
       />
 
-      <span
-        data-testid="release-theme-menu-trigger"
-        inline-block
-        p="2"
+      <Menu
+        v-model="darkMenuOpen"
+        manual
+        no-transition
+        data-testid="release-theme-menu"
       >
-        <button
-          data-example-control
-          type="button"
-          @click="darkMenuOpen = !darkMenuOpen"
-        >
-          Toggle dark menu
-        </button>
-        <Menu
-          v-model="darkMenuOpen"
-          manual
-          no-transition
-          data-testid="release-theme-menu"
-        >
-          <p>Dark menu content</p>
-        </Menu>
-      </span>
+        <template #trigger="{ props }">
+          <span
+            data-testid="release-theme-menu-trigger"
+            inline-block
+            p="2"
+            v-bind="props"
+          >
+            <button
+              data-example-control
+              type="button"
+              @click="darkMenuOpen = !darkMenuOpen"
+            >
+              Toggle dark menu
+            </button>
+          </span>
+        </template>
+
+        <p>Dark menu content</p>
+      </Menu>
     </div>
 
     <!-- Theme scopes -->
@@ -112,22 +116,26 @@ onMounted(() => ready.value = true)
       data-testid="release-theme-outer-scope"
     >
       <div flex="~ gap-3 wrap items-center">
-        <button
-          data-example-control
-          type="button"
-          data-testid="release-scope-outer-menu-trigger"
+        <Menu
+          v-model="outerMenuOpen"
+          no-overlay
+          no-uplift
+          no-transition
+          data-testid="release-scope-outer-menu"
         >
-          Outer menu
-          <Menu
-            v-model="outerMenuOpen"
-            no-overlay
-            no-uplift
-            no-transition
-            data-testid="release-scope-outer-menu"
-          >
-            <p>Outer menu content</p>
-          </Menu>
-        </button>
+          <template #trigger="{ props }">
+            <button
+              data-example-control
+              type="button"
+              data-testid="release-scope-outer-menu-trigger"
+              v-bind="props"
+            >
+              Outer menu
+            </button>
+          </template>
+
+          <p>Outer menu content</p>
+        </Menu>
 
         <button
           data-example-control
@@ -152,38 +160,46 @@ onMounted(() => ready.value = true)
           </button>
         </Dialog>
 
-        <button
-          data-example-control
-          type="button"
-          @click="scopedTooltipOpen = !scopedTooltipOpen"
+        <Tooltip
+          v-model="scopedTooltipOpen"
+          manual
+          :content="{ title: 'Scoped tooltip' }"
+          data-testid="release-scope-tooltip"
         >
-          Toggle scoped tooltip
-          <Tooltip
-            v-model="scopedTooltipOpen"
-            manual
-            :content="{ title: 'Scoped tooltip' }"
-            data-testid="release-scope-tooltip"
-          />
-        </button>
+          <template #trigger="{ props }">
+            <button
+              data-example-control
+              type="button"
+              v-bind="props"
+              @click="scopedTooltipOpen = !scopedTooltipOpen"
+            >
+              Toggle scoped tooltip
+            </button>
+          </template>
+        </Tooltip>
       </div>
 
       <ReleaseCrossCuttingThemeScope :scope="innerScope">
-        <button
-          data-example-control
-          type="button"
-          data-testid="release-scope-inner-menu-trigger"
+        <Menu
+          v-model="innerMenuOpen"
+          no-overlay
+          no-uplift
+          no-transition
+          data-testid="release-scope-inner-menu"
         >
-          Inner menu
-          <Menu
-            v-model="innerMenuOpen"
-            no-overlay
-            no-uplift
-            no-transition
-            data-testid="release-scope-inner-menu"
-          >
-            <p>Inner menu content</p>
-          </Menu>
-        </button>
+          <template #trigger="{ props }">
+            <button
+              data-example-control
+              type="button"
+              data-testid="release-scope-inner-menu-trigger"
+              v-bind="props"
+            >
+              Inner menu
+            </button>
+          </template>
+
+          <p>Inner menu content</p>
+        </Menu>
       </ReleaseCrossCuttingThemeScope>
     </ReleaseCrossCuttingThemeScope>
   </section>

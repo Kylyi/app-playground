@@ -80,7 +80,7 @@ test('a cover Menu placed on top is centred on its reference', async ({ page }) 
 
   await trigger.click()
   await expect(menu).toBeVisible()
-  await expect(menu).toHaveAttribute('placement', 'top')
+  await expect(menu).toHaveAttribute('data-placement', 'top')
   await expect.poll(async () => {
     const [menuCenter, triggerCenter] = await Promise.all([center(menu), center(trigger)])
 
@@ -103,13 +103,13 @@ test('Menu no-close hides the header close button', async ({ page }) => {
   const menu = page.getByTestId('release-no-close-menu')
 
   await page.getByTestId('release-no-close-trigger').click()
-  await expect(menu.locator('.menu-header')).toContainText('No-close menu')
-  await expect(menu.locator('.menu-header button')).toHaveCount(0)
+  await expect(menu.locator('[data-slot="header"]')).toContainText('No-close menu')
+  await expect(menu.locator('[data-slot="header"] button')).toHaveCount(0)
 
   // Without no-close the header close button is named and closes the menu
   const closable = page.getByTestId('release-closable-menu')
   await page.getByTestId('release-closable-trigger').click()
-  const close = closable.locator('.menu-header').getByRole('button')
+  const close = closable.locator('[data-slot="header"]').getByRole('button')
   await expect(close).toHaveAccessibleName('Zavřít')
   await close.click()
   await expect(closable).toHaveCount(0)
@@ -127,7 +127,7 @@ test('MenuConfirmation forwards trigger and noClose to its menu', async ({ page 
   await trigger.click({ button: 'right' })
   await expect(menu).toBeVisible()
   await expect(menu).toContainText('Confirm from context menu')
-  await expect(menu.locator('.menu-header button')).toHaveCount(0)
+  await expect(menu.locator('[data-slot="header"] button')).toHaveCount(0)
 
   await menu.locator('[data-cy="confirm-delete"]').click()
   await expect(page.getByTestId('release-confirmation-count')).toHaveText('1')
@@ -158,7 +158,7 @@ test('a persistent Dialog bounces without stacking animationend listeners', asyn
 
   await page.getByRole('button', { name: 'Open persistent dialog', exact: true }).click()
   await expect(dialog).toBeVisible()
-  await expect(dialog.locator('.dialog__header').getByRole('button', { name: 'Zavřít', exact: true })).toBeVisible()
+  await expect(dialog.locator('[data-slot="header"]').getByRole('button', { name: 'Zavřít', exact: true })).toBeVisible()
 
   for (let bounce = 0; bounce < 3; bounce++) {
     // VueUse's onClickOutside drops a click that comes before the timer it set on the previous click

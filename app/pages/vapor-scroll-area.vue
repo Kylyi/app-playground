@@ -54,7 +54,8 @@ onMounted(() => {
 
     <!-- Simulate the transition-bearing DOM ancestor without relying on its renderer. -->
     <section
-      class="menu has-transition"
+      class="menu"
+      data-transition
       style="--transitionDuration: 300ms"
     >
       <ScrollArea

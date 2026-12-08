@@ -25,23 +25,23 @@ test('a Menu with the default transition emits hide once per close, after its co
 
   for (let cycle = 1; cycle <= 3; cycle++) {
     await trigger.click()
-    await expect(menu).toHaveAttribute('data-open', 'true')
-    await expect(page.locator('.menu-overlay.is-active')).toHaveCount(1)
+    await expect(menu).toHaveAttribute('data-state', 'open')
+    await expect(page.locator('.floating-overlay[data-state="open"]')).toHaveCount(1)
     await close.click()
     await expect(menu).toHaveCount(0)
-    await expect(page.locator('.release-transition-menu, .menu-overlay')).toHaveCount(0)
+    await expect(page.locator('.release-transition-menu, .floating-overlay')).toHaveCount(0)
     // Exactly one hide per close, not a late second one from the previous cycle
     await expect.poll(async () => (await json(log)).hide).toBe(cycle)
   }
 
   // `beforeHide` saw the menu still rendered, a frame later it was running its leave transition
-  // and already reported data-open="false", and `hide` ran once per close, after it was removed
+  // and already reported data-state="closed", and `hide` ran once per close, after it was removed
   await expect.poll(() => json(log)).toEqual({
     beforeHide: 3,
     hide: 3,
     menusAtBeforeHide: [1, 1, 1],
     leavingAtNextFrame: ['leaving', 'leaving', 'leaving'],
-    openAtNextFrame: ['false', 'false', 'false'],
+    stateAtNextFrame: ['closed', 'closed', 'closed'],
     menusAtHide: [0, 0, 0],
   })
 })
@@ -53,7 +53,7 @@ test('reopening a Menu during its leave transition keeps one menu and no stray h
   const log = page.getByTestId('release-layers-transition-log')
 
   await trigger.click()
-  await expect(menu).toHaveAttribute('data-open', 'true')
+  await expect(menu).toHaveAttribute('data-state', 'open')
 
   // Close and reopen at once, without waiting for the leave transition (300 ms)
   await page.getByRole('button', { name: 'Close transition menu', exact: true }).click()
@@ -66,11 +66,11 @@ test('reopening a Menu during its leave transition keeps one menu and no stray h
   }).toEqual({ beforeHide: 1, hide: 0 })
   await expect(page.locator('.release-transition-menu')).toHaveCount(1)
   await expect(menu).toBeVisible()
-  await expect(menu).toHaveAttribute('data-open', 'true')
-  await expect(page.locator('.menu-overlay')).toHaveCount(1)
+  await expect(menu).toHaveAttribute('data-state', 'open')
+  await expect(page.locator('.floating-overlay')).toHaveCount(1)
 
   await page.getByRole('button', { name: 'Close transition menu', exact: true }).click()
-  await expect(page.locator('.release-transition-menu, .menu-overlay')).toHaveCount(0)
+  await expect(page.locator('.release-transition-menu, .floating-overlay')).toHaveCount(0)
   await expect.poll(async () => (await json(log)).menusAtHide.at(-1)).toBe(0)
   // Two closes started; the interrupted one never finished hiding, so only the completed one is reported.
   // This is the intended contract: `hide` means the menu really closed, `beforeHide` that a close started
@@ -104,7 +104,7 @@ test('Escape closes only the topmost layer of a dialog > menu > menu stack', asy
 
   await page.keyboard.press('Escape')
   await expect(models).toHaveText('false/false/false')
-  await expect(page.locator('.dialog__wrapper, .backdrop')).toHaveCount(0)
+  await expect(page.locator('.dialog__wrapper, .floating-overlay')).toHaveCount(0)
 })
 
 test('a real click closes only the topmost layer and never the layer it lands in', async ({ page }) => {
@@ -147,7 +147,7 @@ test('a real click closes only the topmost layer and never the layer it lands in
   await afterPreviousClick(page)
   await page.mouse.click(5, 5)
   await expect(models).toHaveText('false/false/false')
-  await expect(page.locator('.dialog__wrapper, .backdrop')).toHaveCount(0)
+  await expect(page.locator('.dialog__wrapper, .floating-overlay')).toHaveCount(0)
 })
 
 test('a click on a manual Menu reference or inside it keeps it open; a click outside closes it', async ({ page }) => {
@@ -185,18 +185,18 @@ test('a backdrop click closes a Dialog once; a click inside does not', async ({ 
 
   await open.click()
   await expect(dialog).toBeVisible()
-  await expect(page.locator('.backdrop.is-active')).toHaveCount(1)
+  await expect(page.locator('.floating-overlay[data-state="open"]')).toHaveCount(1)
 
   await afterPreviousClick(page)
   await dialog.getByText('Backdrop dialog content', { exact: true }).click()
   await afterPreviousClick(page)
-  await dialog.locator('.dialog__header-title').click()
+  await dialog.locator('[data-slot="title"]').click()
   await expect(dialog).toBeVisible()
   await expect(hides).toHaveText('0')
 
   await afterPreviousClick(page)
   await page.mouse.click(5, 5)
-  await expect(page.locator('.dialog__wrapper, .backdrop')).toHaveCount(0)
+  await expect(page.locator('.dialog__wrapper, .floating-overlay')).toHaveCount(0)
   await expect(hides).toHaveText('1')
 
   // It opens again and the next close is reported once more
@@ -204,7 +204,7 @@ test('a backdrop click closes a Dialog once; a click inside does not', async ({ 
   await expect(dialog).toBeVisible()
   await afterPreviousClick(page)
   await page.mouse.click(5, 5)
-  await expect(page.locator('.dialog__wrapper, .backdrop')).toHaveCount(0)
+  await expect(page.locator('.dialog__wrapper, .floating-overlay')).toHaveCount(0)
   await expect(hides).toHaveText('2')
 })
 
@@ -215,7 +215,7 @@ test('a Dialog runs beforeHideFnc for its close button, Escape and backdrop', as
 
   await page.getByRole('button', { name: 'Open guarded dialog', exact: true }).click()
   await expect(dialog).toBeVisible()
-  const closeButton = dialog.locator('.dialog__header button')
+  const closeButton = dialog.locator('[data-slot="header"] button')
 
   await closeButton.click()
   await expect.poll(() => json(state)).toEqual({ open: true, calls: 1 })
@@ -331,7 +331,7 @@ test('overlay layers page renders closed with SSR', async ({ browser, baseURL })
     for (const content of ['Stack dialog content', 'Initial dialog content', 'Initial menu content', 'Manual menu content']) {
       expect(html).not.toContain(content)
     }
-    await expect(page.locator('.floating-element, .backdrop, .menu-overlay')).toHaveCount(0)
+    await expect(page.locator('.floating-element, .floating-overlay')).toHaveCount(0)
     await expect(page.getByTestId('release-layers-stack-models')).toHaveText('false/false/false')
     await expect(page.getByRole('link', { name: 'Overlaye · vrstvy, backdrop a zámek scrollu', exact: true }))
       .toHaveAttribute('href', '/cs-CZ/release-overlays-layers')

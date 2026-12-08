@@ -24,7 +24,7 @@ test('one bubble hands off without reopening delay and keeps author slots reacti
   await page.clock.runFor(32)
   await expect(bubble).toContainText('Beta content', { timeout: 200 })
   expect(await bubble.evaluate((element, previous) => element === previous, original)).toBe(true)
-  await expect(page.locator('.tooltip')).toHaveCount(1)
+  await expect(page.locator('[data-slot="tooltip"]')).toHaveCount(1)
   await expect(bubble).toContainText('Author context preserved')
   await expect(page.getByTestId('tooltip-models')).toHaveText('false/true')
   await expect.poll(async () => (await bubble.boundingBox()).x).toBeGreaterThan(firstPosition.x + 50)

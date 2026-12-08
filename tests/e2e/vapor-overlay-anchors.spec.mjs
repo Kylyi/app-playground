@@ -42,7 +42,7 @@ test('Menu and Tooltip preserve declaration anchors and clean up retargeted list
   await close()
   await expect(page.getByTestId('menu-hides')).toHaveText('4')
 
-  const host = page.getByTestId('tooltip-host')
+  const host = page.getByRole('button', { name: 'Tooltip A', exact: true })
   const tooltipB = page.getByRole('button', { name: 'Tooltip B', exact: true })
   const tooltip = page.getByTestId('anchored-tooltip')
   await host.dispatchEvent('mouseenter')

@@ -505,5 +505,5 @@ test('Chip renders consumer #tooltip slot content', async ({ page }) => {
   await expect(page.getByTestId('release-actions-chip-tooltip')).toBeHidden()
   // The label-only tooltip keeps its bubble
   await page.getByTestId('release-actions-chip-label').hover()
-  await expect(page.locator('.tooltip__content-title').filter({ hasText: 'Label tooltip text' })).toBeVisible()
+  await expect(page.locator('[role="tooltip"] [data-slot="title"]').filter({ hasText: 'Label tooltip text' })).toBeVisible()
 })

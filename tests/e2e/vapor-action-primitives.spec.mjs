@@ -77,7 +77,7 @@ test('action primitives preserve events, models, DOM properties and remount', as
   await page.locator('[data-cy="confirm-delete"]').click()
   await expect(page.locator('[data-cy="confirm-delete"]')).toHaveCount(0)
   await crudGroup.getByRole('button', { name: 'Smazat', exact: true }).click()
-  await expect(page.locator('.menu__content').filter({ hasText: 'Delete from grouped actions?' })).toBeVisible()
+  await expect(page.locator('.menu [data-slot="content"]').filter({ hasText: 'Delete from grouped actions?' })).toBeVisible()
   await page.locator('[data-cy="confirm-delete"]').click()
   await expect(page.locator('[data-cy="confirm-delete"]')).toHaveCount(0)
   await page.getByTestId('crud-restore-group').getByRole('button', { name: 'Obnovit', exact: true }).click()

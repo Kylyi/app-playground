@@ -29,32 +29,40 @@ onMounted(() => ready.value = true)
         data-testid="release-tooltips-start"
       >
 
-      <button
-        data-example-control
-        data-testid="release-tooltips-hover-trigger"
+      <Tooltip
+        v-model="hoverOpen"
+        :content="{ title: 'Hover help text' }"
+        placement="bottom"
+        data-testid="release-tooltips-hover-bubble"
       >
-        Hover help
-        <Tooltip
-          v-model="hoverOpen"
-          :content="{ title: 'Hover help text' }"
-          placement="bottom"
-          data-testid="release-tooltips-hover-bubble"
-        />
-      </button>
+        <template #trigger="{ props }">
+          <button
+            data-example-control
+            data-testid="release-tooltips-hover-trigger"
+            v-bind="props"
+          >
+            Hover help
+          </button>
+        </template>
+      </Tooltip>
 
-      <button
-        data-example-control
-        data-testid="release-tooltips-click-trigger"
+      <Tooltip
+        v-model="clickOpen"
+        mode="click"
+        :content="{ title: 'Click help text' }"
+        placement="bottom"
+        data-testid="release-tooltips-click-bubble"
       >
-        Click help
-        <Tooltip
-          v-model="clickOpen"
-          mode="click"
-          :content="{ title: 'Click help text' }"
-          placement="bottom"
-          data-testid="release-tooltips-click-bubble"
-        />
-      </button>
+        <template #trigger="{ props }">
+          <button
+            data-example-control
+            data-testid="release-tooltips-click-trigger"
+            v-bind="props"
+          >
+            Click help
+          </button>
+        </template>
+      </Tooltip>
 
       <output
         data-example-output
@@ -82,19 +90,23 @@ onMounted(() => ready.value = true)
         title="Tooltip dialog"
         data-testid="release-tooltips-dialog"
       >
-        <button
-          data-example-control
-          data-testid="release-tooltips-dialog-trigger"
+        <Tooltip
+          v-model="dialogTooltipOpen"
+          mode="click"
+          :content="{ title: 'Dialog help text' }"
+          placement="bottom"
+          data-testid="release-tooltips-dialog-bubble"
         >
-          Dialog help
-          <Tooltip
-            v-model="dialogTooltipOpen"
-            mode="click"
-            :content="{ title: 'Dialog help text' }"
-            placement="bottom"
-            data-testid="release-tooltips-dialog-bubble"
-          />
-        </button>
+          <template #trigger="{ props }">
+            <button
+              data-example-control
+              data-testid="release-tooltips-dialog-trigger"
+              v-bind="props"
+            >
+              Dialog help
+            </button>
+          </template>
+        </Tooltip>
       </Dialog>
     </div>
   </section>

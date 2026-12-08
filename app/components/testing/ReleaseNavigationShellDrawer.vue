@@ -88,20 +88,24 @@ onMounted(() => ready.value = true)
           <span>Section content</span>
         </Collapse>
 
-        <button
-          data-example-control
-          data-testid="release-shell-drawer-menu-trigger"
+        <Menu
+          v-model="menuOpen"
+          no-uplift
+          no-transition
+          data-testid="release-shell-drawer-menu"
         >
-          Drawer menu
-          <Menu
-            v-model="menuOpen"
-            no-uplift
-            no-transition
-            data-testid="release-shell-drawer-menu"
-          >
-            <span data-testid="release-shell-drawer-menu-content">Drawer menu content</span>
-          </Menu>
-        </button>
+          <template #trigger="{ props }">
+            <button
+              data-example-control
+              data-testid="release-shell-drawer-menu-trigger"
+              v-bind="props"
+            >
+              Drawer menu
+            </button>
+          </template>
+
+          <span data-testid="release-shell-drawer-menu-content">Drawer menu content</span>
+        </Menu>
       </Drawer>
     </div>
 

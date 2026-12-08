@@ -7,7 +7,7 @@ const path = '/cs-CZ/release-tree-and-treedms-dms'
 
 const row = (page, id) => page.locator(`.tree-node[data-id="${id}"]`)
 const nameOf = (page, id) => row(page, id).locator('.file__name, .folder__name')
-const menu = page => page.locator('.menu[data-open="true"]')
+const menu = page => page.locator('.menu[data-state="open"]')
 const menuButtons = page => menu(page).getByRole('button')
 const editing = page => page.locator('.tree [contenteditable="true"]')
 const folderIcon = (page, state) => row(page, 'docs').locator(`[class~="i-hugeicons:folder-${state}"]`)

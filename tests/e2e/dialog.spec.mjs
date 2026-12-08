@@ -15,7 +15,7 @@ test('default dialog is centered in the viewport', async ({ page }) => {
     const style = getComputedStyle(wrapper)
 
     return {
-      position: wrapper.getAttribute('position'),
+      position: wrapper.getAttribute('data-position'),
       justify: style.justifyContent,
       align: style.alignItems,
       centered: Math.abs(box.x + box.width / 2 - innerWidth / 2) < 2

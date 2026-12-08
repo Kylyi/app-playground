@@ -55,21 +55,24 @@ onMounted(() => {
       <Dialog>
         Penis
 
-        <Btn
-          outlined
-          label="x"
-        >
-          <Menu>
-            asd
-
+        <Menu>
+          <template #trigger="{ props }">
             <Btn
               outlined
               label="x"
-            >
-              last
-            </Btn>
-          </Menu>
-        </Btn>
+              v-bind="props"
+            />
+          </template>
+
+          asd
+
+          <Btn
+            outlined
+            label="x"
+          >
+            last
+          </Btn>
+        </Menu>
       </Dialog>
     </Btn>
 

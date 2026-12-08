@@ -200,7 +200,7 @@ test.describe('submit confirmation', () => {
       const submits = page.getByTestId('confirm-submits')
       const button = submitBtn(page, 'form-confirm')
       const confirm = page.locator('[data-cy="confirm-delete"]')
-      const container = mobile ? page.locator('.dialog') : page.locator('.menu__content')
+      const container = mobile ? page.locator('.dialog') : page.locator('.menu [data-slot="content"]')
 
       await button.click()
       await expect(confirm).toBeVisible()

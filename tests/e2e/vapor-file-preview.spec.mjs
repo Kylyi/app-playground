@@ -49,7 +49,7 @@ test('Vapor preview switches media and owns dialog and blob lifetimes', async ({
   await expect(dialog.locator('img')).toHaveAttribute('alt', 'Local 2')
   await page.getByRole('button', { name: 'Toggle preview' }).evaluate(el => el.click())
   await expect(dialog).toHaveCount(0)
-  await expect(page.locator('.backdrop')).toHaveCount(0)
+  await expect(page.locator('.floating-overlay')).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => window.previewUrls.revoked.length)).toBe(2)
   await page.getByRole('button', { name: 'Local video', exact: true }).click()
   await expect(page.locator('.file-preview video')).toHaveAttribute('src', /^blob:/)

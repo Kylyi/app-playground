@@ -87,7 +87,7 @@ test('movable Menu registers its header after opening and cancels on Escape', as
   await page.goto('/vapor-element-movement')
   await expect(page.getByTestId('element-movement')).toHaveAttribute('data-ready', 'true')
   await page.getByRole('button', { name: 'Toggle movable menu' }).click()
-  const header = page.locator('.menu-header').filter({ hasText: 'Movable menu' })
+  const header = page.locator('[data-slot="header"]').filter({ hasText: 'Movable menu' })
   const box = await header.boundingBox()
   const before = JSON.parse(await page.getByTestId('menu-dimensions').textContent())
   await page.mouse.move(box.x + 40, box.y + 15)

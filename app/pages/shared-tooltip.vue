@@ -10,6 +10,9 @@ const b = ref(false)
 const label = ref('Beta content')
 
 const alternate = useTemplateRef<HTMLButtonElement>('alternate')
+// (the declarations unmount and remount below, so their buttons are named targets, not #trigger elements)
+const alpha = useTemplateRef<HTMLButtonElement>('alpha')
+const beta = useTemplateRef<HTMLButtonElement>('beta')
 const referenceTarget = shallowRef<HTMLElement | null>(null)
 
 const mounted = ref(true)
@@ -41,6 +44,7 @@ onMounted(() => {
       m="y-12"
     >
       <button
+        ref="alpha"
         data-example-control
         data-testid="tooltip-trigger-a"
       >
@@ -49,6 +53,7 @@ onMounted(() => {
         <Tooltip
           v-if="mounted"
           v-model="a"
+          :reference-target="alpha"
           :manual
           :delay="[400, 300]"
           :content="{ title: 'Alpha content' }"
@@ -58,6 +63,7 @@ onMounted(() => {
       </button>
 
       <button
+        ref="beta"
         data-example-control
         data-testid="tooltip-trigger-b"
       >
@@ -66,7 +72,7 @@ onMounted(() => {
         <Tooltip
           v-if="mounted"
           v-model="b"
-          :reference-target="referenceTarget"
+          :reference-target="referenceTarget ?? beta"
           :manual
           :delay="[400, 300]"
           placement="bottom"

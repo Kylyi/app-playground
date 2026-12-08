@@ -114,17 +114,20 @@ onMounted(() => ready.value = true)
       </template>
     </MenuProxy>
 
-    <Btn
-      outlined
-      label="X"
+    <Menu
+      title="x"
+      w="70"
+      persistent
     >
-      <Menu
-        title="x"
-        w="70"
-        persistent
-      >
-        <Btn>Test</Btn>
-      </Menu>
-    </Btn>
+      <template #trigger="{ props }">
+        <Btn
+          outlined
+          label="X"
+          v-bind="props"
+        />
+      </template>
+
+      <Btn>Test</Btn>
+    </Menu>
   </section>
 </template>

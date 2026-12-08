@@ -24,12 +24,12 @@ async function openDialog(page) {
 test('Escape first dismisses a visible notification, then closes the dialog', async ({ page }) => {
   await openPage(page)
   await page.getByRole('button', { name: 'Notify sticky', exact: true }).click()
-  await expect(page.locator('.notification-row')).toHaveCount(1)
+  await expect(page.locator('[data-slot="notification"]')).toHaveCount(1)
   await openDialog(page)
   await page.getByTestId('release-escape-menu-trigger').focus()
 
   await page.keyboard.press('Escape')
-  await expect(page.locator('.notification-row')).toHaveCount(0)
+  await expect(page.locator('[data-slot="notification"]')).toHaveCount(0)
   // The same press must not also close the dialog
   await expect(page.getByTestId('release-escape-menu-trigger')).toBeVisible()
   expect((await state(page)).dialog).toBe(true)
@@ -126,7 +126,7 @@ test('the escape page renders closed overlays on the server', async ({ browser, 
     await page.goto('/cs-CZ/release-cross-cutting-escape')
     await expect(page.getByRole('button', { name: 'Open escape dialog', exact: true })).toBeVisible()
     await expect(inputOf(page, 'release-escape-page-input')).toHaveValue('Page committed')
-    await expect(page.locator('.dialog__wrapper, .menu, .notification-row')).toHaveCount(0)
+    await expect(page.locator('.dialog__wrapper, .menu, [data-slot="notification"]')).toHaveCount(0)
   } finally {
     await context.close()
   }

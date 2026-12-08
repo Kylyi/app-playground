@@ -20,8 +20,8 @@ test('a notification and its host survive a client-side error page', async ({ pa
   await page.getByRole('button', { name: 'Notify and show error', exact: true }).click()
 
   await expect(page.getByText('Release shell error').first()).toBeVisible()
-  await expect(page.locator('.notifications')).toHaveCount(1)
-  await expect(page.locator('.notification-row')).toContainText('Shell notification')
+  await expect(page.locator('[data-slot="notifications"]')).toHaveCount(1)
+  await expect(page.locator('[data-slot="notification"]')).toContainText('Shell notification')
 })
 
 test('a server-rendered 404 page keeps the UI hosts after hydration', async ({ page }) => {
@@ -31,5 +31,5 @@ test('a server-rendered 404 page keeps the UI hosts after hydration', async ({ p
 
   await page.goto(MISSING)
   await expect(page.getByText('404').first()).toBeVisible()
-  await expect(page.locator('.notifications')).toHaveCount(1)
+  await expect(page.locator('[data-slot="notifications"]')).toHaveCount(1)
 })

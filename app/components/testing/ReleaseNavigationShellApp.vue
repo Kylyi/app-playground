@@ -62,19 +62,23 @@ onMounted(() => ready.value = true)
       href="#left-drawer-link"
       data-testid="release-shell-app-left-link"
     >Left drawer link</a>
-    <button
-      data-example-control
-      data-testid="release-shell-app-drawer-menu-trigger"
+    <Menu
+      v-model="drawerMenuOpen"
+      no-uplift
+      no-transition
     >
-      Left drawer menu
-      <Menu
-        v-model="drawerMenuOpen"
-        no-uplift
-        no-transition
-      >
-        <span data-testid="release-shell-app-drawer-menu-content">Drawer menu content</span>
-      </Menu>
-    </button>
+      <template #trigger="{ props }">
+        <button
+          data-example-control
+          data-testid="release-shell-app-drawer-menu-trigger"
+          v-bind="props"
+        >
+          Left drawer menu
+        </button>
+      </template>
+
+      <span data-testid="release-shell-app-drawer-menu-content">Drawer menu content</span>
+    </Menu>
   </PageDrawer>
 
   <PageDrawer

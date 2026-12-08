@@ -3,13 +3,13 @@ import Menu from '#layers/ui/app/components/Menu/Menu.vue'
 import Tooltip from '#layers/ui/app/components/Tooltip/Tooltip.vue'
 
 const ready = ref(false)
-const menuTarget = ref<string>()
+const menuTarget = ref('#menu-a')
 const menuManual = ref(false)
 const contextMenu = ref(false)
 const menuMounted = ref(true)
 const menuModel = ref(false)
 const hides = ref(0)
-const tooltipTarget = ref<string>()
+const tooltipTarget = ref('#tooltip-a')
 const tooltipManual = ref(false)
 const tooltipMounted = ref(true)
 const tooltipModel = ref(false)

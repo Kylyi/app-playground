@@ -76,20 +76,24 @@ onMounted(() => ready.value = true)
         data-testid="release-shell-right-drawer"
       >
         <span>Right drawer</span>
-        <button
-          data-example-control
-          data-testid="release-shell-right-menu-trigger"
+        <Menu
+          v-model="rightMenuOpen"
+          no-uplift
+          no-transition
+          data-testid="release-shell-right-menu"
         >
-          Right drawer menu
-          <Menu
-            v-model="rightMenuOpen"
-            no-uplift
-            no-transition
-            data-testid="release-shell-right-menu"
-          >
-            <span data-testid="release-shell-right-menu-content">Right menu content</span>
-          </Menu>
-        </button>
+          <template #trigger="{ props }">
+            <button
+              data-example-control
+              data-testid="release-shell-right-menu-trigger"
+              v-bind="props"
+            >
+              Right drawer menu
+            </button>
+          </template>
+
+          <span data-testid="release-shell-right-menu-content">Right menu content</span>
+        </Menu>
       </PageDrawer>
 
       <PageWrapper

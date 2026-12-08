@@ -1,6 +1,8 @@
 <script setup lang="ts" vapor>
 const menu = useTemplateRef('menu')
 const link = useTemplateRef('link')
+// (the confirmation is opened from code and positioned against this row)
+const anchor = useTemplateRef<HTMLElement>('anchor')
 const mounted = ref(true)
 const ready = ref(false)
 const confirmed = ref(false)
@@ -15,7 +17,7 @@ onMounted(() => ready.value = true)
     data-testid="menu-confirmation"
     :data-ready="ready"
   >
-    <div>
+    <div ref="anchor">
       <button
         data-example-control
         @click="menu?.show()"
@@ -27,6 +29,7 @@ onMounted(() => ready.value = true)
         ref="menu"
         v-model="confirmed"
         manual
+        :reference-target="anchor"
         focus-confirm-button
         no-transition
         no-overlay

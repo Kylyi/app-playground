@@ -72,25 +72,29 @@ onMounted(() => ready.value = true)
         flex="~ col gap-3"
         p="4"
       >
-        <button
-          data-example-control
-          type="button"
-          data-testid="release-escape-menu-trigger"
+        <Menu
+          v-model="menuOpen"
+          no-transition
+          data-testid="release-escape-menu"
         >
-          Open inner menu
-          <Menu
-            v-model="menuOpen"
-            no-transition
-            data-testid="release-escape-menu"
-          >
+          <template #trigger="{ props }">
             <button
               data-example-control
               type="button"
+              data-testid="release-escape-menu-trigger"
+              v-bind="props"
             >
-              Inside inner menu
+              Open inner menu
             </button>
-          </Menu>
-        </button>
+          </template>
+
+          <button
+            data-example-control
+            type="button"
+          >
+            Inside inner menu
+          </button>
+        </Menu>
 
         <TextInput
           v-model="dialogText"
