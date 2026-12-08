@@ -4,8 +4,8 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 const pickers = [
-  { name: 'date', path: 'vapor-date-time-inputs', ready: 'date-time-example', field: 'date-field', accessory: '.picker-icon' },
-  { name: 'time', path: 'vapor-date-time-inputs', ready: 'date-time-example', field: 'time-field', accessory: '.time-input-icon' },
+  { name: 'date', path: 'vapor-date-time-inputs', ready: 'date-time-example', field: 'date-field', accessory: '[data-slot="picker-icon"]' },
+  { name: 'time', path: 'vapor-date-time-inputs', ready: 'date-time-example', field: 'time-field', accessory: '[data-slot="picker-icon"]' },
   { name: 'color', path: 'vapor-color-inputs', ready: 'color-inputs-example', field: 'color-input-field', accessory: '[data-cy="color-picker-preview"]' },
 ]
 
@@ -20,30 +20,30 @@ for (const picker of pickers) {
     await input.click()
     await expect(input).toBeFocused()
     // A leaving popup can still be visible: assert its state and hit testing.
-    await expect(menu).toHaveAttribute('data-open', 'true')
+    await expect(menu).toHaveAttribute('data-state', 'open')
     await expect(menu).toHaveCSS('pointer-events', 'auto')
     // The click that focused it does not close it a moment later
     await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 150)))
-    await expect(menu).toHaveAttribute('data-open', 'true')
+    await expect(menu).toHaveAttribute('data-state', 'open')
 
     // A later click on the already focused input still toggles the picker.
     await input.click()
     await expect(menu).toHaveCount(0)
     await input.click()
-    await expect(menu).toHaveAttribute('data-open', 'true')
+    await expect(menu).toHaveAttribute('data-state', 'open')
     await page.keyboard.press('Escape')
     await expect(menu).toHaveCount(0)
 
     // The accessory toggles it too: one click opens, the next one closes
     const accessory = page.getByTestId(picker.field).locator(picker.accessory)
     await accessory.click()
-    await expect(menu).toHaveAttribute('data-open', 'true')
+    await expect(menu).toHaveAttribute('data-state', 'open')
     await expect(menu).toHaveCSS('pointer-events', 'auto')
     await accessory.click()
     await expect(menu).toHaveCount(0)
     // A click on the input closes the menu the accessory opened
     await accessory.click()
-    await expect(menu).toHaveAttribute('data-open', 'true')
+    await expect(menu).toHaveAttribute('data-state', 'open')
     await input.click()
     await expect(menu).toHaveCount(0)
     await input.evaluate(el => el.blur())
@@ -54,13 +54,13 @@ for (const picker of pickers) {
     const bounds = await input.boundingBox()
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
     await page.mouse.down()
-    await expect(menu).toHaveAttribute('data-open', 'true')
+    await expect(menu).toHaveAttribute('data-state', 'open')
     await expect(menu).toHaveCSS('pointer-events', 'auto')
     await page.mouse.up()
-    await expect(menu).toHaveAttribute('data-open', 'true')
+    await expect(menu).toHaveAttribute('data-state', 'open')
 
     if (picker.name === 'date') {
-      await menu.locator('.dp-day').filter({ has: page.locator('.dayNo').getByText('16', { exact: true }) }).click()
+      await menu.locator('[data-slot="day"]').filter({ has: page.locator('[data-slot="day-no"]').getByText('16', { exact: true }) }).click()
       await expect(page.getByTestId('date-value')).toHaveText('2026-06-16')
     } else if (picker.name === 'time') {
       await menu.getByText('Morning', { exact: true }).click()
@@ -127,7 +127,7 @@ for (const width of [390, 1100]) {
           await input.tap()
           await expect(floating).toBeVisible()
           const choice = picker.name === 'date'
-            ? floating.locator('.dp-day').filter({ has: page.locator('.dayNo').getByText('16', { exact: true }) })
+            ? floating.locator('[data-slot="day"]').filter({ has: page.locator('[data-slot="day-no"]').getByText('16', { exact: true }) })
             : floating.locator('[data-color="white"]')
           await choice.tap()
           await expect(floating).toHaveCount(0)

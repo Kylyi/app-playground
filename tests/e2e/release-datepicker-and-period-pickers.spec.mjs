@@ -53,11 +53,11 @@ for (const locale of ['cs-CZ', 'en-US']) {
     const next = picker.locator('[data-picker-next-month]')
     const label = picker.locator('[data-picker-months]')
     const year = picker.locator('[data-picker-years]')
-    const days = picker.locator('.date-picker-days:not([inert])')
+    const days = picker.locator('[data-slot="grid"]:not([inert])')
     const updates = page.getByTestId('period-updates')
     const periodMonth = page.getByTestId('period-month')
     // The VDOM owner feeds the picker events derived from its period
-    const eventDays = days.locator('.dp-day:has(.period-event) .dayNo')
+    const eventDays = days.locator('[data-slot="day"]:has(.period-event) [data-slot="day-no"]')
 
     // The chevrons were announced as "Previous Months" / "Předchozí Měsíce"
     await expect(previous).toHaveAccessibleName(labels.previousMonth)
@@ -69,7 +69,7 @@ for (const locale of ['cs-CZ', 'en-US']) {
     await expect(periodMonth).toHaveText('2026-06')
     await expect(label).toHaveText(monthLabel(labels.months[5]))
     await expect(year).toHaveValue('2026')
-    await expect(days.locator('.dp-day.is-selected.is-current .dayNo')).toHaveText(['15'])
+    await expect(days.locator('[data-slot="day"][data-selected]:not([data-outside]) [data-slot="day-no"]')).toHaveText(['15'])
     await expect(eventDays).toHaveText(['3', '16'])
 
     // The picker announces its initial period exactly once, and re-rendering
@@ -94,20 +94,20 @@ for (const locale of ['cs-CZ', 'en-US']) {
 
     await expect(label).toHaveText(monthLabel(labels.months[11]))
     await expect(year).toHaveValue('2025')
-    const december = days.locator('.dp-day.is-current .dayNo')
+    const december = days.locator('[data-slot="day"]:not([data-outside]) [data-slot="day-no"]')
     await expect(december).toHaveCount(31)
     await expect(december.first()).toHaveText('1')
     await expect(december.last()).toHaveText('31')
     // 15 June is not shown, so nothing in December may look selected
-    await expect(picker.locator('.dp-day.is-selected')).toHaveCount(0)
+    await expect(picker.locator('[data-slot="day"][data-selected]')).toHaveCount(0)
 
     await next.click()
     await expect(periodMonth).toHaveText('2026-01')
     await expect(updates).toHaveText(String(baseline + 7))
     await expect(label).toHaveText(monthLabel(labels.months[0]))
     await expect(year).toHaveValue('2026')
-    await expect(days.locator('.dp-day.is-current .dayNo')).toHaveCount(31)
-    await expect(picker.locator('.dp-day.is-selected')).toHaveCount(0)
+    await expect(days.locator('[data-slot="day"]:not([data-outside]) [data-slot="day-no"]')).toHaveCount(31)
+    await expect(picker.locator('[data-slot="day"][data-selected]')).toHaveCount(0)
 
     for (let idx = 0; idx < 5; idx++) {
       await next.click()
@@ -115,7 +115,7 @@ for (const locale of ['cs-CZ', 'en-US']) {
     await expect(periodMonth).toHaveText('2026-06')
     await expect(updates).toHaveText(String(baseline + 12))
     await expect(label).toHaveText(monthLabel(labels.months[5]))
-    await expect(days.locator('.dp-day.is-selected.is-current .dayNo')).toHaveText(['15'])
+    await expect(days.locator('[data-slot="day"][data-selected]:not([data-outside]) [data-slot="day-no"]')).toHaveText(['15'])
 
     // The year chevrons keep the month and emit once each
     await picker.locator('[data-picker-next]').click()
@@ -123,12 +123,12 @@ for (const locale of ['cs-CZ', 'en-US']) {
     await expect(updates).toHaveText(String(baseline + 13))
     await expect(label).toHaveText(monthLabel(labels.months[5]))
     await expect(year).toHaveValue('2027')
-    await expect(picker.locator('.dp-day.is-selected')).toHaveCount(0)
+    await expect(picker.locator('[data-slot="day"][data-selected]')).toHaveCount(0)
     await picker.locator('[data-picker-previous]').click()
     await expect(periodMonth).toHaveText('2026-06')
     await expect(updates).toHaveText(String(baseline + 14))
     await expect(year).toHaveValue('2026')
-    await expect(days.locator('.dp-day.is-selected.is-current .dayNo')).toHaveText(['15'])
+    await expect(days.locator('[data-slot="day"][data-selected]:not([data-outside]) [data-slot="day-no"]')).toHaveText(['15'])
   })
 }
 
@@ -138,7 +138,7 @@ test('DatePicker events and localized navigation render on the server', async ({
     const page = await context.newPage()
     await page.goto('/cs-CZ/vdom-date-picker-events')
     await expect(page.getByTestId('period-month')).toHaveText('2026-06')
-    await expect(page.getByTestId('date-picker').locator('.dp-day:has(.period-event) .dayNo')).toHaveText(['3', '16'])
+    await expect(page.getByTestId('date-picker').locator('[data-slot="day"]:has(.period-event) [data-slot="day-no"]')).toHaveText(['3', '16'])
     await expect(page.getByRole('link', { name: 'DatePicker · události z VDOM rodiče', exact: true }))
       .toHaveAttribute('href', '/cs-CZ/vdom-date-picker-events')
   } finally {
@@ -156,17 +156,17 @@ for (const locale of ['cs-CZ', 'en-US']) {
 
     await page.getByTestId('date-field').locator('input').click()
     const menu = page.locator('.menu')
-    await expect(menu).toHaveAttribute('data-open', 'true')
+    await expect(menu).toHaveAttribute('data-state', 'open')
 
     await expect(menu.locator('[data-picker-months]')).toHaveText(monthLabel(labels.months[5]))
     await expect(menu.locator('[data-picker-years]')).toHaveValue('2026')
-    await expect(menu.locator('.date-picker-weekdays > div')).toHaveText(labels.weekdays.map(monthLabel))
+    await expect(menu.locator('[data-slot="weekday"]')).toHaveText(labels.weekdays.map(monthLabel))
     await expect(menu.locator('.date-picker-controls').getByRole('button', { name: labels.today, exact: true }))
       .toBeVisible()
     // 1 June 2026 is a Monday, so it sits under the first weekday label
-    const june = menu.locator('.date-picker-days:not([inert]) .dp-day')
-    await expect(june.nth(0).locator('.dayNo')).toHaveText('1')
-    await expect(june.nth(0)).toHaveClass(/\bis-current\b/)
+    const june = menu.locator('[data-slot="grid"]:not([inert]) [data-slot="day"]')
+    await expect(june.nth(0).locator('[data-slot="day-no"]')).toHaveText('1')
+    await expect(june.nth(0)).not.toHaveAttribute('data-outside')
 
     await menu.getByRole('button', { name: labels.nextMonth, exact: true }).click()
     await expect(menu.locator('[data-picker-months]')).toHaveText(monthLabel(labels.months[6]))
@@ -360,7 +360,7 @@ test('typing a date in another month moves the open calendar to it', async ({ pa
   const date = page.getByTestId('date-field').locator('input')
   await date.click()
   const menu = page.locator('.menu')
-  await expect(menu).toHaveAttribute('data-open', 'true')
+  await expect(menu).toHaveAttribute('data-state', 'open')
   await menu.getByRole('button', { name: labels.previousMonth, exact: true }).click()
   await expect(menu.locator('[data-picker-months]')).toHaveText(monthLabel('květen'))
 
@@ -368,7 +368,7 @@ test('typing a date in another month moves the open calendar to it', async ({ pa
   await expect(page.getByTestId('date-value')).toHaveText('2027-09-21')
   await expect(menu.locator('[data-picker-months]')).toHaveText(monthLabel('září'))
   await expect(menu.locator('[data-picker-years]')).toHaveValue('2027')
-  await expect(menu.locator('.date-picker-days:not([inert]) .dp-day.is-selected.is-current .dayNo'))
+  await expect(menu.locator('[data-slot="grid"]:not([inert]) [data-slot="day"][data-selected]:not([data-outside]) [data-slot="day-no"]'))
     .toHaveText(['21'])
   await expect(date).toBeFocused()
 })

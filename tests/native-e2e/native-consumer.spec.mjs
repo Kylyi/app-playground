@@ -335,7 +335,7 @@ test.describe('native compact datetime', () => {
     await field.tap()
     const dialog = page.locator('.dialog__wrapper')
     await expect(dialog).toBeVisible()
-    await dialog.locator('.dp-day').filter({ has: page.locator('.dayNo').getByText('16', { exact: true }) }).tap()
+    await dialog.locator('[data-slot="day"]').filter({ has: page.locator('[data-slot="day-no"]').getByText('16', { exact: true }) }).tap()
     const inputs = dialog.locator('.time-picker input')
     await dialog.getByRole('button', { name: 'AM', exact: true }).tap()
     await inputs.first().fill('10')

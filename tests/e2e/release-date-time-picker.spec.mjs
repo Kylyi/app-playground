@@ -19,9 +19,9 @@ async function openPicker(page) {
     yearGrid: picker.locator('[data-picker-year-grid]'),
     monthGrid: picker.locator('[data-picker-month-grid]'),
     // Wait for a month change to finish: the leaving grid keeps its days
-    settled: () => expect(picker.locator('.date-picker-days')).toHaveCount(1),
-    day: dayOfMonth => picker.locator('.date-picker-days:not([inert]) .dp-day.is-current')
-      .filter({ has: page.locator('.dayNo').getByText(String(dayOfMonth), { exact: true }) }),
+    settled: () => expect(picker.locator('[data-slot="grid"]')).toHaveCount(1),
+    day: dayOfMonth => picker.locator('[data-slot="grid"]:not([inert]) [data-slot="day"]:not([data-outside])')
+      .filter({ has: page.locator('[data-slot="day-no"]').getByText(String(dayOfMonth), { exact: true }) }),
   }
 }
 
@@ -32,7 +32,7 @@ test('DatePicker swaps the year and month grids and commits only a picked day', 
   await expect(monthGrid).toBeVisible()
   await monthGrid.locator('[data-picker-month="0"]').click()
   await expect(monthGrid).toHaveCount(0)
-  await expect(picker.locator('.date-picker-calendar')).toBeVisible()
+  await expect(picker.locator('[data-slot="calendar"]')).toBeVisible()
   await expect(month).toHaveText(/leden/i)
   await settled()
 
@@ -50,7 +50,7 @@ test('DatePicker swaps the year and month grids and commits only a picked day', 
   await expect(monthGrid).toBeVisible()
   await monthGrid.locator('[data-picker-month="5"]').click()
   await expect(monthGrid).toHaveCount(0)
-  await expect(picker.locator('.date-picker-calendar')).toBeVisible()
+  await expect(picker.locator('[data-slot="calendar"]')).toBeVisible()
   await expect(month).toHaveText(/červen/i)
   await expect(year).toHaveValue('2027')
   await expect(value).toHaveText('2026-05-20')
@@ -74,7 +74,7 @@ test('DatePicker accepts a typed year without committing a day or a partial year
   await expect(yearGrid.locator('[data-picker-year="2035"]')).toHaveAttribute('aria-pressed', 'true')
   await year.press('Enter')
   await expect(yearGrid).toHaveCount(0)
-  await expect(picker.locator('.date-picker-calendar')).toBeVisible()
+  await expect(picker.locator('[data-slot="calendar"]')).toBeVisible()
   await expect(month).toHaveText(/květen/i)
   await expect(year).toHaveValue('2035')
   expect(await updates()).toBe(0)
@@ -123,8 +123,8 @@ test('DatePicker moves by years in the month grid and keeps array disabled days'
   // Dayjs values set after navigation still reach the day cell
   await settled()
   await page.getByRole('button', { name: 'Disable 2027-06-20', exact: true }).click()
-  await expect(day(20)).toHaveClass(/(?:^|\s)is-disabled(?:\s|$)/)
-  await expect(day(21)).not.toHaveClass(/(?:^|\s)is-disabled(?:\s|$)/)
+  await expect(day(20)).toHaveAttribute('data-disabled')
+  await expect(day(21)).not.toHaveAttribute('data-disabled')
   await day(20).dispatchEvent('click')
   await expect(value).toHaveText('2026-05-20')
   expect(await updates()).toBe(0)

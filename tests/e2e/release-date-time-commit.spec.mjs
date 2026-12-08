@@ -71,7 +71,7 @@ function clickOutside(page, name) {
 function choice(page, scope, name) {
   return name === 'time'
     ? scope.getByText('Morning', { exact: true })
-    : scope.locator('.dp-day.is-current').filter({ has: page.locator('.dayNo').getByText('16', { exact: true }) })
+    : scope.locator('[data-slot="day"]:not([data-outside])').filter({ has: page.locator('[data-slot="day-no"]').getByText('16', { exact: true }) })
 }
 
 // The `cell` variant shares the commit code of `emitOnBlur`, so only the
@@ -130,7 +130,7 @@ test.describe(`${BLUR.name} commit`, () => {
       const input = page.getByTestId(`commit-${name}`).locator('input')
       const value = page.getByTestId(`commit-${name}-value`)
       await input.click()
-      await expect(page.locator('.menu')).toHaveAttribute('data-open', 'true')
+      await expect(page.locator('.menu')).toHaveAttribute('data-state', 'open')
       await choice(page, page.locator('.menu'), name).click()
       await expect(input).not.toHaveValue(field.shown)
       await expect(value).toHaveText(field.original)
@@ -146,7 +146,7 @@ test.describe(`${BLUR.name} commit`, () => {
       const input = page.getByTestId(`commit-${name}`).locator('input')
       const value = page.getByTestId(`commit-${name}-value`)
       await input.click()
-      await expect(page.locator('.menu')).toHaveAttribute('data-open', 'true')
+      await expect(page.locator('.menu')).toHaveAttribute('data-state', 'open')
       await choice(page, page.locator('.menu'), name).click()
       await expect(input).not.toHaveValue(field.shown)
       await expect(value).toHaveText(field.original)
@@ -171,7 +171,7 @@ test.describe(`${BLUR.name} commit`, () => {
       await openCommit(page, BLUR.query)
       const input = page.getByTestId(`commit-${name}`).locator('input')
       await input.click()
-      await expect(page.locator('.menu')).toHaveAttribute('data-open', 'true')
+      await expect(page.locator('.menu')).toHaveAttribute('data-state', 'open')
       await input.press('Tab')
       await expect(input).not.toBeFocused()
       // The picker emits its hide once it has left: one menu remains, the next
@@ -192,7 +192,7 @@ test.describe(`${BLUR.name} commit`, () => {
       const input = page.getByTestId('commit-time').locator('input')
       await expect(input).toHaveValue('02:30')
       await input.click()
-      await expect(page.locator('.menu')).toHaveAttribute('data-open', 'true')
+      await expect(page.locator('.menu')).toHaveAttribute('data-state', 'open')
       if (close === 'Tab') {
         await input.press('Tab')
       } else {

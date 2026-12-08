@@ -195,7 +195,7 @@ test.describe('touch pick in the default commit mode', () => {
     await input.tap()
     const dialog = page.locator('.dialog__wrapper')
     await expect(dialog).toBeVisible()
-    await dialog.locator('.dp-day.is-current').filter({ has: page.locator('.dayNo').getByText('16', { exact: true }) }).tap()
+    await dialog.locator('[data-slot="day"]:not([data-outside])').filter({ has: page.locator('[data-slot="day-no"]').getByText('16', { exact: true }) }).tap()
     await expect(dialog).toHaveCount(0)
     await expect(page.getByTestId('edit-date-value')).toHaveText('2026-06-16')
     await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 100)))
@@ -210,7 +210,7 @@ test.describe('touch pick in the default commit mode', () => {
     await expect(dialog).toBeVisible()
     // Mounting and opening the picker emit nothing
     expect(await emittedValues(page, 'zone-date')).toEqual([])
-    await dialog.locator('.dp-day.is-current').filter({ has: page.locator('.dayNo').getByText('18', { exact: true }) }).tap()
+    await dialog.locator('[data-slot="day"]:not([data-outside])').filter({ has: page.locator('[data-slot="day-no"]').getByText('18', { exact: true }) }).tap()
     await page.mouse.click(5, 5)
     await expect(dialog).toHaveCount(0)
     await expect(input).toHaveValue('18.06.2026')
@@ -441,7 +441,7 @@ for (const { name, empty, shown } of CLEARABLE) {
     // A focused field stays focused, with its picker still open
     await input.click()
     await expect(input).toBeFocused()
-    await expect(page.locator('.menu')).toHaveAttribute('data-open', 'true')
+    await expect(page.locator('.menu')).toHaveAttribute('data-state', 'open')
     await clearButton(field).click()
     await expect(page.getByTestId(`edit-${name}-value`)).toHaveText(shown)
     await expect(input).toHaveValue(empty)

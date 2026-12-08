@@ -9,11 +9,11 @@ const DISPLAY = {
 }
 
 function selectedDay(scope) {
-  return scope.locator('.dp-day.is-selected .dayNo')
+  return scope.locator('[data-slot="day"][data-selected] [data-slot="day-no"]')
 }
 
 function day(scope, dayOfMonth) {
-  return scope.locator('.dp-day').filter({ has: scope.page().locator('.dayNo').getByText(dayOfMonth, { exact: true }) })
+  return scope.locator('[data-slot="day"]').filter({ has: scope.page().locator('[data-slot="day-no"]').getByText(dayOfMonth, { exact: true }) })
 }
 
 // #203: a `format` other than YYYY-MM-DD must be read back through its pattern
@@ -29,7 +29,7 @@ for (const locale of ['cs-CZ', 'en-US']) {
 
     await low.click()
     const menu = page.locator('.menu')
-    await expect(menu).toHaveAttribute('data-open', 'true')
+    await expect(menu).toHaveAttribute('data-state', 'open')
     await expect(selectedDay(menu)).toHaveText('10')
     await expect(menu.locator('button[data-picker-months]').first()).toHaveText(display.month)
     await expect(menu.locator('input[data-picker-years]')).toHaveValue('2026')
@@ -43,7 +43,7 @@ for (const locale of ['cs-CZ', 'en-US']) {
     await expect(page.getByTestId('format-low-value')).toHaveText('05.11.2026')
 
     await high.click()
-    await expect(menu).toHaveAttribute('data-open', 'true')
+    await expect(menu).toHaveAttribute('data-state', 'open')
     await expect(selectedDay(menu)).toHaveText('25')
     await page.keyboard.press('Escape')
     await expect(page.getByTestId('format-high-value')).toHaveText('25.03.2026')
@@ -154,7 +154,7 @@ function getMonthLabel({ year, month }) {
 }
 
 function todayCells(scope) {
-  return scope.locator('.dp-day.is-today .dayNo')
+  return scope.locator('[data-slot="day"][data-today] [data-slot="day-no"]')
 }
 
 test('DatePicker renders today and a stored instant in the server zone without JavaScript', async ({ browser, baseURL }) => {
@@ -167,7 +167,7 @@ test('DatePicker renders today and a stored instant in the server zone without J
     const picker = page.getByTestId('empty-picker')
     await expect(picker.locator('[data-picker-months]')).toHaveText(getMonthLabel(today))
     await expect(todayCells(picker)).toHaveText([today.day])
-    await expect(picker.locator('.dp-day.is-today')).toHaveClass(/(?:^|\s)is-current(?:\s|$)/)
+    await expect(picker.locator('[data-slot="day"][data-today]')).not.toHaveAttribute('data-outside')
     const instantDay = getCalendarDate(serverTimeZone, new Date('2026-06-15T23:30:00.000Z')).day
     await expect(selectedDay(page.getByTestId('runtime-utc-picker'))).toHaveText(instantDay)
   } finally {
@@ -191,7 +191,7 @@ test('DatePicker shows the browser\'s today after hydration without a mismatch',
     // Hydrated with the server's today and month, then moved to the browser's
     await expect(picker.locator('[data-picker-months]')).toHaveText(getMonthLabel(today))
     await expect(todayCells(picker)).toHaveText([today.day])
-    await expect(picker.locator('.dp-day.is-today')).toHaveClass(/(?:^|\s)is-current(?:\s|$)/)
+    await expect(picker.locator('[data-slot="day"][data-today]')).not.toHaveAttribute('data-outside')
     await expect(page.getByTestId('empty-picker-value')).toHaveText('empty')
 
     // "Today" selects the browser's calendar date
@@ -221,7 +221,7 @@ test('a UTC DatePicker marks the browser\'s today after hydration without a mism
     // the UTC month, and nowhere in the month otherwise
     const utcMonth = getCalendarDate('UTC')
     const todayShown = today.year === utcMonth.year && today.month === utcMonth.month
-    await expect(picker.locator('.dp-day.is-current.is-today .dayNo')).toHaveText(todayShown ? [today.day] : [])
+    await expect(picker.locator('[data-slot="day"]:not([data-outside])[data-today] [data-slot="day-no"]')).toHaveText(todayShown ? [today.day] : [])
     // Nothing else is marked: at most one today cell, in or out of the month
     await expect.poll(async () => {
       const days = await todayCells(picker).allTextContents()
@@ -252,9 +252,9 @@ function getInstantDays(timeZone) {
 async function expectInstantDays(page, days) {
   await expect(selectedDay(page.getByTestId('runtime-utc-picker'))).toHaveText(days.stored)
   const rules = page.getByTestId('instant-rules-picker')
-  await expect(rules.locator('.dp-day:has(.instant-event) .dayNo')).toHaveText([days.event])
-  await expect(rules.locator('.dp-day.is-disabled .dayNo')).toHaveText([days.disabled])
-  await expect(page.getByTestId('instant-allowed-picker').locator('.dp-day:not(.is-disabled) .dayNo'))
+  await expect(rules.locator('[data-slot="day"]:has(.instant-event) [data-slot="day-no"]')).toHaveText([days.event])
+  await expect(rules.locator('[data-slot="day"][data-disabled] [data-slot="day-no"]')).toHaveText([days.disabled])
+  await expect(page.getByTestId('instant-allowed-picker').locator('[data-slot="day"]:not([data-disabled]) [data-slot="day-no"]'))
     .toHaveText([days.allowed])
 }
 

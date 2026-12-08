@@ -55,7 +55,7 @@ async function expectLocale(page, expected) {
   await expect.poll(async () => normalized(await inputOf(page, 'release-locale-number').inputValue())).toBe(expected.number)
   await expect.poll(async () => normalized(await inputOf(page, 'release-locale-currency').inputValue())).toBe(expected.currency)
   await expect(page.locator('.currency-input__symbol').first()).toHaveText(expected.symbol)
-  await expect(page.getByTestId('release-locale-picker').locator('.date-picker-weekdays > div').first())
+  await expect(page.getByTestId('release-locale-picker').locator('[data-slot="weekday"]').first())
     .toHaveText(expected.weekday)
 }
 
