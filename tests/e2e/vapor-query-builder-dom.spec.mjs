@@ -67,9 +67,16 @@ test('inline first condition opens its editor and touch cancellation clears a dr
       clientX: rect.x + 5,
       clientY: rect.y + 5,
     }))
+    // The drag (and its floating copy) starts once the pointer travels 3 px
+    document.dispatchEvent(new PointerEvent('pointermove', {
+      pointerId: 1,
+      pointerType: 'touch',
+      clientX: rect.x + 5,
+      clientY: rect.y + 15,
+    }))
   })
   await expect(page.locator('body > .qb-item')).toHaveCount(1)
-  await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, pointerType: 'touch' })))
+  await page.evaluate(() => document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, pointerType: 'touch' })))
   await expect(page.locator('body > .qb-item')).toHaveCount(0)
   await expect(page.getByTestId('query-order')).toHaveText('Alpha,Beta,Gamma')
 })
@@ -84,8 +91,8 @@ test('QueryBuilder commits the last target when released before the next frame',
     const source = handle.getBoundingClientRect()
     const target = rows[rows.length - 1].getBoundingClientRect()
     handle.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, bubbles: true, cancelable: true, clientX: source.x + 5, clientY: source.y + 5 }))
-    window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: target.x + target.width / 2, clientY: target.bottom - 4 }))
-    window.dispatchEvent(new PointerEvent('pointerup', {
+    document.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: target.x + target.width / 2, clientY: target.bottom - 4 }))
+    document.dispatchEvent(new PointerEvent('pointerup', {
       pointerId: 1,
       clientX: target.x + target.width / 2,
       clientY: target.bottom - 4,
@@ -95,18 +102,25 @@ test('QueryBuilder commits the last target when released before the next frame',
   await expect(page.locator('body > .qb-item')).toHaveCount(0)
 })
 
-test('QueryBuilder autoscrolls both axes through Dragdoll and stops on cancellation', async ({ page }) => {
+test('QueryBuilder autoscrolls both axes while dragging and stops on cancellation', async ({ page }) => {
   await page.goto('/vapor-query-builder-dom?small=true')
   await expect(page.getByTestId('query-builder-dom')).toHaveAttribute('data-ready', 'true')
   await page.getByRole('button', { name: 'Toggle scroll viewport' }).click()
   const scroller = page.locator('.scroll-preview .query-builder')
   await scroller.evaluate(el => {
+    // Count the auto-scroll's writes (it sets scrollTop and scrollLeft)
     window.queryScrollCalls = 0
-    const scrollTo = el.scrollTo
-    el.scrollTo = function (...args) {
-      window.queryScrollCalls++
-
-      return scrollTo.apply(this, args)
+    for (const property of ['scrollTop', 'scrollLeft']) {
+      const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, property)
+      Object.defineProperty(el, property, {
+        get() {
+          return descriptor.get.call(this)
+        },
+        set(value) {
+          window.queryScrollCalls++
+          descriptor.set.call(this, value)
+        },
+      })
     }
   })
   const source = await scroller.locator('.query-builder-move-handler').first().boundingBox()

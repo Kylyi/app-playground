@@ -16,15 +16,15 @@ function pageBox(page) {
 }
 
 // A held mouse button keeps reporting moves outside the viewport; synthetic
-// window events reproduce that, which page.mouse cannot.
+// document events (where the drag listens) reproduce that, which page.mouse cannot.
 async function dragHandle(handle, { dx, dy }) {
   await handle.evaluate((el, delta) => {
     const rect = el.getBoundingClientRect()
     const start = { clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2 }
     const end = { clientX: start.clientX + delta.dx, clientY: start.clientY + delta.dy, pointerId: 1 }
     el.dispatchEvent(new PointerEvent('pointerdown', { ...start, bubbles: true, button: 0, pointerId: 1 }))
-    window.dispatchEvent(new PointerEvent('pointermove', end))
-    window.dispatchEvent(new PointerEvent('pointerup', end))
+    document.dispatchEvent(new PointerEvent('pointermove', end))
+    document.dispatchEvent(new PointerEvent('pointerup', end))
   }, { dx, dy })
 }
 

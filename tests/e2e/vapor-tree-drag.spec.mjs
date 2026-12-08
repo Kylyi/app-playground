@@ -259,3 +259,31 @@ test('Tree rejects restricted sources and placements, then allows a valid drop',
   await expect(page.getByRole('link', { name: 'Tree · omezení drag a drop', exact: true }))
     .toHaveAttribute('href', '/cs-CZ/vapor-tree-drag?mode=restricted')
 })
+
+test('a drag inside a native modal dialog shows its floating copy above the dialog', async ({ page }) => {
+  await page.goto('/cs-CZ/vapor-tree-drag?mode=place')
+  await expect(page.getByTestId('tree-drag')).toHaveAttribute('data-ready', 'true')
+  // A modal dialog makes everything outside it inert and paints over it; a copy appended to the body
+  // would be covered. Move the example into one (the drag bindings stay on its elements).
+  await page.getByTestId('tree-drag').evaluate(section => {
+    const dialog = document.createElement('dialog')
+    dialog.dataset.testid = 'tree-modal'
+    dialog.style.width = '640px'
+    document.body.append(dialog)
+    dialog.append(section)
+    dialog.showModal()
+  })
+  const node = id => page.locator(`[data-testid="tree-modal"] .tree-node[data-id="${id}"]`)
+  const from = await node('node-1').boundingBox()
+  const to = await node('node-3').boundingBox()
+  await page.mouse.move(from.x + 70, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(to.x + 100, to.y + to.height - 3, { steps: 12 })
+  const copy = page.locator('[data-drag-preview]')
+  await expect(copy).toBeVisible()
+  // In the top layer, opened after the dialog, so it paints above it
+  expect(await copy.evaluate(el => el.matches(':popover-open'))).toBe(true)
+  await page.mouse.up()
+  await expect(copy).toHaveCount(0)
+  await expect(page.getByTestId('tree-order')).toHaveText('node-2,node-3,node-1')
+})

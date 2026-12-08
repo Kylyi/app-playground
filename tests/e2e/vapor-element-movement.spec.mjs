@@ -47,10 +47,10 @@ test('release before RAF applies the latest move and resize coordinates', async 
       const rect = el.getBoundingClientRect()
       const point = { clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2 }
       el.dispatchEvent(new PointerEvent('pointerdown', { ...point, bubbles: true, button: 0, pointerId: 1 }))
-      // All events happen in one task, before the browser can run a frame.
-      window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: point.clientX + 20, clientY: point.clientY + 10 }))
-      window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: point.clientX + 60, clientY: point.clientY + 40 }))
-      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: point.clientX + 60, clientY: point.clientY + 40 }))
+      // All events happen in one task, before the browser can run a frame (the drag listens on the document).
+      document.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: point.clientX + 20, clientY: point.clientY + 10 }))
+      document.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: point.clientX + 60, clientY: point.clientY + 40 }))
+      document.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: point.clientX + 60, clientY: point.clientY + 40 }))
     })
     await expect.poll(async () => JSON.parse(await page.getByTestId('dimensions').textContent()))
       .toEqual(selector.includes('move-handle')

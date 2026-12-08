@@ -26,6 +26,8 @@ test('hierarchical QueryBuilder remains responsive during repeated drag movement
   const target = await page.locator('.qb-item[data-path="0.children.4"]').boundingBox()
   await page.mouse.move(source.x + 5, source.y + 5)
   await page.mouse.down()
+  // The drag (and its floating copy) starts once the pointer travels 3 px
+  await page.mouse.move(source.x + 5, source.y + 15, { steps: 2 })
   await expect(page.locator('body > .qb-item')).toHaveCount(1)
 
   await page.evaluate(() => {

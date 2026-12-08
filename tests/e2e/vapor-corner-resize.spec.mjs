@@ -16,9 +16,9 @@ test('CornerResize preserves stepping, inversion and limits and cancels on unmou
       const point = { clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2 }
       el.dispatchEvent(new PointerEvent('pointerdown', { ...point, pointerId: 1, bubbles: true }))
       const end = { clientX: point.clientX + dx, clientY: point.clientY + dy, pointerId: 1 }
-      window.dispatchEvent(new PointerEvent('pointermove', end))
+      document.dispatchEvent(new PointerEvent('pointermove', end))
       // Release in the same task, before the sampled frame.
-      window.dispatchEvent(new PointerEvent('pointerup', end))
+      document.dispatchEvent(new PointerEvent('pointerup', end))
     }, { dx, dy })
     await expect.poll(async () => (await values())[corner]).toBe(expected)
   }

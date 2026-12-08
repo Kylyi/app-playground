@@ -183,6 +183,64 @@ test('Pivot configuration discards a closed draft and commits an applied one', a
   await expect(fieldCheckbox(menu, 'group')).toHaveAttribute('aria-checked', 'false')
 })
 
+// The menu animates in: the entry takes the pointer only once it settled under it
+async function waitHittable(entry) {
+  await expect.poll(() => entry.evaluate(el => {
+    const box = el.getBoundingClientRect()
+
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+  })).toBe(true)
+}
+
+async function dragEntry(page, entry, target, { y = 'middle' } = {}) {
+  await waitHittable(entry)
+  const from = await entry.boundingBox()
+  const to = await target.boundingBox()
+  const toY = y === 'top' ? to.y + 4 : y === 'bottom' ? to.y + to.height - 2 : to.y + to.height / 2
+  // On the label: a press on the checkbox or a button keeps its own meaning
+  const fromX = from.x + from.width / 2
+  await page.mouse.move(fromX, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(fromX + 8, from.y + from.height / 2, { steps: 3 })
+  await page.mouse.move(to.x + 20, toY, { steps: 8 })
+  await expect(page.locator('[data-drag-preview]')).toBeVisible()
+  await page.mouse.up()
+  await expect(page.locator('[data-drag-preview]')).toHaveCount(0)
+}
+
+test('Pivot configuration drags fields between lists and reorders them', async ({ page }) => {
+  await openPage(page)
+  const menu = await openConfiguration(page)
+
+  // A field from the field list is added where it lands and stays in the field list
+  await dragEntry(page, menu.locator('.section-content[data-role="all"] [data-field="group"]'), roleFields(menu, 'row').first(), { y: 'bottom' })
+  await expect(roleFields(menu, 'row')).toHaveText(['name', 'group'])
+  await expect(roleFields(menu, 'all')).toHaveText(['id', 'name', 'group', 'value'])
+
+  // Reorder within a list
+  await dragEntry(page, roleFields(menu, 'row').nth(1), roleFields(menu, 'row').first(), { y: 'top' })
+  await expect(roleFields(menu, 'row')).toHaveText(['group', 'name'])
+
+  // Move to another list (an empty one takes drops too)
+  // (its top: the menu scrolls the rest of the list out of view)
+  await dragEntry(page, roleFields(menu, 'row').first(), menu.locator('.section-content[data-role="filter"]'), { y: 'top' })
+  await expect(roleFields(menu, 'row')).toHaveText(['name'])
+  await expect(roleFields(menu, 'filter')).toHaveText(['group'])
+
+  // Escape cancels a drag and leaves the menu open
+  const entry = roleFields(menu, 'filter').first()
+  await waitHittable(entry)
+  const box = await entry.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2, box.y + 80, { steps: 5 })
+  await expect(page.locator('[data-drag-preview]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  await expect(menu).toBeVisible()
+  await expect(roleFields(menu, 'filter')).toHaveText(['group'])
+})
+
 test('Pivot collapse buttons toggle child rows on both sides without clicking the row', async ({ page }) => {
   await openPage(page, '?grouped=true')
   const rows = page.locator('.pivot-content__rows')

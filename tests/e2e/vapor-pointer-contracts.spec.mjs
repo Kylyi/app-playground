@@ -14,7 +14,7 @@ test('pen and touch pointer cancellation releases movement and resize ownership'
         const box = el.getBoundingClientRect()
         const point = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 }
         el.dispatchEvent(new PointerEvent('pointerdown', { ...point, ...pointer }))
-        window.dispatchEvent(new PointerEvent('pointermove', {
+        document.dispatchEvent(new PointerEvent('pointermove', {
           ...pointer,
           clientX: point.clientX + 60,
           clientY: point.clientY + 40,
@@ -24,7 +24,7 @@ test('pen and touch pointer cancellation releases movement and resize ownership'
       const field = selector.includes('move-handle') ? 'x' : 'w'
       await expect.poll(async () => JSON.parse(await page.getByTestId('dimensions').textContent())[field])
         .toBeGreaterThan(before[field] + 40)
-      await page.evaluate(pointer => window.dispatchEvent(new PointerEvent('pointercancel', pointer)), {
+      await page.evaluate(pointer => document.dispatchEvent(new PointerEvent('pointercancel', pointer)), {
         pointerType,
         pointerId,
         bubbles: true,
@@ -34,7 +34,7 @@ test('pen and touch pointer cancellation releases movement and resize ownership'
       // The sensor tracks this pointer id only, so the follow-up move uses the
       // same id and gets a few frames to be sampled
       await page.evaluate(async pointer => {
-        window.dispatchEvent(new PointerEvent('pointermove', { ...pointer, clientX: 50, clientY: 50 }))
+        document.dispatchEvent(new PointerEvent('pointermove', { ...pointer, clientX: 50, clientY: 50 }))
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       }, { pointerType, pointerId, buttons: 1, bubbles: true })
       await expect(page.getByTestId('dimensions')).toHaveText(stopped)
