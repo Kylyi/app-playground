@@ -1,7 +1,7 @@
 <script setup lang="ts" vapor>
 const ready = ref(false)
 const pickerValue = ref<Datetime | undefined>('2026-05-20')
-const pickerDisabledDays = ref<Dayjs[]>([])
+const pickerDisabledDays = ref<DateValue[]>([])
 const updates = ref(0)
 
 function showPicker(value?: Datetime) {

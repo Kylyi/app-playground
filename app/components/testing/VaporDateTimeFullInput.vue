@@ -16,8 +16,8 @@ const input = useTemplateRef<{
   clear: () => void
 }>('input')
 const shownValue = computed(() => isNil(value.value) ? 'empty' : $date(value.value).utc().format('YYYY-MM-DDTHH:mm[Z]'))
-const disabledDays = (date: Dayjs) => date.date() === 17
-const allowedDays = (date: Dayjs) => date.date() !== 18
+const disabledDays = (date: DateValue) => date.date() === 17
+const allowedDays = (date: DateValue) => date.date() !== 18
 
 onMounted(() => ready.value = true)
 </script>
