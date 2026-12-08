@@ -1259,12 +1259,14 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
     (`[data-slot="heading"]`), a `titleElement` gets `[data-slot="title"]`.
   - CrudBtnArchive and CrudBtnDelete render their button in MenuConfirmation's
     `#trigger` slot, so it carries `aria-haspopup` / `aria-expanded`. Each is now one root
-    (the confirmation), not a button plus a menu. CrudBtnDelete's `menuProps.ui` merges
+    (the confirmation), not a button plus a menu, so an attribute passed to them reaches
+    the MenuConfirmation instead of being dropped. CrudBtnDelete's `menuProps.ui` merges
     over its `h-auto` panel.
   - Accessibility: the Form's errors are an error summary (`role="alert"`) that the
-    `<form>` names in `aria-describedby` while it shows (an `aria-describedby` passed to
-    the Form replaces it); after a submit, the first `[aria-invalid="true"]` field takes
-    the focus unless the focus is already in one; `aria-busy` while loading. Pass
+    `<form>` names in `aria-describedby` while it shows (not with an `#errors` slot; an
+    `aria-describedby` passed to the Form replaces it); after every submit, the first
+    `[aria-invalid="true"]` field takes the focus unless the focus is already in one
+    (there is no opt-out; a field left invalid from earlier takes it too); `aria-busy` while loading. Pass
     `aria-label` / `aria-labelledby` to a Form to make it a form landmark. Section has a
     new `fieldset` prop: a `<fieldset>` whose `<legend>` holds the title, so the title
     names the group of fields; `aria-busy` while loading. The CrudEditBtn transition uses
