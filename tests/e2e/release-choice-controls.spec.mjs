@@ -4,7 +4,6 @@ import { assertRendererDiagnostics, createObservedContext } from './renderer-dia
 assertRendererDiagnostics(test)
 
 const PAGE = '/cs-CZ/release-choice-controls'
-const CHECKED = /(?:^|\s)is-checked(?:\s|$)/
 
 async function open(page) {
   await page.goto(PAGE)
@@ -43,18 +42,18 @@ test('a binary Toggle flips unchecked -> checked -> unchecked by click and moves
   await open(page)
   const toggle = page.getByTestId('choice-toggle-binary')
   const state = page.getByTestId('choice-toggle-state')
-  const track = toggle.locator('.toggle')
-  const bullet = toggle.locator('.bullet')
+  const track = toggle.locator('[data-slot="track"]')
+  const bullet = toggle.locator('[data-slot="bullet"]')
 
   await expect(toggle).toHaveAttribute('role', 'switch')
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
-  await expect(toggle).toHaveClass(/(?:^|\s)is-unchecked(?:\s|$)/)
+  await expect(toggle).toHaveAttribute('data-state', 'unchecked')
   const uncheckedX = (await bullet.boundingBox()).x
 
   await toggle.click()
   await expect(state).toHaveText('true:1')
   await expect(toggle).toHaveAttribute('aria-checked', 'true')
-  await expect(toggle).toHaveClass(CHECKED)
+  await expect(toggle).toHaveAttribute('data-state', 'checked')
   await expect(toggle).toHaveAttribute('role', 'switch')
 
   // The bullet slides to the other end and stays inside the track
@@ -68,7 +67,7 @@ test('a binary Toggle flips unchecked -> checked -> unchecked by click and moves
   await toggle.click()
   await expect(state).toHaveText('false:2')
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
-  await expect(toggle).toHaveClass(/(?:^|\s)is-unchecked(?:\s|$)/)
+  await expect(toggle).toHaveAttribute('data-state', 'unchecked')
   await expect.poll(async () => (await bullet.boundingBox()).x).toBe(uncheckedX)
 })
 
@@ -110,12 +109,12 @@ test('a readonly Toggle ignores click and keys; a disabled one is not focusable 
   await page.keyboard.press('Enter')
   await expect(locked).toHaveText('false:false:0')
   await expect(readonly).toHaveAttribute('aria-checked', 'false')
-  await expect(readonly).toHaveClass(/(?:^|\s)is-unchecked(?:\s|$)/)
+  await expect(readonly).toHaveAttribute('data-state', 'unchecked')
 
   const disabled = page.getByTestId('choice-toggle-disabled')
   await expect(disabled).toHaveAttribute('aria-disabled', 'true')
   await expect(disabled).toHaveAttribute('tabindex', '-1')
-  await expect(disabled.locator('.toggle-focus-helper')).toHaveCount(0)
+  await expect(disabled.locator('[data-slot="hover"]')).toHaveCount(0)
   // aria-disabled fails Playwright's actionability check, so force the real pointer click
   await disabled.click({ force: true })
   await disabled.evaluate(el => el.click())
@@ -206,15 +205,15 @@ test('clicking a Radio moves the checked state and hidden input from the previou
   const first = page.getByTestId('choice-radio-first')
   const second = page.getByTestId('choice-radio-second')
 
-  await expect(first).toHaveClass(CHECKED)
+  await expect(first).toHaveAttribute('data-state', 'checked')
   await expect(first.locator('input')).toBeChecked()
-  await expect(second).not.toHaveClass(CHECKED)
+  await expect(second).not.toHaveAttribute('data-state', 'checked')
 
   await second.click()
   await expect(page.getByTestId('choice-radio-state')).toHaveText('second:1')
-  await expect(second).toHaveClass(CHECKED)
+  await expect(second).toHaveAttribute('data-state', 'checked')
   await expect(second.locator('input')).toBeChecked()
-  await expect(first).not.toHaveClass(CHECKED)
+  await expect(first).not.toHaveAttribute('data-state', 'checked')
   await expect(first.locator('input')).not.toBeChecked()
 })
 
@@ -233,16 +232,89 @@ test('Space and Enter select a focused Radio with exactly one update', async ({ 
 
   await page.keyboard.press('Space')
   await expect(state).toHaveText('second:1')
-  await expect(second).toHaveClass(CHECKED)
-  await expect(first).not.toHaveClass(CHECKED)
+  await expect(second).toHaveAttribute('data-state', 'checked')
+  await expect(first).not.toHaveAttribute('data-state', 'checked')
   expect(await scrollY(page)).toBe(0)
 
   await page.keyboard.press('Shift+Tab')
   await expect(first).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(state).toHaveText('first:2')
-  await expect(first).toHaveClass(CHECKED)
+  await expect(first).toHaveAttribute('data-state', 'checked')
   await expect(first.locator('input')).toBeChecked()
+})
+
+test('a RadioGroup is one Tab stop; arrow keys move and select, skipping disabled radios and wrapping', async ({ page }) => {
+  await open(page)
+  const group = page.getByRole('radiogroup', { name: 'Plan', exact: true })
+  const radio = name => group.getByRole('radio', { name, exact: true })
+  const state = page.getByTestId('choice-radio-group-state')
+
+  await expect(group).toHaveAttribute('aria-orientation', 'horizontal')
+  await expect(group.getByRole('radio')).toHaveCount(4)
+  // Nothing selected: the first enabled radio is the Tab stop, the rest are out of the Tab order
+  await expect(radio('Basic')).toHaveAttribute('tabindex', '0')
+  await expect(radio('Pro')).toHaveAttribute('tabindex', '-1')
+  await expect(radio('Skipped')).toHaveAttribute('tabindex', '-1')
+
+  await button(page, 'Before group').focus()
+  await page.keyboard.press('Tab')
+  await expect(radio('Basic')).toBeFocused()
+  await expect(state).toHaveText('none:0')
+
+  // An arrow selects the next enabled radio: the disabled one is skipped, and the page doesn't scroll
+  const scrolled = await scrollY(page)
+  await page.keyboard.press('ArrowRight')
+  await expect(radio('Pro')).toBeFocused()
+  await expect(state).toHaveText('pro:1')
+  await expect(radio('Pro')).toHaveAttribute('aria-checked', 'true')
+  await expect(radio('Pro')).toHaveAttribute('tabindex', '0')
+  await expect(radio('Basic')).toHaveAttribute('tabindex', '-1')
+  expect(await scrollY(page)).toBe(scrolled)
+
+  await page.keyboard.press('ArrowDown')
+  await expect(radio('Team')).toBeFocused()
+  await expect(state).toHaveText('team:2')
+  // Past the last one it wraps to the first
+  await page.keyboard.press('ArrowRight')
+  await expect(radio('Basic')).toBeFocused()
+  await expect(state).toHaveText('basic:3')
+  await page.keyboard.press('ArrowLeft')
+  await expect(radio('Team')).toBeFocused()
+  await page.keyboard.press('Home')
+  await expect(radio('Basic')).toBeFocused()
+  await expect(state).toHaveText('basic:5')
+
+  // The selected radio is the only Tab stop: Tab leaves the group, Shift+Tab comes back to it
+  await page.keyboard.press('Tab')
+  await expect(button(page, 'After group')).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(radio('Basic')).toBeFocused()
+
+  // The hidden inputs share the group's generated name, so a native form submits one value
+  const names = await group.locator('input[type="radio"]').evaluateAll(inputs => [...new Set(inputs.map(input => input.name))])
+  expect(names).toHaveLength(1)
+  expect(names[0]).not.toBe('')
+  await expect(radio('Basic').locator('input')).toBeChecked()
+})
+
+test('arrow keys move between standalone Radios of the same name and select them', async ({ page }) => {
+  await open(page)
+  const first = page.getByTestId('choice-radio-first')
+  const second = page.getByTestId('choice-radio-second')
+  const state = page.getByTestId('choice-radio-state')
+
+  await expect(first).toHaveAttribute('role', 'radio')
+  await expect(first).toHaveAttribute('aria-checked', 'true')
+  await first.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(second).toBeFocused()
+  await expect(state).toHaveText('second:1')
+  await expect(second).toHaveAttribute('aria-checked', 'true')
+  // The disabled radio of the same name is skipped
+  await page.keyboard.press('ArrowDown')
+  await expect(first).toBeFocused()
+  await expect(state).toHaveText('first:2')
 })
 
 test('a disabled Radio cannot be selected, does not check its input and is skipped by Tab', async ({ page }) => {
@@ -256,9 +328,9 @@ test('a disabled Radio cannot be selected, does not check its input and is skipp
 
   // The label's default action would check the hidden input natively
   await disabled.click({ force: true })
-  await disabled.locator('.radio-label').click({ force: true })
+  await disabled.locator('[data-slot="label"]').click({ force: true })
   await expect(state).toHaveText('first:0')
-  await expect(disabled).not.toHaveClass(CHECKED)
+  await expect(disabled).not.toHaveAttribute('data-state', 'checked')
   await expect(disabled.locator('input')).not.toBeChecked()
   await expect(first.locator('input')).toBeChecked()
 
@@ -280,11 +352,11 @@ async function expectInitialState(page) {
   const binary = page.getByTestId('choice-toggle-binary')
   await expect(binary).toHaveAttribute('role', 'switch')
   await expect(binary).toHaveAttribute('aria-checked', 'false')
-  await expect(binary).toHaveClass(/(?:^|\s)is-unchecked(?:\s|$)/)
+  await expect(binary).toHaveAttribute('data-state', 'unchecked')
   const string = page.getByTestId('choice-toggle-string')
   await expect(string).toHaveAttribute('role', 'switch')
   await expect(string).toHaveAttribute('aria-checked', 'true')
-  await expect(string).toHaveClass(CHECKED)
+  await expect(string).toHaveAttribute('data-state', 'checked')
   await expect(page.getByTestId('choice-toggle-readonly')).toHaveAttribute('aria-readonly', 'true')
   await expect(page.getByTestId('choice-toggle-disabled')).toHaveAttribute('aria-disabled', 'true')
   await expect(page.getByTestId('choice-toggle-disabled')).toHaveAttribute('tabindex', '-1')
@@ -303,12 +375,12 @@ async function expectInitialState(page) {
   await expect(disabledCheckbox.locator('input')).toBeDisabled()
 
   const first = page.getByTestId('choice-radio-first')
-  await expect(first).toHaveClass(CHECKED)
+  await expect(first).toHaveAttribute('data-state', 'checked')
   await expect(first.locator('input')).toBeChecked()
-  await expect(page.getByTestId('choice-radio-second')).not.toHaveClass(CHECKED)
+  await expect(page.getByTestId('choice-radio-second')).not.toHaveAttribute('data-state', 'checked')
   await expect(page.getByTestId('choice-radio-second').locator('input')).not.toBeChecked()
   const disabledRadio = page.getByTestId('choice-radio-disabled')
-  await expect(disabledRadio).toHaveClass(/(?:^|\s)is-disabled(?:\s|$)/)
+  await expect(disabledRadio).toHaveAttribute('data-disabled')
   await expect(disabledRadio).toHaveAttribute('aria-disabled', 'true')
   await expect(disabledRadio.locator('input')).toBeDisabled()
 }

@@ -33,7 +33,7 @@ test('Collapse animates content resize, enforces its cap and releases measuremen
   await page.getByRole('button', { name: 'Cap collapse height', exact: true }).click()
   await expect.poll(height).toBe(80 + frame.outside)
   await page.getByRole('button', { name: 'Toggle height calculation', exact: true }).click()
-  await expect(content).not.toHaveClass(/(?:^|\s)auto-adjust-height(?:\s|$)/)
+  await expect(content).not.toHaveAttribute('data-auto-height')
   expect(await content.evaluate(el => el.style.height)).toBe('')
   await page.getByRole('button', { name: 'Toggle height calculation', exact: true }).click()
   await expect.poll(height).toBe(80 + frame.outside)

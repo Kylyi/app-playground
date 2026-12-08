@@ -68,7 +68,7 @@ test('a default Collapse animates its height open instead of jumping after the f
   const intermediate = samples.filter(value => value > 2 && value < full - 2)
   expect(intermediate.length, `samples: ${samples.join(', ')}`).toBeGreaterThan(2)
   await expect.poll(height).toBe(full)
-  await expect(content).not.toHaveClass(/(?:^|\s)in-transition(?:\s|$)/)
+  await expect(content).not.toHaveAttribute('data-transitioning')
   expect(await content.evaluate(el => el.style.height)).toBe('')
 })
 
@@ -81,7 +81,7 @@ test('a noTransition Collapse opens at its content height and follows later grow
   await expect(root).toHaveAttribute('data-state', 'open')
   await expect(page.getByTestId('choice-collapse-instant-content')).toBeVisible()
   await expect.poll(height).toBe(60 + frame)
-  await expect(content).not.toHaveClass(/(?:^|\s)in-transition(?:\s|$)/)
+  await expect(content).not.toHaveAttribute('data-transitioning')
 
   await page.getByRole('button', { name: 'Grow instant collapse content', exact: true }).click()
   await expect.poll(height).toBe(150 + frame)
@@ -102,7 +102,7 @@ test('contentHeight holds after the open transition and when the Collapse starts
   const fixed = parts(page, 'choice-collapse-fixed')
   await fixed.header.click()
   await expect(fixed.root).toHaveAttribute('data-state', 'open')
-  await expect(fixed.content).not.toHaveClass(/(?:^|\s)in-transition(?:\s|$)/)
+  await expect(fixed.content).not.toHaveAttribute('data-transitioning')
   await expect.poll(fixed.height).toBe(full)
   // Still pinned once every transition has ended and its callbacks have run
   await expect.poll(() => fixed.content.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
@@ -113,7 +113,7 @@ test('contentHeight holds after the open transition and when the Collapse starts
   await fixed.header.click()
   await expect(fixed.content).not.toBeVisible()
   await fixed.header.click()
-  await expect(fixed.content).not.toHaveClass(/(?:^|\s)in-transition(?:\s|$)/)
+  await expect(fixed.content).not.toHaveAttribute('data-transitioning')
   await expect.poll(fixed.height).toBe(full)
 })
 

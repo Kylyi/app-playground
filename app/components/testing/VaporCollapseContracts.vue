@@ -86,7 +86,7 @@ onMounted(() => ready.value = true)
       :max-content-height="maximum"
       :no-height-calculation="!calculate"
       :before-show-fnc="beforeShow"
-      :ui="{ contentInnerStyle: () => ({ padding: '0px' }) }"
+      :ui="{ contentInner: 'p-0' }"
       data-testid="consumer-collapse"
       @update:model-value="changes++"
     >

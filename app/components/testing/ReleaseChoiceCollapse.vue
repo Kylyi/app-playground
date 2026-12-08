@@ -26,7 +26,7 @@ function settleGuardedOpening(value: void | false) {
   guardedPending.value = false
 }
 
-const flushInner = { contentInnerStyle: () => ({ padding: '0px' }) }
+const flushInner = { contentInner: 'p-0' }
 
 onMounted(() => ready.value = true)
 </script>

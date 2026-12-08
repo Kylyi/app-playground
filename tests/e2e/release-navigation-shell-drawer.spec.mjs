@@ -14,11 +14,11 @@ test('a transition inside the drawer does not repeat its show/hide emits', async
   const collapse = page.getByTestId('release-shell-drawer-collapse')
   await expect(emits).toHaveText('')
 
-  // Count the chevron's own transform transitions, so the check is not vacuous
+  // Count the chevron's own rotation transitions (Tailwind 4 rotates with `rotate`), so the check is not vacuous
   const childTransitions = await collapse.evaluate(element => {
     window.__childTransitionEnds = 0
     element.addEventListener('transitionend', event => {
-      if (event.target !== element.closest('.drawer') && event.propertyName === 'transform') {
+      if (event.target !== element.closest('.drawer') && ['transform', 'rotate'].includes(event.propertyName)) {
         window.__childTransitionEnds++
       }
     })

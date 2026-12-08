@@ -19,6 +19,9 @@ const checkboxItems = ref<string[]>(['alpha'])
 const radioValue = ref('first')
 const radioChanges = ref(0)
 
+const groupValue = ref<string>()
+const groupChanges = ref(0)
+
 onMounted(() => ready.value = true)
 </script>
 
@@ -192,6 +195,50 @@ onMounted(() => ready.value = true)
       data-example-output
       data-testid="choice-radio-state"
     >{{ `${radioValue}:${radioChanges}` }}</output>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-example-control
+        type="button"
+      >
+        Before group
+      </button>
+      <RadioGroup
+        v-model="groupValue"
+        label="Plan"
+        orientation="horizontal"
+        data-testid="choice-radio-group"
+        @update:model-value="groupChanges++"
+      >
+        <Radio
+          val="basic"
+          label="Basic"
+        />
+        <Radio
+          val="skipped"
+          label="Skipped"
+          disabled
+        />
+        <Radio
+          val="pro"
+          label="Pro"
+        />
+        <Radio
+          val="team"
+          label="Team"
+        />
+      </RadioGroup>
+      <button
+        data-example-control
+        type="button"
+      >
+        After group
+      </button>
+    </div>
+    <output
+      data-example-output
+      data-testid="choice-radio-group-state"
+    >{{ `${groupValue ?? 'none'}:${groupChanges}` }}</output>
 
     <!-- Makes the page scroll so a key that scrolls the page is visible -->
     <div
