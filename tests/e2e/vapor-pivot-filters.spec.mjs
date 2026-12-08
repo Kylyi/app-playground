@@ -20,7 +20,7 @@ test('Pivot applies edited values and comparator changes while its filter menu r
   await expect(rows).toContainText(['Alpha'])
   await expect(rows).toHaveCount(1)
   await captureState({ page, testInfo, target: menu, state: 'pivot-live-filter', families: ['Pivot', 'Inputs', 'Selector', 'Menu'] })
-  await menu.locator('[data-cy="comparator"] .control').click()
+  await menu.locator('[data-cy="comparator"] [data-slot="control"]').click()
   await page.locator('.selector-menu').getByText('Nerovná se', { exact: true }).click()
   await expect(rows).toContainText(['Beta', 'Gamma'])
   await expect(rows).toHaveCount(2)
@@ -53,7 +53,7 @@ test('Pivot filter menu offers the comparators and distinct values its item pass
   await expect(rows).toHaveText(['Beta'])
 
   // `comparators`: only IN and NOT IN are offered (the selector hides the one in use)
-  await comparator.locator('.control').click()
+  await comparator.locator('[data-slot="control"]').click()
   await expect(options).toHaveText(['Není mezi hodnotami'])
 })
 

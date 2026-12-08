@@ -72,7 +72,7 @@ test('MenuProxy hydrates and switches between mobile Dialog and desktop Menu', a
   for (const [width, label] of [[390, 'Alpha'], [1280, 'Beta'], [390, 'Gamma']]) {
     await page.setViewportSize({ width, height: 844 })
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-    await page.getByTestId('selector').locator('.control').click()
+    await page.getByTestId('selector').locator('[data-slot="control"]').click()
     const surface = page.locator(width === 390 ? '.dialog.selector-menu:visible' : '.menu.selector-menu:visible')
     await expect(surface).toBeVisible()
     await surface.getByText(label, { exact: true }).click()

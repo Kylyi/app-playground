@@ -452,7 +452,7 @@ test('YearMonthSelector keeps the year chosen in its menu when a month is picked
   await expect(value).toHaveText('2027-01')
   await expect(menu).toHaveCount(0)
   await expect(field).toContainText('Leden 2027')
-  await expect(field.locator('.control')).toBeFocused()
+  await expect(field.locator('[data-slot="control"]')).toBeFocused()
 
   await field.locator('.input-wrapper__input').click()
   await expect(menu.locator('.year-selector input')).toHaveValue('2027')
@@ -466,5 +466,5 @@ test('YearMonthSelector keeps the year chosen in its menu when a month is picked
   await expect(value).toHaveText('2030-03')
   await expect(menu).toHaveCount(0)
   await expect(field).toContainText('Březen 2030')
-  await expect(field.locator('.control')).toBeFocused()
+  await expect(field.locator('[data-slot="control"]')).toBeFocused()
 })

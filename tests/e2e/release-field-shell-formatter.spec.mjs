@@ -69,7 +69,7 @@ async function expectFormatted(page, locale) {
 
   const field = page.getByTestId('formatter-field')
   await expect(field.locator('label.label')).toHaveText('Formatted field')
-  await expect.poll(async () => normalize(await field.locator('span.control').textContent()))
+  await expect.poll(async () => normalize(await field.locator('span[data-slot="control"]').textContent()))
     .toBe(EXPECTED[locale]['formatter-field'])
 }
 

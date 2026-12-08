@@ -39,7 +39,7 @@ test('open dialog, selector search and tooltip retain their owner content', asyn
   await expect(dialog).toHaveCount(0)
 
   await open(page, 'selector-vapor', 'selector-fixture')
-  const control = page.getByTestId('selector').locator('.control')
+  const control = page.getByTestId('selector').locator('[data-slot="control"]')
   await control.click()
   const menu = page.locator('.selector-menu:visible')
   const input = menu.getByRole('combobox')
@@ -119,7 +119,7 @@ test('Pivot filter and nested comparator picker stay usable while rows change', 
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(['Alpha'])
   await captureState({ page, testInfo, target: menu, state: 'pivot-value-filter-open', families: ['Pivot', 'QueryBuilder', 'Inputs', 'Menu'] })
-  await menu.locator('[data-cy="comparator"] .control').click()
+  await menu.locator('[data-cy="comparator"] [data-slot="control"]').click()
   const comparator = page.locator('.selector-menu:visible')
   await expect(comparator.getByText('Nerovná se', { exact: true })).toBeVisible()
   await captureState({ page, testInfo, target: comparator, state: 'pivot-comparator-open', families: ['Pivot', 'Selector', 'Menu', 'Dialog'] })

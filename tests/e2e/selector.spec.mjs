@@ -10,8 +10,8 @@ test('SSR includes the initial selection without JavaScript', async ({ browser, 
     await page.goto(new URL('/selector-vapor', baseURL).href)
     await expect(page.getByTestId('selector-fixture')).toHaveAttribute('data-ready', 'false')
     // The options win over the initialMap entry ("Initial Beta") for the same key
-    await expect(page.getByTestId('nested-selector').locator('.control')).toContainText('Beta')
-    await expect(page.getByTestId('nested-selector').locator('.control')).not.toContainText('Initial Beta')
+    await expect(page.getByTestId('nested-selector').locator('[data-slot="control"]')).toContainText('Beta')
+    await expect(page.getByTestId('nested-selector').locator('[data-slot="control"]')).not.toContainText('Initial Beta')
     await expect(page.getByTestId('vapor-value')).toHaveText('2')
   } finally {
     await context.close()
@@ -41,12 +41,12 @@ test.describe('hydrated page', () => {
   })
 
   test('selects an option and keeps omitted models local', async ({ page }) => {
-    await page.getByTestId('selector').locator('.control').click()
+    await page.getByTestId('selector').locator('[data-slot="control"]').click()
     await page.locator('.selector-menu:visible').getByText('Alpha', { exact: true }).click()
     await expect(page.getByTestId('value')).toHaveText(JSON.stringify({ id: 1, label: 'Alpha' }))
     await expect(page.getByTestId('selector')).toContainText('Alpha')
     await expect(page.locator('.selector-menu:visible')).toHaveCount(0)
-    await page.getByTestId('local-selector').locator('.control').click()
+    await page.getByTestId('local-selector').locator('[data-slot="control"]').click()
     await page.locator('.selector-menu:visible').getByText('Beta', { exact: true }).click()
     await expect(page.getByTestId('local-selector')).toContainText('Beta')
     await expect(page.getByTestId('value')).toHaveText(JSON.stringify({ id: 1, label: 'Alpha' }))
@@ -54,9 +54,9 @@ test.describe('hydrated page', () => {
 
   test('Vapor parent forwards custom options and preserves its model across remount', async ({ page }) => {
     const selector = page.getByTestId('nested-selector')
-    await expect(selector.locator('.control')).toContainText('Beta')
-    await expect(selector.locator('.control')).not.toContainText('Initial Beta')
-    await selector.locator('.control').click()
+    await expect(selector.locator('[data-slot="control"]')).toContainText('Beta')
+    await expect(selector.locator('[data-slot="control"]')).not.toContainText('Initial Beta')
+    await selector.locator('[data-slot="control"]').click()
     await page.locator('.selector-menu:visible').getByText('Choice Alpha', { exact: true }).click()
     await expect(page.getByTestId('vapor-value')).toHaveText(/"code": 1/)
     await expect(selector).toContainText('Alpha')
@@ -68,7 +68,7 @@ test.describe('hydrated page', () => {
   })
 
   test('short option menus show every row without clipping', async ({ page }) => {
-    await page.getByTestId('nested-selector').locator('.control').click()
+    await page.getByTestId('nested-selector').locator('[data-slot="control"]').click()
     const menu = page.locator('.selector-menu:visible')
     await expect(menu.getByText('Choice Beta', { exact: true })).toBeVisible()
     await expect.poll(async () => {

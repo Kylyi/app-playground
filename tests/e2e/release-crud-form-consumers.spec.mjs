@@ -192,7 +192,7 @@ test('Ctrl+Enter on a List item inside a Form submits the Form exactly once', as
 
   // Selector menu: teleported out of the form, so only the injected submit can
   // reach the Form
-  await page.getByTestId('form-list-selector').locator('.control').click()
+  await page.getByTestId('form-list-selector').locator('[data-slot="control"]').click()
   const menu = page.locator('.selector-menu:visible')
   await expect(menu).toHaveCount(1)
   await menu.locator('input').first().focus()

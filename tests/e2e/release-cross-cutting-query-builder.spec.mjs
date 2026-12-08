@@ -17,7 +17,7 @@ async function stateOf(page, testId) {
 test('the time-ago editor emits relative date payloads and keeps unit and exact choices', async ({ page }) => {
   await openPage(page)
   const ago = page.getByTestId('release-qb-ago')
-  const number = ago.locator('input.control')
+  const number = ago.locator('input[data-slot="control"]')
   const unitButton = ago.locator('.btn').filter({ hasText: /^(měsíc|měsíce|měsíců)$/i })
   const exact = ago.getByRole('button', { name: 'přesný' })
   await expect(number).toHaveValue('3')
@@ -94,7 +94,7 @@ test('the query builder editors render on the server', async ({ browser, baseURL
   try {
     const page = await context.newPage()
     await page.goto(PATH)
-    await expect(page.getByTestId('release-qb-ago').locator('input.control')).toHaveValue('3')
+    await expect(page.getByTestId('release-qb-ago').locator('input[data-slot="control"]')).toHaveValue('3')
     await expect(page.getByTestId('release-qb-ago').getByRole('button', { name: 'přesný' }))
       .toHaveAttribute('aria-pressed', 'false')
     await expect(page.getByTestId('release-qb-boolean').getByRole('button', { name: 'Ano', exact: true }))

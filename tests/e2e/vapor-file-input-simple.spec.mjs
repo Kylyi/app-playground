@@ -10,7 +10,7 @@ test('FileInputSimple owns chooser clicks and uses explicit focus across scrolle
   await page.goto('/cs-CZ/vapor-file-input-simple')
   await expect(page.getByTestId('file-simple-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('file-simple-field')
-  const control = field.locator('span.control')
+  const control = field.locator('span[data-slot="control"]')
   await control.focus()
   await expect(control).toBeFocused()
   await expect(page.getByTestId('file-simple-focus')).toHaveText('1/0')
@@ -63,7 +63,7 @@ test('FileInputSimple renders its placeholder and localized navigation during SS
   try {
     const page = await context.newPage()
     await page.goto('/cs-CZ/vapor-file-input-simple')
-    await expect(page.getByTestId('file-simple-field').locator('span.control'))
+    await expect(page.getByTestId('file-simple-field').locator('span[data-slot="control"]'))
       .toHaveAttribute('data-placeholder', 'Choose a file')
     await expect(page.getByRole('link', { name: 'FileInputSimple · focus a scroller', exact: true }))
       .toHaveAttribute('href', '/cs-CZ/vapor-file-input-simple')

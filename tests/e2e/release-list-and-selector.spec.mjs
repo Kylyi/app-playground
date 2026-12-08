@@ -121,7 +121,7 @@ test('Selector listProps disable options, reach the rows and keep the keyboard o
   await open(page)
   const field = page.getByTestId('selector-disabled')
   const value = page.getByTestId('selector-disabled-value')
-  await field.locator('.control').click()
+  await field.locator('[data-slot="control"]').click()
   const menu = page.locator('.selector-menu:visible')
   await expect(menu).toHaveCount(1)
   await expect(menu.locator('.list-content')).toHaveAttribute('data-dense')

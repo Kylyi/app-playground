@@ -48,7 +48,7 @@ test('a tap on a Selector in a dialog hands the iOS keyboard focus to the real i
       document.addEventListener('focusin', event => window.__releaseFocusLog.push(event.target.id || event.target.tagName), true)
     })
 
-    await page.getByTestId('release-mobile-selector').locator('.control').tap()
+    await page.getByTestId('release-mobile-selector').locator('[data-slot="control"]').tap()
 
     const search = page.locator('input[name="_search"]')
     await expect(search).toBeFocused()

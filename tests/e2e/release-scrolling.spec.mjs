@@ -82,7 +82,7 @@ test('a Selector chip-row arrow scrolls without opening the menu', async ({ page
   await nextFrames(page)
   await expect(selector).not.toHaveAttribute('data-state', 'open')
 
-  await selector.locator('span.control').click({ position: { x: 4, y: 4 } })
+  await selector.locator('span[data-slot="control"]').click({ position: { x: 4, y: 4 } })
   await expect(selector).toHaveAttribute('data-state', 'open')
 })
 
@@ -141,7 +141,7 @@ test('Selector and FileInputSimple chip-row arrows are not extra tab stops', asy
     await expect(owner.locator('button[name=scroll-right]')).toHaveAttribute('tabindex', '-1')
     await pressArrow(page, owner, 'scroll-right')
     await expect(owner.locator('button[name^=scroll-]')).toHaveCount(2)
-    await owner.locator('span.control').focus()
+    await owner.locator('span[data-slot="control"]').focus()
     for (let step = 0; step < 4; step++) {
       await page.keyboard.press('Tab')
       await expect(owner.locator('button[name^=scroll-]:focus'), `${testId} tab ${step}`).toHaveCount(0)

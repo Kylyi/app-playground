@@ -529,7 +529,7 @@ test('native Selector switches between mobile Dialog and desktop Menu', async ({
   await open(page, 'selector')
   for (const [width, label, code] of [[390, 'Alpha', 1], [1280, 'Beta', 2], [390, 'Alpha', 1]]) {
     await page.setViewportSize({ width, height: 844 })
-    await page.getByTestId('nested-selector').locator('.control').click()
+    await page.getByTestId('nested-selector').locator('[data-slot="control"]').click()
     const surface = page.locator(width === 390 ? '.dialog.selector-menu:visible' : '.menu.selector-menu:visible')
     await expect(surface).toBeVisible()
     await surface.getByText(`Choice ${label}`, { exact: true }).click()
@@ -541,7 +541,7 @@ test('native Selector switches between mobile Dialog and desktop Menu', async ({
 
 test('native Selector and QueryBuilder render dynamic editors and clean up', async ({ page }) => {
   await open(page, 'selector')
-  await page.getByTestId('nested-selector').locator('.control').click()
+  await page.getByTestId('nested-selector').locator('[data-slot="control"]').click()
   await page.locator('.selector-menu:visible').getByText('Choice Alpha', { exact: true }).click()
   await expect(page.getByTestId('vapor-value')).toHaveText(/"code": 1/)
   await page.getByTestId('toggle-selector').click()

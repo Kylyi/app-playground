@@ -28,11 +28,11 @@ test('the clear button resets a clearable Selector to its emptyValue and emits c
   const clearButton = field.locator('.selector-append .btn')
   await expect(clearButton).toHaveCount(0)
 
-  await field.locator('.control').click()
+  await field.locator('[data-slot="control"]').click()
   await option(page, 'Alpha').click()
   await expect(page.getByTestId('clearable-value')).toHaveText('1')
   await expect(menu(page)).toHaveCount(0)
-  await expect(field.locator('.control')).toContainText('Alpha')
+  await expect(field.locator('[data-slot="control"]')).toContainText('Alpha')
   await expect(clearButton).toHaveCount(1)
   await expect(clearButton).toBeVisible()
   await expect(clearButton).toHaveAccessibleName('Vymazat')
@@ -41,7 +41,7 @@ test('the clear button resets a clearable Selector to its emptyValue and emits c
   // The clear button writes the configured emptyValue, not undefined
   await expect(page.getByTestId('clearable-value')).toHaveText('null')
   await expect(page.getByTestId('clearable-clears')).toHaveText('1')
-  await expect(field.locator('.control')).not.toContainText('Alpha')
+  await expect(field.locator('[data-slot="control"]')).not.toContainText('Alpha')
   await expect(clearButton).toHaveCount(0)
   // The clear click must not reach the field and open the menu
   await expect(menu(page)).toHaveCount(0)
@@ -55,24 +55,24 @@ test('the clear button resets a clearable Selector to its emptyValue and emits c
 test('a single Selector without clearable keeps its value when the selected option is picked again', async ({ page }) => {
   await open(page)
   const field = page.getByTestId('pinned-selector')
-  await field.locator('.control').click()
+  await field.locator('[data-slot="control"]').click()
   await option(page, 'Beta').click()
   await expect(page.getByTestId('pinned-value')).toHaveText('2')
   await expect(menu(page)).toHaveCount(0)
 
-  await field.locator('.control').click()
+  await field.locator('[data-slot="control"]').click()
   await expect(option(page, 'Beta')).toHaveAttribute('data-selected', 'true')
   await option(page, 'Beta').click()
   await expect(menu(page)).toHaveCount(0)
   await expect(page.getByTestId('pinned-value')).toHaveText('2')
-  await expect(field.locator('.control')).toContainText('Beta')
+  await expect(field.locator('[data-slot="control"]')).toContainText('Beta')
 })
 
 test('a multi Selector stays open while picking, renders a chip per value and unselects on a second pick', async ({ page }) => {
   await open(page)
   const field = page.getByTestId('multi-selector')
   const chips = field.locator('[data-slot="chip"]')
-  await field.locator('.control').click()
+  await field.locator('[data-slot="control"]').click()
   await expect(menu(page)).toHaveCount(1)
 
   await option(page, 'Alpha').click()
@@ -100,7 +100,7 @@ test('a multi Selector stays open while picking, renders a chip per value and un
 test('typing filters the options, updates the search model and the search clears after the menu hides', async ({ page }) => {
   await open(page)
   const field = page.getByTestId('search-selector')
-  await field.locator('.control').click()
+  await field.locator('[data-slot="control"]').click()
   const input = menu(page).getByRole('combobox')
   await expect(input).toBeFocused()
   await expect(menu(page).locator('.list-row-item')).toHaveCount(3)
@@ -116,7 +116,7 @@ test('typing filters the options, updates the search model and the search clears
   await expect(page.getByTestId('search-term')).toHaveText('')
   await expect(page.getByTestId('search-value')).toHaveText('undefined')
 
-  await field.locator('.control').click()
+  await field.locator('[data-slot="control"]').click()
   await expect(menu(page).getByRole('combobox')).toHaveValue('')
   await expect(menu(page).locator('.list-row-item')).toHaveText([/Alpha/, /Beta/, /Gamma/])
 })
@@ -124,7 +124,7 @@ test('typing filters the options, updates the search model and the search clears
 test('arrow keys move the focused option with wrap-around and Enter selects it', async ({ page }) => {
   await open(page)
   const field = page.getByTestId('search-selector')
-  const control = field.locator('.control')
+  const control = field.locator('[data-slot="control"]')
   // Keep the pointer away from the rows: hovering a row moves the List focus
   await page.mouse.move(0, 0)
   await control.focus()
@@ -155,7 +155,7 @@ test('arrow keys move the focused option with wrap-around and Enter selects it',
 test('Tab into the control, Space and clicks open the menu with the search focused', async ({ page }) => {
   await open(page)
   const field = page.getByTestId('search-selector')
-  const control = field.locator('.control')
+  const control = field.locator('[data-slot="control"]')
   await page.getByTestId('before-search').focus()
 
   await page.keyboard.press('Tab')
@@ -190,7 +190,7 @@ test('Tab into the control, Space and clicks open the menu with the search focus
 test('a click outside and Tab out of the search close the menu without changing the value', async ({ page }) => {
   await open(page)
   const field = page.getByTestId('search-selector')
-  const control = field.locator('.control')
+  const control = field.locator('[data-slot="control"]')
   const value = page.getByTestId('search-value')
 
   await control.click()
@@ -216,7 +216,7 @@ test('a click outside and Tab out of the search close the menu without changing 
 
 test('a click on the control of an open menu closes it without changing the value', async ({ page }) => {
   await open(page)
-  const control = page.getByTestId('search-selector').locator('.control')
+  const control = page.getByTestId('search-selector').locator('[data-slot="control"]')
   await control.click()
   await expect(menu(page).getByRole('combobox')).toBeFocused()
 
@@ -231,14 +231,14 @@ test('disabled and readonly Selectors never open and show their value without co
   // The same gestures open the editable twin, so the locked ones staying closed is meaningful
   const twin = page.getByTestId('editable-selector')
   await expect(twin.locator('.dropdown-icon')).toHaveCount(1)
-  await twin.locator('.control').click()
+  await twin.locator('[data-slot="control"]').click()
   await expect(menu(page)).toHaveCount(1)
   await page.keyboard.press('Escape')
   await expect(menu(page)).toHaveCount(0)
 
   for (const testId of ['disabled-selector', 'readonly-selector']) {
     const field = page.getByTestId(testId)
-    const control = field.locator('.control')
+    const control = field.locator('[data-slot="control"]')
     await expect(control).toContainText('Beta')
     await expect(field.locator('.dropdown-icon')).toHaveCount(0)
     await expect(field.locator('.selector-append .btn')).toHaveCount(0)
@@ -262,12 +262,12 @@ test('locked Selectors render their value without controls on the server', async
     await expect(page.getByTestId('release-selector')).toHaveAttribute('data-ready', 'false')
     for (const testId of ['disabled-selector', 'readonly-selector']) {
       const field = page.getByTestId(testId)
-      await expect(field.locator('.control')).toContainText('Beta')
+      await expect(field.locator('[data-slot="control"]')).toContainText('Beta')
       await expect(field.locator('.dropdown-icon')).toHaveCount(0)
       await expect(field.locator('.selector-append .btn')).toHaveCount(0)
     }
     const twin = page.getByTestId('editable-selector')
-    await expect(twin.locator('.control')).toContainText('Beta')
+    await expect(twin.locator('[data-slot="control"]')).toContainText('Beta')
     await expect(twin.locator('.dropdown-icon')).toHaveCount(1)
     await expect(twin.locator('.selector-append .btn')).toHaveCount(1)
     await expect(page.locator('.selector-menu')).toHaveCount(0)
@@ -283,7 +283,7 @@ test('async options load when the menu opens, refetch once per debounced search 
   const rows = menu(page).locator('.list-row-item')
   await expect(page.getByTestId('async-requests')).toHaveText('[]')
 
-  await field.locator('.control').click()
+  await field.locator('[data-slot="control"]').click()
   await expect(menu(page).locator('.list-loading')).toBeVisible()
   await expect.poll(requests).toEqual([{ id: 1, search: '' }])
   await menu(page).getByTestId('resolve-newest').click()
@@ -310,5 +310,5 @@ test('async options load when the menu opens, refetch once per debounced search 
   await option(page, 'ald row 2 of request 3').click()
   await expect(page.getByTestId('async-value')).toHaveText('3-2')
   await expect(menu(page)).toHaveCount(0)
-  await expect(field.locator('.control')).toContainText('ald row 2 of request 3')
+  await expect(field.locator('[data-slot="control"]')).toContainText('ald row 2 of request 3')
 })

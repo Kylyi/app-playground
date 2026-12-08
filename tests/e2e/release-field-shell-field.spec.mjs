@@ -15,7 +15,7 @@ function counts(page) {
 }
 
 function control(page) {
-  return page.getByTestId('shell-plain-field').locator('span.control')
+  return page.getByTestId('shell-plain-field').locator('span[data-slot="control"]')
 }
 
 async function expectCounts(page, { focus, blur, click }) {

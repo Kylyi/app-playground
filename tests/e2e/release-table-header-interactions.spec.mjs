@@ -350,7 +350,7 @@ async function sortAndFilterThroughMenus(page, fixture) {
   await page.locator('.filtering .qb-item__content-value input').fill('5')
   await expect.poll(async () => (await lastPayload(fixture)).columnFilters)
     .toEqual([RESTORED_FILTERS[0], { field: 'qty', comparator: 'eq', value: 5 }])
-  await page.locator('.filtering [data-cy="comparator"] .control').click()
+  await page.locator('.filtering [data-cy="comparator"] [data-slot="control"]').click()
   await page.locator('.selector-menu:visible').getByText('Větší než', { exact: true }).click()
   await expect(qty).toHaveClass(cls('is-filtered'))
   await expect.poll(async () => (await lastPayload(fixture)).columnFilters).toEqual(RESTORED_FILTERS)

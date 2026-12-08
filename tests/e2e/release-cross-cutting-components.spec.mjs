@@ -70,12 +70,12 @@ test.describe('DynamicInput', () => {
 
   test('switching the data type at runtime swaps the editor without stale listeners', async ({ page }) => {
     await openPage(page)
-    const textInput = field(page).locator('input.control')
+    const textInput = field(page).locator('input[data-slot="control"]')
     await expect(textInput).toHaveValue('Seven')
     const oldInput = await textInput.elementHandle()
 
     await page.getByRole('button', { name: 'Use number editor', exact: true }).click()
-    const numberInput = field(page).locator('input.control')
+    const numberInput = field(page).locator('input[data-slot="control"]')
     await expect(numberInput).toHaveAttribute('inputmode', 'numeric')
     await expect(numberInput).toHaveValue('7')
     expect(await oldInput.evaluate(element => element.isConnected)).toBe(false)
@@ -90,7 +90,7 @@ test.describe('DynamicInput', () => {
     await page.getByRole('button', { name: 'Use boolean editor', exact: true }).click()
     const checkbox = field(page).locator('[data-slot="checkbox"]')
     await expect(checkbox).toHaveAttribute('data-state', 'checked')
-    await expect(field(page).locator('input.control')).toHaveCount(0)
+    await expect(field(page).locator('input[data-slot="control"]')).toHaveCount(0)
     const before = (await stateOf(page, 'release-dynamic-state')).emits
     await checkbox.click()
     await expect(checkbox).not.toHaveAttribute('data-state', 'checked')
@@ -98,14 +98,14 @@ test.describe('DynamicInput', () => {
 
     // Back to text: the editor and its focus API work again
     await page.getByRole('button', { name: 'Use text editor', exact: true }).click()
-    await expect(field(page).locator('input.control')).toHaveValue('Seven')
-    await field(page).locator('input.control').fill('Eight')
+    await expect(field(page).locator('input[data-slot="control"]')).toHaveValue('Seven')
+    await field(page).locator('input[data-slot="control"]').fill('Eight')
     await expect.poll(async () => (await stateOf(page, 'release-dynamic-state')).value).toBe('Eight')
   })
 
   for (const [type, check] of [
-    ['string', async page => expect(field(page).locator('input.control')).toHaveValue('Seven')],
-    ['number', async page => expect(field(page).locator('input.control[inputmode="numeric"]')).toHaveValue('7')],
+    ['string', async page => expect(field(page).locator('input[data-slot="control"]')).toHaveValue('Seven')],
+    ['number', async page => expect(field(page).locator('input[data-slot="control"][inputmode="numeric"]')).toHaveValue('7')],
     ['boolean', async page => expect(field(page).locator('[data-slot="checkbox"]')).toHaveAttribute('data-state', 'checked')],
   ]) {
     test(`the server renders the ${type} editor and hydrates it`, async ({ browser, baseURL, page }) => {

@@ -14,7 +14,7 @@ test('input menus keep their wrapper anchors after remount', async ({ page }) =>
     }
     for (const name of ['text', 'color', 'icon', 'month']) {
       const section = page.getByTestId(`${name}-anchor`)
-      await section.locator('.control').first().click()
+      await section.locator('[data-slot="control"]').first().click()
       const menu = page.locator('.menu').last()
       await expect(menu).toBeVisible()
       await expect.poll(async () => {
