@@ -15,7 +15,7 @@ test('Collapse animates content resize, enforces its cap and releases measuremen
     return { border, outside: style.boxSizing === 'border-box' ? 0 : border }
   })
   await expect.poll(height).toBe(60 + frame.border)
-  await expect(content).toHaveCSS('transition-property', 'height')
+  await expect(content).toHaveCSS('transition-property', 'block-size, opacity')
   await page.getByRole('button', { name: 'Grow collapse content', exact: true }).click()
   await expect.poll(height).toBe(180 + frame.border)
   await page.getByRole('button', { name: 'Shrink collapse content', exact: true }).click()

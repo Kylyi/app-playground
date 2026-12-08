@@ -308,22 +308,23 @@ test('KeyboardShortcut shows modifiers, the plus sign and the key after a mouse 
   await expect(all).toBeVisible()
 
   const isApple = await page.evaluate(() => /Mac|iPhone|iPad/.test(navigator.userAgent))
-  const wrappers = all.locator('.keyboard-shortcut__wrapper')
+  const wrappers = all.locator('[data-slot="key"]')
   await expect(wrappers).toHaveCount(4)
-  // The modifier icons are attributify utilities
-  await expect(wrappers.nth(0).locator('.icon'))
-    .toHaveAttribute(isApple ? 'i-ph:command' : 'i-fluent:control-button-20-regular')
-  await expect(wrappers.nth(1).locator('.icon')).toHaveAttribute(isApple ? 'i-ph:option' : 'i-tabler:alt')
-  await expect(wrappers.nth(2).locator('.icon')).toHaveAttribute('i-fluent:keyboard-shift-uppercase-16-filled')
+  // The modifier keycaps are <kbd> elements with an icon utility class
+  await expect(wrappers.nth(0).locator('[data-slot="icon"]'))
+    .toHaveClass(new RegExp(isApple ? 'i-ph:command' : 'i-fluent:control-button-20-regular'))
+  await expect(wrappers.nth(1).locator('[data-slot="icon"]')).toHaveClass(new RegExp(isApple ? 'i-ph:option' : 'i-tabler:alt'))
+  await expect(wrappers.nth(2).locator('[data-slot="icon"]')).toHaveClass(/i-fluent:keyboard-shift-uppercase-16-filled/)
   for (let index = 0; index < 3; index++) {
-    const box = await wrappers.nth(index).locator('.icon').boundingBox()
+    await expect(wrappers.nth(index)).toHaveJSProperty('tagName', 'KBD')
+    const box = await wrappers.nth(index).locator('[data-slot="icon"]').boundingBox()
     expect(box.width).toBeGreaterThan(0)
   }
   await expect(wrappers.nth(3)).toHaveText('K')
   await expect(all.getByText('+', { exact: true })).toHaveCount(1)
 
-  await expect(noPlus.locator('.keyboard-shortcut__wrapper')).toHaveCount(2)
-  await expect(noPlus.locator('.keyboard-shortcut__wrapper').last()).toHaveText('S')
+  await expect(noPlus.locator('[data-slot="key"]')).toHaveCount(2)
+  await expect(noPlus.locator('[data-slot="key"]').last()).toHaveText('S')
   await expect(noPlus.getByText('+', { exact: true })).toHaveCount(0)
 
   // Without forceVisibility the default UI state (shortcuts off) hides it
@@ -356,12 +357,12 @@ for (const device of SHORTCUT_DEVICES) {
       const page = await context.newPage()
       await open(page)
       await page.getByTestId('release-actions-pill-value').click()
-      const wrappers = page.getByTestId('release-actions-shortcut-all').locator('.keyboard-shortcut__wrapper')
+      const wrappers = page.getByTestId('release-actions-shortcut-all').locator('[data-slot="key"]')
       await expect(wrappers).toHaveCount(4)
-      await expect(wrappers.nth(0).locator('.icon')).toHaveAttribute(device.ctrl)
-      await expect(wrappers.nth(1).locator('.icon')).toHaveAttribute(device.alt)
-      for (const attribute of device.other) {
-        await expect(wrappers.locator(`[${attribute.replace(':', '\\:')}]`)).toHaveCount(0)
+      await expect(wrappers.nth(0).locator('[data-slot="icon"]')).toHaveClass(new RegExp(device.ctrl))
+      await expect(wrappers.nth(1).locator('[data-slot="icon"]')).toHaveClass(new RegExp(device.alt))
+      for (const icon of device.other) {
+        await expect(wrappers.locator(`.${icon.replace(':', '\\:')}`)).toHaveCount(0)
       }
     } finally {
       await context.close()
@@ -374,7 +375,7 @@ test('Form controls show KeyboardShortcut hints only when the UI state enables t
   await open(page)
   await page.getByTestId('release-actions-pill-value').click()
   await expect(page.getByTestId('release-actions-shortcut-all')).toBeVisible()
-  await expect(form.locator('.keyboard-shortcut')).toHaveCount(0)
+  await expect(form.locator('[data-slot="keyboard-shortcut"]')).toHaveCount(0)
 
   // The `__ui` preference cookie turns the hints on for real consumers
   await page.context().addCookies([{
@@ -383,14 +384,14 @@ test('Form controls show KeyboardShortcut hints only when the UI state enables t
     url: baseURL,
   }])
   await open(page)
-  await expect(form.locator('.keyboard-shortcut')).toHaveCount(0)
+  await expect(form.locator('[data-slot="keyboard-shortcut"]')).toHaveCount(0)
   await page.getByTestId('release-actions-pill-value').click()
   const submit = form.getByRole('button', { name: 'Save shortcut form', exact: true })
-  const submitHint = submit.locator('.keyboard-shortcut')
+  const submitHint = submit.locator('[data-slot="keyboard-shortcut"]')
   await expect(submitHint).toBeVisible()
   await expect(submit).toHaveAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter')
-  await expect(submitHint.locator('.keyboard-shortcut__wrapper')).toHaveCount(2)
-  await expect(submitHint.locator('.keyboard-shortcut__wrapper').last()).toHaveText('\u23CE')
+  await expect(submitHint.locator('[data-slot="key"]')).toHaveCount(2)
+  await expect(submitHint.locator('[data-slot="key"]').last()).toHaveText('\u23CE')
   await expect(submitHint.getByText('+', { exact: true })).toHaveCount(1)
   // A standalone KeyboardShortcut without forceVisibility follows the same state
   await expect(page.getByTestId('release-actions-shortcut-hidden')).toBeVisible()

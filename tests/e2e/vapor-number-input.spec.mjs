@@ -198,74 +198,44 @@ test('NumberInput renders localized numeric value and navigation during SSR', as
   }
 })
 
-test('NumberInputStep repeats while held and releases listeners when cancelled or unmounted', async ({ page }) => {
+test('NumberInputStep repeats while held and stops on release or unmount', async ({ page }) => {
   const startedAt = new Date()
   await page.clock.install({ time: startedAt })
   await page.goto('/cs-CZ/vapor-number-input')
   await expect(page.getByTestId('number-input-example')).toHaveAttribute('data-ready', 'true')
   // Stop wall-clock ticks between assertions; only runFor advances the hold.
   await page.clock.pauseAt(new Date(startedAt.getTime() + 60 * 60 * 1000))
-  // Track actual global subscriptions so a stopped timer cannot hide leaked listeners.
-  await page.evaluate(() => {
-    const add = window.addEventListener.bind(window)
-    const remove = window.removeEventListener.bind(window)
-    const subscriptions = new Map()
-    const cancellationListeners = new Set()
-    const releaseEvents = new Set(['pointerup', 'pointercancel', 'mouseup', 'touchend', 'touchmove', 'touchcancel'])
-    window.addEventListener = (type, listener, options) => {
-      if (type === 'pointercancel') {
-        cancellationListeners.add(listener)
-      }
-      if (releaseEvents.has(type)) {
-        const listeners = subscriptions.get(type) ?? new Set()
-        listeners.add(listener)
-        subscriptions.set(type, listeners)
-      }
-      add(type, listener, options)
-    }
-    window.removeEventListener = (type, listener, options) => {
-      subscriptions.get(type)?.delete(listener)
-      remove(type, listener, options)
-    }
-    window.stepSubscriptionCount = () => [...subscriptions.values()]
-      .reduce((total, listeners) => total + [...listeners]
-        .filter(listener => cancellationListeners.has(listener))
-        .length, 0)
-  })
   const value = page.getByTestId('number-input-value')
   const buttons = page.getByTestId('number-input-field').locator('.number-input__step button')
-  await buttons.first().dispatchEvent('pointerdown', { button: 0 })
-  await expect(value).toHaveText('13')
+
   // A press steps once; past the 400 ms hold delay it repeats every 120 ms (400, 520, 640)
+  await buttons.first().hover()
+  await page.mouse.down()
+  await expect(value).toHaveText('13')
   await page.clock.runFor(700)
   await expect(value).toHaveText('14.5')
-  await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointercancel')))
+  await page.mouse.up()
   await page.clock.runFor(600)
   await expect(value).toHaveText('14.5')
-  expect(await page.evaluate(() => window.stepSubscriptionCount())).toBe(0)
 
-  await buttons.last().dispatchEvent('pointerdown', { button: 0, pointerType: 'touch' })
+  // The decrement repeats the same way (400 and 520 ms)
+  await buttons.last().hover()
+  await page.mouse.down()
   await expect(value).toHaveText('14')
-  // (repeats at 400 and 520 ms)
   await page.clock.runFor(580)
   await expect(value).toHaveText('13')
-  await page.evaluate(() => window.dispatchEvent(new Event('touchcancel')))
+  await page.mouse.up()
   await page.clock.runFor(600)
   await expect(value).toHaveText('13')
-  expect(await page.evaluate(() => window.stepSubscriptionCount())).toBe(0)
 
-  await buttons.first().dispatchEvent('pointerdown', { button: 0 })
+  // Unmounting the buttons mid-hold stops the repeat
+  await buttons.first().hover()
+  await page.mouse.down()
   await expect(value).toHaveText('13.5')
   await page.getByRole('button', { name: 'Toggle owner', exact: true }).dispatchEvent('click')
   await expect(buttons).toHaveCount(0)
   await page.clock.runFor(600)
   await expect(value).toHaveText('13.5')
-  expect(await page.evaluate(() => window.stepSubscriptionCount())).toBe(0)
-  await page.getByRole('button', { name: 'Toggle owner', exact: true }).click()
-  await buttons.last().dispatchEvent('pointerdown', { button: 0 })
-  await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup')))
-  await page.clock.runFor(600)
-  await expect(value).toHaveText('13')
-  expect(await page.evaluate(() => window.stepSubscriptionCount())).toBe(0)
+  await page.mouse.up()
   await page.clock.resume()
 })

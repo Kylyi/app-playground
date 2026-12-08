@@ -59,10 +59,11 @@ test('a default Collapse animates its height open instead of jumping after the f
   await open(page)
   const collapse = parts(page, 'choice-collapse-default')
   const { root, content, height, border } = collapse
-  const full = 80 + await border()
 
   const samples = await sampleOpening(collapse)
   await expect(root).toHaveAttribute('data-state', 'open')
+  // (a closed panel is `hidden="until-found"` and drops its border)
+  const full = 80 + await border()
 
   // The height rises through intermediate values, not 0 -> full in one step
   const intermediate = samples.filter(value => value > 2 && value < full - 2)
@@ -75,10 +76,10 @@ test('a default Collapse animates its height open instead of jumping after the f
 test('a noTransition Collapse opens at its content height and follows later growth', async ({ page }) => {
   await open(page)
   const { root, content, header, height, border } = parts(page, 'choice-collapse-instant')
-  const frame = await border()
 
   await header.click()
   await expect(root).toHaveAttribute('data-state', 'open')
+  const frame = await border()
   await expect(page.getByTestId('choice-collapse-instant-content')).toBeVisible()
   await expect.poll(height).toBe(60 + frame)
   await expect(content).not.toHaveAttribute('data-transitioning')
@@ -121,9 +122,9 @@ for (const testId of ['choice-collapse-overflow', 'choice-collapse-overflow-auto
   test(`contentHeight caps the panel when the content is taller (${testId})`, async ({ page }) => {
     await open(page)
     const collapse = parts(page, testId)
-    const full = 40 + await collapse.border()
 
     const samples = await sampleOpening(collapse)
+    const full = 40 + await collapse.border()
     expect(Math.max(...samples), `samples: ${samples.join(', ')}`).toBeLessThanOrEqual(full + 0.5)
     await expect.poll(collapse.height).toBe(full)
     await expect(collapse.content.locator('.collapse__content-inner')).toHaveCSS('height', '40px')
