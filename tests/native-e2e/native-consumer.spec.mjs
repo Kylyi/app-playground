@@ -390,7 +390,7 @@ test('native programmatic components preserve injection, update and dispose', as
 test('native Tabs cache state and confirmation restores keyboard focus', async ({ page }) => {
   await open(page, 'tabs')
   await page.getByRole('button', { name: 'Count alpha: 0', exact: true }).click()
-  const nav = page.locator('.tabs-navigation')
+  const nav = page.locator('[data-slot="navigation"]')
   await nav.getByRole('tab', { name: 'Beta', exact: true }).click()
   await nav.getByRole('tab', { name: 'Alpha', exact: true }).click()
   await expect(page.getByTestId('panel-alpha')).toContainText('Count alpha: 1')

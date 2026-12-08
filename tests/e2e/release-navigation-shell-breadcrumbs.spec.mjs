@@ -37,11 +37,11 @@ test('the server renders the last crumb, an explicit title, or the default title
 
 // The crumbs a page gives useBreadcrumbs, as its PageWrapper's own Breadcrumbs shows them
 async function expectPageCrumbs(page, current) {
-  const crumbs = page.getByTestId('release-shell-crumbs-page').locator('.breadcrumbs')
+  const crumbs = page.getByTestId('release-shell-crumbs-page').getByRole('navigation')
   await expect(crumbs.getByRole('link', { name: 'Navigation shell', exact: true }))
     .toHaveAttribute('href', '/release-navigation-shell-page')
-  await expect(crumbs.locator('.breadcrumb-item.is-last')).toHaveCount(1)
-  await expect(crumbs.locator('.breadcrumb-item.is-last')).toHaveAccessibleName(current)
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveCount(1)
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveAccessibleName(current)
 }
 
 test('PageWrapper shows the page crumbs in the server HTML and keeps them through hydration', async ({ browser, baseURL, page }) => {
@@ -158,12 +158,12 @@ test('a locale switch translates the title and leaves nothing behind for the nex
 test('Breadcrumbs honours home-path and marks the last given crumb', async ({ page }) => {
   await open(page)
   const breadcrumbs = page.getByTestId('release-shell-static-breadcrumbs')
-  const items = breadcrumbs.locator('a.breadcrumb-item, button.breadcrumb-item')
+  const items = breadcrumbs.locator('[data-slot="link"]')
 
   await expect(items.first()).toHaveAttribute('href', '/release-navigation-shell-page')
   // The icon-only home crumb is named, not an empty link
   await expect(items.first()).toHaveAccessibleName('Domů')
-  await expect(breadcrumbs.locator('.breadcrumb-item.is-last')).toHaveCount(1)
-  await expect(breadcrumbs.locator('.breadcrumb-item.is-last')).toContainText('Static current')
-  await expect(breadcrumbs.getByRole('link', { name: 'Static parent', exact: true })).not.toHaveClass(/is-last/)
+  await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveCount(1)
+  await expect(breadcrumbs.locator('[aria-current="page"]')).toContainText('Static current')
+  await expect(breadcrumbs.getByRole('link', { name: 'Static parent', exact: true })).not.toHaveAttribute('aria-current')
 })

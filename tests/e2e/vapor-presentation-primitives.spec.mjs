@@ -21,20 +21,24 @@ async function expectProgress(page, value) {
   await expect(circle.locator('.circle-progress__circle')).toHaveAttribute('stroke-dasharray', `${value}, 100`)
 }
 
-// The home crumb from the UI config, then the given crumbs, each pair split by a chevron
+// The home crumb from the UI config, then the given crumbs, each pair split by a chevron hidden from assistive tech
 async function expectBreadcrumbTrail(page) {
-  const trail = page.getByTestId('presentation-breadcrumbs').locator('.breadcrumbs')
-  const items = trail.locator('.breadcrumb-item')
-  await expect(items).toHaveCount(5)
-  await expect(items.nth(0)).toHaveAttribute('href', '/')
-  await expect(items.nth(0).locator('[data-icon="lucide:home"]')).toHaveCount(1)
-  for (const separator of [1, 3]) {
-    await expect(items.nth(separator)).toHaveClass(/(?:^|\s)i-flowbite:chevron-right-outline(?:\s|$)/)
+  const trail = page.getByTestId('presentation-breadcrumbs').getByRole('navigation')
+  const items = trail.getByRole('listitem')
+  const links = trail.locator('[data-slot="link"]')
+  await expect(items).toHaveCount(3)
+  await expect(links.nth(0)).toHaveAttribute('href', '/')
+  await expect(links.nth(0).locator('[data-icon="lucide:home"]')).toHaveCount(1)
+  const separators = trail.locator('[data-slot="separator"]')
+  await expect(separators).toHaveCount(2)
+  for (const separator of [0, 1]) {
+    await expect(separators.nth(separator)).toHaveClass(/(?:^|\s)i-flowbite:chevron-right-outline(?:\s|$)/)
+    await expect(separators.nth(separator)).toHaveAttribute('aria-hidden', 'true')
   }
-  await expect(items.nth(2)).toHaveAccessibleName('Library')
-  await expect(items.nth(4)).toHaveAccessibleName('Current page')
-  await expect(trail.locator('.breadcrumb-item.is-last')).toHaveCount(1)
-  await expect(items.nth(4)).toHaveClass(/(?:^|\s)is-last(?:\s|$)/)
+  await expect(links.nth(1)).toHaveAccessibleName('Library')
+  await expect(links.nth(2)).toHaveAccessibleName('Current page')
+  await expect(trail.locator('[aria-current="page"]')).toHaveCount(1)
+  await expect(links.nth(2)).toHaveAttribute('aria-current', 'page')
 }
 
 test('ProgressBar default label remains readable over both filled and empty surfaces', async ({ page }) => {
@@ -64,7 +68,7 @@ test('mobile breadcrumbs expose the current item without covering append content
   const bounds = await current.boundingBox()
   const appendBounds = await page.getByTestId('breadcrumbs-append').boundingBox()
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(appendBounds.x)
-  await expect(current).toHaveClass(/(?:^|\s)is-last(?:\s|$)/)
+  await expect(current).toHaveAttribute('aria-current', 'page')
   await expect(current).not.toHaveClass(/(?:^|\s)is-dimmed(?:\s|$)/)
 })
 

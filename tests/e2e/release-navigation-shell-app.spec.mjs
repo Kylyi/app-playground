@@ -254,7 +254,7 @@ test.describe('desktop', () => {
   test('a move-content page slides beside the fixed drawers instead of narrowing', async ({ page }) => {
     await open(page)
     await page.getByRole('button', { name: 'Toggle move content', exact: true }).click()
-    await expect(wrapper(page)).toHaveClass(/(?:^|\s)move-content(?:\s|$)/)
+    await expect(wrapper(page)).toHaveAttribute('data-move-content')
 
     await expect.poll(() => wrapperBox(page)).toMatchObject({
       marginLeft: '0px',
@@ -332,8 +332,8 @@ test.describe('mobile', () => {
     await expect.poll(async () => (await edges(left)).width).toBe(viewportWidth)
     await expect.poll(() => wrapperBox(page)).toMatchObject({ marginLeft: '0px', left: 0 })
     await expect(left.locator('.drawer-resizer')).toBeHidden()
-    // Measured after hydration (a desktop user agent renders it without the class)
-    await expect(wrapper(page)).toHaveClass(/(?:^|\s)is-mobile(?:\s|$)/)
+    // Measured after hydration (a desktop user agent renders it without the attribute)
+    await expect(wrapper(page)).toHaveAttribute('data-mobile')
 
     await page.keyboard.press('Escape')
     await expect(state).toContainText('"leftOpen":false')

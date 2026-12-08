@@ -227,7 +227,7 @@ test('Form errors and MainBar actions render on the server without JavaScript', 
     await expect(page.getByTestId('form-errors').locator('.banner-text')).toHaveText(['Error one', 'Error two'])
     const actions = page.getByTestId('main-bar-actions')
     await expect(actions.getByRole('button')).toHaveText(['Uložit', 'Smazat', 'Archivovat'])
-    await expect(actions.locator('.breadcrumbs-wrapper')).toHaveCount(0)
+    await expect(actions.locator('[data-slot="breadcrumbs"]')).toHaveCount(0)
     await expect(page.getByTestId('main-bar-restore').getByRole('button')).toHaveText(['Obnovit'])
     await expect(page.locator('[data-cy="confirm-delete"]')).toHaveCount(0)
   } finally {

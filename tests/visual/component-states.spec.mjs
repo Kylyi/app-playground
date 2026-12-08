@@ -107,24 +107,24 @@ test('cached Tabs paint active content and retain a changed panel', async ({ pag
   const families = ['Tabs', 'Button', 'Scroller']
   await captureState({ page, testInfo, target, families, state: 'tabs-alpha' })
   await page.getByRole('button', { name: 'Count alpha: 0', exact: true }).click()
-  await page.locator('.tabs-navigation').getByRole('tab', { name: 'Beta', exact: true }).click()
+  await page.locator('[data-slot="navigation"]').getByRole('tab', { name: 'Beta', exact: true }).click()
   await expect(page.getByTestId('panel-beta')).toBeVisible()
   await captureState({ page, testInfo, target, families, state: 'tabs-beta' })
-  await page.locator('.tabs-navigation').getByRole('tab', { name: 'Alpha', exact: true }).click()
+  await page.locator('[data-slot="navigation"]').getByRole('tab', { name: 'Alpha', exact: true }).click()
   await expect(page.getByTestId('panel-alpha')).toContainText('Count alpha: 1')
   await captureState({ page, testInfo, target, families, state: 'tabs-cached-alpha' })
   for (const mode of ['individual', 'opt-out']) {
     const current = await open(page, `vapor-tabs?mode=${mode}`, 'tabs-example')
     await page.getByRole('button', { name: 'Count alpha: 0', exact: true }).click()
-    await page.locator('.tabs-navigation').getByRole('tab', { name: 'Beta', exact: true }).click()
-    await page.locator('.tabs-navigation').getByRole('tab', { name: 'Alpha', exact: true }).click()
+    await page.locator('[data-slot="navigation"]').getByRole('tab', { name: 'Beta', exact: true }).click()
+    await page.locator('[data-slot="navigation"]').getByRole('tab', { name: 'Alpha', exact: true }).click()
     await expect(page.getByTestId('panel-alpha')).toContainText('Count alpha: 1')
     await captureState({ page, testInfo, target: current, families, state: `tabs-${mode}` })
   }
   const evicted = await open(page, 'vapor-tabs', 'tabs-example')
   await page.getByRole('button', { name: 'Count alpha: 0', exact: true }).click()
   for (const name of ['Beta', 'Gamma', 'Alpha']) {
-    await page.locator('.tabs-navigation').getByRole('tab', { name, exact: true }).click()
+    await page.locator('[data-slot="navigation"]').getByRole('tab', { name, exact: true }).click()
   }
   await expect(page.getByTestId('panel-alpha')).toContainText('Count alpha: 0')
   await captureState({ page, testInfo, target: evicted, families, state: 'tabs-max-evicted' })

@@ -95,7 +95,7 @@ onMounted(() => ready.value = true)
       v-if="mounted"
       v-model="model"
       :keep-alive-props="cache"
-      :ui="{ tabStyle: () => ({ padding: '13px' }) }"
+      :ui="{ panel: 'p-[13px]' }"
     >
       <template
         v-if="customNav"

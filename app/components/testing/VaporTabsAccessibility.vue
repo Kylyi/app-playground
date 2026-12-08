@@ -83,7 +83,7 @@ onMounted(() => ready.value = true)
       navigation-label="Project sections"
       :activation-mode="automatic ? 'automatic' : 'manual'"
       :keep-alive-props="{ max: 3 }"
-      :ui="{ containerStyle: () => ({ maxWidth: '320px' }), tabNavBtnStyle: () => ({ minWidth: '100px' }) }"
+      :ui="{ base: 'max-w-[320px]', trigger: 'min-w-[100px]' }"
     >
       <Tab
         v-for="tab in tabs"

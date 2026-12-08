@@ -8,7 +8,7 @@ async function open(page, query = '') {
   await expect(page.getByTestId('release-navigation-shell-page')).toHaveAttribute('data-ready', 'true')
 }
 
-// The page's offset from its host; `is-mounted` adds a transition after 250ms
+// The page's offset from its host; `data-mounted` adds a transition after 250ms
 function pageOffset(page) {
   return page.evaluate(() => {
     const host = document.querySelector('[data-testid="release-shell-page-host"]')
@@ -90,7 +90,7 @@ test('the mini toggle chevron points towards the edge it collapses to', async ({
 test('the page transitions only margin and transform, and not with reduced motion', async ({ page }) => {
   await open(page)
   const wrapper = page.getByTestId('release-shell-page-wrapper')
-  await expect(wrapper).toHaveClass(/(?:^|\s)is-mounted(?:\s|$)/)
+  await expect(wrapper).toHaveAttribute('data-mounted')
   await expect.poll(() => wrapper.evaluate(element => getComputedStyle(element).transitionProperty))
     .toBe('margin, transform')
 

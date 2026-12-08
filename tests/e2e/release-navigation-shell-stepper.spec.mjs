@@ -11,7 +11,7 @@ async function open(page, query = '') {
 }
 
 function trigger(page, label) {
-  return page.getByTestId('release-shell-stepper').locator('.stepper-trigger', { hasText: `Label ${label}` })
+  return page.getByTestId('release-shell-stepper').locator('[data-slot="trigger"]', { hasText: `Label ${label}` })
 }
 
 function state(page) {
@@ -22,7 +22,7 @@ async function expectActive(page, name, label) {
   await expect(state(page)).toContainText(`"step":"${name}"`)
   await expect(trigger(page, label)).toHaveAttribute('aria-current', 'step')
   await expect(page.getByTestId(`release-shell-step-${name}`)).toBeVisible()
-  await expect(page.getByTestId('release-shell-stepper').locator('.step.is-active')).toHaveCount(1)
+  await expect(page.getByTestId('release-shell-stepper').locator('[data-slot="step"][data-state="active"]')).toHaveCount(1)
 }
 
 test('a non-linear stepper picks any enabled step but never a disabled one', async ({ page }) => {
@@ -39,7 +39,7 @@ test('a non-linear stepper picks any enabled step but never a disabled one', asy
 
   // A disabled step stays disabled and is skipped
   await expect(trigger(page, 'Two')).toBeDisabled()
-  await expect(trigger(page, 'Two')).toHaveClass(/(?:^|\s)is-disabled(?:\s|$)/)
+  await expect(trigger(page, 'Two')).toHaveAttribute('data-disabled')
   await trigger(page, 'Two').click({ force: true })
   await expectActive(page, 'one', 'One')
 })
@@ -85,7 +85,7 @@ test('the indicator, label and description slots get each step and its status', 
     'Third step (active)',
     'Last step (upcoming)',
   ])
-  await expect(page.getByTestId('release-shell-stepper').locator('.stepper-separator.is-completed')).toHaveCount(2)
+  await expect(page.getByTestId('release-shell-stepper').locator('[data-slot="separator"][data-state="completed"]')).toHaveCount(2)
 })
 
 test('the vertical stepper renders its navigation beside the active panel, on the server too', async ({ browser, baseURL, page }) => {
@@ -93,7 +93,7 @@ test('the vertical stepper renders its navigation beside the active panel, on th
   try {
     const serverPage = await context.newPage()
     await serverPage.goto(`${PATH}?mode=vertical`)
-    await expect(serverPage.getByTestId('release-shell-stepper')).toHaveClass(/(?:^|\s)stepper--vertical(?:\s|$)/)
+    await expect(serverPage.getByTestId('release-shell-stepper')).toHaveAttribute('data-layout', 'vertical')
     await expect(trigger(serverPage, 'One')).toHaveAttribute('aria-current', 'step')
     await expect(trigger(serverPage, 'Two')).toBeDisabled()
     await expect(serverPage.getByTestId('release-shell-step-one')).toBeVisible()
@@ -104,9 +104,9 @@ test('the vertical stepper renders its navigation beside the active panel, on th
 
   await open(page, '?mode=vertical')
   const stepper = page.getByTestId('release-shell-stepper')
-  await expect(stepper).toHaveClass(/(?:^|\s)stepper--vertical(?:\s|$)/)
+  await expect(stepper).toHaveAttribute('data-layout', 'vertical')
   const navigation = await stepper.locator('ol').boundingBox()
-  const panels = await stepper.locator('.stepper-panels').boundingBox()
+  const panels = await stepper.locator('[data-slot="panels"]').boundingBox()
   expect(panels.x).toBeGreaterThanOrEqual(navigation.x + navigation.width - 1)
 
   await trigger(page, 'Four').click()
