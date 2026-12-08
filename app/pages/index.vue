@@ -44,7 +44,7 @@ onMounted(() => {
     <DatePicker
       v-model="eventDate"
       :events
-      :ui="{ containerClass: ({ defaults }) => `${defaults.all} rounded-xl border border-slate-200 dark:border-ca` }"
+      :ui="{ base: 'rounded-xl border border-line' }"
       @update:period="eventMonth = $event.period.periodStart"
     />
 
