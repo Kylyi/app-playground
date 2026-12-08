@@ -604,6 +604,37 @@ test('Table exports the loaded rows as JSON', async ({ page }) => {
   expect(exported).toEqual(range(0, 10).map(id => ({ Name: `Item ${id}`, Group: `Group ${id % 3}` })))
 })
 
+test('Table exports the loaded rows as CSV and XLSX', async ({ page }) => {
+  const { table } = await open(page)
+  await expectIds(page, range(0, 10))
+
+  async function exportAs(label) {
+    const option = page.locator('.menu:visible').getByRole('button', { name: label, exact: true })
+
+    // The menu stays open after an export
+    if (!(await option.isVisible())) {
+      await table.locator('.table-top__export button').first().click()
+    }
+
+    const download = page.waitForEvent('download')
+    await option.click()
+
+    return download
+  }
+
+  const csv = await exportAs('CSV')
+  expect(csv.suggestedFilename()).toMatch(/^data-.*\.csv$/)
+  const text = await readFile(await csv.path(), 'utf8')
+  expect(text).toBe(`\uFEFF${['Name,Group', ...range(0, 10).map(id => `Item ${id},Group ${id % 3}`)].join('\r\n')}`)
+
+  const xlsx = await exportAs('Excel')
+  expect(xlsx.suggestedFilename()).toMatch(/^data-.*\.xlsx$/)
+  const bytes = await readFile(await xlsx.path())
+  // An XLSX file is a ZIP archive
+  expect(bytes.subarray(0, 2).toString()).toBe('PK')
+  expect(bytes.length).toBeGreaterThan(1000)
+})
+
 test('Table with only the export feature renders its top bar and export button', async ({ page }) => {
   const { table } = await open(page, '?exportOnly=true')
   await expectIds(page, range(0, 10))

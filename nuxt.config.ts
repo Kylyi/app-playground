@@ -97,7 +97,7 @@ export default defineNuxtConfig({
         'perfect-scrollbar',
         'valibot',
         'vite-plugin-vue-tracer/client/overlay',
-        'xlsx',
+        'write-excel-file/browser',
         'zod',
         'zod/v4/core',
       ],
