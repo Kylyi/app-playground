@@ -44,9 +44,9 @@ function appendRows() {
       :initial-rows-render-count
       :overscan="{ top: 32, bottom: 96 }"
       fetch-more
-      :ui="{ containerStyle: () => ({
+      :style="{
         height: `${viewportHeight}px`, width: '320px', display: viewportHidden ? 'none' : undefined,
-      }) }"
+      }"
       @virtual-scroll="startIndex = $event.visibleStartItem.index"
     >
       <template #default="{ row }">
@@ -68,7 +68,7 @@ function appendRows() {
       :threshold="10"
       :initial-rows-render-count
       :overscan="{ top: 32, bottom: 96 }"
-      :ui="{ containerStyle: () => ({ height: '180px', width: '320px' }) }"
+      :style="{ height: '180px', width: '320px' }"
     >
       <template #default="{ row }">
         <div :style="{ height: '32px' }">

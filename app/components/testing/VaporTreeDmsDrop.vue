@@ -92,7 +92,7 @@ onMounted(() => ready.value = true)
         dndConfig: { enabled: true, dropMode: 'parent' },
         searchConfig: { enabled: false },
         sortingConfig: { enabled: false },
-        ui: { containerStyle: () => ({ width: '400px', height: '300px' }) },
+        ui: { base: 'h-[300px] w-[400px]' },
       }"
       :drop-zone-config="{ enabled: true, fnc: dropFile }"
       :modifiers="{ onItemRename: renameItem }"

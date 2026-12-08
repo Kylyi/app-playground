@@ -103,10 +103,7 @@ onMounted(() => ready.value = true)
       :collapse-config
       :selection-config="{ enabled: controls, multi: true, emitKey: true }"
       :scroller-config="{ rowHeight: 36 }"
-      :ui="{
-        containerStyle: () => ({ width: '400px', height: '240px' }),
-        contentStyle: () => ({ height: '200px' }),
-      }"
+      :ui="{ base: 'h-[240px] w-[400px]', content: 'h-[200px]' }"
     />
     <template v-if="external">
       <div

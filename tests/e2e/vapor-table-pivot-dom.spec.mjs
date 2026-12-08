@@ -261,7 +261,7 @@ test('grouped Pivot pins the context of the rows scrolling underneath', async ({
   await expect(page.getByTestId('table-pivot-dom')).toHaveAttribute('data-ready', 'true')
   const rows = page.locator('.pivot-content__rows')
   const values = page.locator('.pivot-content__values')
-  const stuck = rows.locator('.virtual-scroll__row.is-stuck')
+  const stuck = rows.locator('.virtual-scroll__row[data-stuck]')
   await expect(rows.locator('.content-row').first()).toContainText('Group 0')
   await expect(rows.locator('.pivot-row-context')).toHaveCount(0)
 
@@ -275,8 +275,8 @@ test('grouped Pivot pins the context of the rows scrolling underneath', async ({
   await expect(stuck.locator('.pivot-row-context')).not.toContainText('Item')
   await expect.poll(() => values.evaluate(element => element.scrollTop)).toBe(200)
   // The value side of the pinned row stays blank
-  await expect(values.locator('.virtual-scroll__row.is-stuck')).toHaveCount(1)
-  await expect(values.locator('.virtual-scroll__row.is-stuck .pivot-value-item-cell')).toHaveCount(0)
+  await expect(values.locator('.virtual-scroll__row[data-stuck]')).toHaveCount(1)
+  await expect(values.locator('.virtual-scroll__row[data-stuck] .pivot-value-item-cell')).toHaveCount(0)
 
   // Past Group 0 only collapsed groups are visible, so the pinned row has no labels to show
   await rows.evaluate(element => element.scrollTop = element.scrollHeight)

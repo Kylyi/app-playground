@@ -131,7 +131,7 @@ onMounted(() => ready.value = true)
         searchConfig: { enabled: mode === 'header' },
         selectionConfig: { enabled: mode === 'menu' },
         sortingConfig: { enabled: false },
-        ui: { containerStyle: () => ({ width: '400px', maxWidth: '100%', height: '300px' }) },
+        ui: { base: 'h-[300px] w-[400px] max-w-full' },
       }"
     >
       <template

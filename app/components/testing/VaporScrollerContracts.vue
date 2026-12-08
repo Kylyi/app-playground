@@ -28,7 +28,7 @@ const treeConfig = computed<ITreeScrollerConfig<Node>>(() => ({
   threshold: 0,
   overscan: { top: treeOverscan.value, bottom: treeOverscan.value },
   initialRowsRenderCount: 4,
-  ui: { containerStyle: () => ({ height: '180px', width: '320px' }) },
+  ui: { base: 'h-[180px] w-[320px]' },
 }))
 
 function recordScroll(event: IVirtualScrollEvent) {
@@ -288,7 +288,7 @@ onMounted(() => ready.value = true)
       :row-height="36"
       :threshold="0"
       :sticky-indices="[0, 20, 40, 60, 80]"
-      :ui="{ containerStyle: () => ({ height: '180px', width: '320px' }) }"
+      :style="{ height: '180px', width: '320px' }"
     >
       <template #default="{ row }">
         <div :style="{ height: '36px' }">

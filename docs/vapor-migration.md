@@ -1272,6 +1272,58 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
     names the group of fields; `aria-busy` while loading. The CrudEditBtn transition uses
     Tailwind transitions and stops under `prefers-reduced-motion`.
 
+- [x] G12 — VirtualScroller, Tree and TreeDms on Tailwind 4 and `tv()` themes (2026-12-08)
+  (`virtualScrollerTheme`, `treeTheme`, `treeDmsTheme`). No behaviour was removed.
+  - **Breaking: `ui` is a map of class strings.** The `*Class` / `*Style` callbacks and
+    the `VIRTUAL_SCROLLER_DEFAULT_PROPS`, `VIRTUAL_SCROLLER_VERTICAL_DEFAULT_PROPS`,
+    `TREE_DEFAULT_PROPS` and `TREE_DMS_DEFAULT_PROPS` constants are gone. A class that
+    conflicts with a default replaces it (tailwind-merge).
+    - VirtualScroller / VirtualScrollerVertical: `containerClass` → `base`,
+      `contentClass` → `content`, `rowClass` → `row`. `containerStyle` is the plain
+      `style` attribute; `contentStyle` / `rowStyle` are gone (use `ui.content` /
+      `ui.row`, e.g. `[--x:1px]`).
+    - Tree: `containerClass` → `base`, `contentClass` → `content`, `nodeContentClass` →
+      `nodeContent`, `noDataClass` → `noData`, `actionsClass` → `actions`, `searchClass` →
+      `search`; new `node`, `collapseBtn`, `label`, `path`, `connector`, `loading`,
+      `dropIndicator`, `dropIndicatorIcon`, `dropIndicatorArrow` and `dropParent`. The
+      `containerStyle`, `contentStyle`, `noDataStyle`, `actionsStyle`, `searchStyle` and
+      `nodeContentStyle` callbacks are gone (use the class map or `style`).
+    - Tree: the per-node callbacks move out of `ui` to top-level props:
+      `ui.nodeClass({ node, index, defaults })` → `nodeClass({ node, index })` (added to
+      `ui.node`, so no `defaults`), `ui.nodeStyle` → `nodeStyle`, `ui.nodePadding` →
+      `nodePadding` (default `1rem`). A per-node content class is a `nodeClass` with a
+      `[&>[data-slot=node-content]]:…` variant.
+    - TreeDms: `ui` is its own map (`searchArea`, `header`, `label`, `actions`, `item`,
+      `icon`, `name`, `cancelBtn`, `cancelBtnLabel`, `confirm`, `confirmIcon`,
+      `confirmText`); `labelClass` → `label`, `labelStyle` is gone. The Tree's parts still
+      go through `treeProps.ui`. The `#search` slot no longer passes the old callback
+      `ui` to TreeDmsSearch.
+  - **Breaking: hook classes became `data-*` / ARIA attributes.** The hook classes
+    (`.virtual-scroll`, `.virtual-scroll__content`, `.virtual-scroll__row`, `.tree`,
+    `.tree__content`, `.tree-node`) stay. VirtualScroller: `.is-virtual` →
+    `[data-virtual]`, `.is-sticky-active` → `[data-sticky-active]`, `.is-stuck` →
+    `[data-stuck]`; parts are `[data-slot="virtual-scroller"]`, `[data-slot="content"]`,
+    `[data-slot="row"]` (with `data-sticky`). Tree node: `.is-focused` →
+    `[data-focused]`, `.is-hovered` → `[data-hovered]`, `.is-selected` →
+    `[aria-selected="true"]`, `.is-open` / `.is-collapsed` → `[aria-expanded]` and
+    `[data-state="open|closed"]`, `.is-searched` → `[data-searched]`, `.is-selectable` →
+    `[data-selectable]`, `.is-multi` / `.uses-checkbox` → `[data-multi]`; the level is
+    `data-level` and `aria-level`. `.is-root`, `.is-padded` and `.is-collapsible` are gone
+    (use `[data-level="0"]` / `[aria-expanded]`). `.tree-node__content`,
+    `.tree-node__content-label`, `.tree-node__content-path` and `.tree-node__connector` →
+    `[data-slot="node-content"]`, `[data-slot="label"]`, `[data-slot="path"]`,
+    `[data-slot="connector"]`. The `hide-scrollbar` class during a drag is
+    `[data-dragging]` on the content.
+  - Accessibility (WAI-ARIA APG tree): the scroller is `role="tree"` (named by the new
+    `ariaLabel` / `ariaLabelledby` props, `aria-multiselectable` with multi selection) and
+    keeps the focus; the focused node is its `aria-activedescendant`, because the rows are
+    virtual. Nodes are `role="treeitem"` with `aria-level`, `aria-expanded` and
+    `aria-selected`. Keys: ArrowUp / ArrowDown move (and wrap), ArrowRight opens a closed
+    node or goes to its first child, ArrowLeft closes an open node or goes to its parent,
+    Home / End go to the first / last node, Space or Enter selects, and typing a
+    character moves to the next node whose label starts with it. The collapse button is
+    out of the tab order (`tabindex="-1"`).
+
 Konkrétní důkazy pro uzavřené auditní body B–G jsou ve
 [závěrečném kontraktním záznamu](research/vapor-final-contract-audit.md#coverage-of-the-remaining-audit-gates)
 a v [testování](testing.md). Pokrytí významných scénářů není certifikací všech

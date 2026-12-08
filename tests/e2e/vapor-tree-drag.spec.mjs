@@ -14,7 +14,7 @@ test('Tree reports external movement, return, drop and cancellation without movi
     // Outside dragging can recycle the source row. Restore the viewport before
     // locating it; scrolling an absent virtual row cannot bring it back.
     await expect(page.locator('.ghost')).toHaveCount(0)
-    await page.locator('.tree .is-virtual').evaluate(el => {
+    await page.locator('.tree [data-slot="virtual-scroller"][data-virtual]').evaluate(el => {
       el.scrollTop = 0
     })
     await expect(node).toBeVisible()
@@ -146,7 +146,7 @@ test('Tree preserves an active drag when virtualization removes its source', asy
   await page.mouse.down()
   await page.mouse.move(from.x + 100, from.y + 60, { steps: 12 })
   await expect(page.locator('.ghost')).toHaveCount(1)
-  const scroller = page.locator('.tree .is-virtual')
+  const scroller = page.locator('.tree [data-slot="virtual-scroller"][data-virtual]')
   await scroller.evaluate(element => element.scrollTop = 6000)
   await expect(source).toHaveCount(0)
   await expect(page.locator('.ghost')).toHaveCount(1)

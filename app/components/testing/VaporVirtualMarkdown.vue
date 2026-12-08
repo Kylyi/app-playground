@@ -61,13 +61,13 @@ const loadedCount = computed(() => Object.values(documents).filter(Boolean).leng
       :row-height="120"
       :initial-rows-render-count="6"
       :overscan="{ top: 240, bottom: 360 }"
-      :ui="{ containerStyle: () => ({
+      :style="{
         height: 'min(680px, 70vh)',
         width: narrow ? '380px' : '820px',
         maxWidth: '100%',
         border: '1px solid #94a3b8',
         borderRadius: '8px',
-      }) }"
+      }"
       @virtual-scroll="visibleStart = $event.visibleStartItem.index"
     >
       <template #default="{ row }">

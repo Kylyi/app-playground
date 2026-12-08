@@ -29,7 +29,7 @@ function activateRow(id: number) {
     :threshold="10"
     :initial-rows-render-count="8"
     :overscan="{ top: 32, bottom: 96 }"
-    :ui="{ containerStyle: () => ({ height: '220px', width: '320px', maxWidth: '100%' }) }"
+    :style="{ height: '220px', width: '320px', maxWidth: '100%' }"
     @virtual-scroll="startIndex = $event.visibleStartItem.index"
   >
     <template #default="{ row }">

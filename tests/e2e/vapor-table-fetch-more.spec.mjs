@@ -44,7 +44,7 @@ test('a new Table query supersedes a held page and rejects its late result', asy
 test('Table fetchMore preserves pages, scroll position, row measurements and stops at total count', async ({ page }) => {
   const { scroller } = await openTable(page)
   await expect.poll(() => read(page, 'loaded-ids')).toEqual(Array.from({ length: 25 }, (_, id) => id))
-  await expect(scroller).toHaveClass(/(?:^|\s)is-virtual(?:\s|$)/)
+  await expect(scroller).toHaveAttribute('data-virtual')
   await page.getByRole('button', { name: 'Toggle fetch veto' }).click()
   await bottom(scroller)
   await expect(scroller.locator('.virtual-scroll__row[data-key="24"]')).toBeVisible()
@@ -149,7 +149,7 @@ test('Table fills an initially short viewport without user scrolling', async ({ 
   ])
   await bottom(scroller)
   await expect.poll(async () => (await read(page, 'loaded-ids')).length).toBeGreaterThan(9)
-  await expect(scroller).toHaveClass(/(?:^|\s)is-virtual(?:\s|$)/)
+  await expect(scroller).toHaveAttribute('data-virtual')
   await expect(page.getByTestId('max-pending')).toHaveText('1')
   await expect(page.getByRole('link', { name: 'Table · doplnění viewportu', exact: true }))
     .toHaveAttribute('href', '/cs-CZ/vapor-table-fetch-more?short=true')

@@ -35,7 +35,7 @@ test('sticky vertical scroller and typed Tree keep bounded rows aligned after AP
   await expect(page.getByTestId('scroller-contracts')).toHaveAttribute('data-ready', 'true')
   const vertical = page.getByTestId('vertical-contract')
   await page.getByRole('button', { name: 'Contract scroll 60', exact: true }).click()
-  await expect(vertical.locator('[data-index="60"]')).toHaveClass(/is-sticky-active/)
+  await expect(vertical.locator('[data-index="60"]')).toHaveAttribute('data-sticky-active')
   await captureState({ page, testInfo, target: vertical, state: 'vertical-sticky-60', families: ['VirtualScroller'] })
   await page.getByRole('button', { name: 'Contract clear', exact: true }).click()
   await expect(vertical.locator('.content-row')).toHaveCount(0)

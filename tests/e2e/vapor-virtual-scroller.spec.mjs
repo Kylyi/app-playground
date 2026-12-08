@@ -75,7 +75,7 @@ test('virtual rows measure growth and shrink without affecting another scroller'
   const primary = page.getByTestId('primary-scroller')
   const secondary = page.getByTestId('secondary-scroller')
   const row = (scroller, id) => scroller.locator(`.virtual-scroll__row[data-key="${id}"]`)
-  await expect(primary).toHaveClass(/(?:^|\s)is-virtual(?:\s|$)/)
+  await expect(primary).toHaveAttribute('data-virtual')
   await expect.poll(() => primary.locator('.virtual-scroll__row').count()).toBeLessThan(30)
   await expect(row(primary, 0)).toHaveCSS('height', '32px')
   await page.getByRole('button', { name: 'Toggle heights', exact: true }).click()

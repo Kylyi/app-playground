@@ -57,10 +57,7 @@ onMounted(() => ready.value = true)
       :search-config="{ enabled: false }"
       :selection-config
       :scroller-config="{ rowHeight: 36 }"
-      :ui="{
-        containerStyle: () => ({ width: '400px', maxWidth: '100%', height: '200px' }),
-        contentStyle: () => ({ height: '180px' }),
-      }"
+      :ui="{ base: 'h-[200px] w-[400px] max-w-full', content: 'h-[180px]' }"
       @select:node="({ node }) => events.push(`select:${node.id}`)"
       @unselect:node="({ node }) => events.push(`unselect:${node.id}`)"
     />

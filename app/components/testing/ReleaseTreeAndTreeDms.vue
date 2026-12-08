@@ -44,10 +44,7 @@ onMounted(() => ready.value = true)
       :search-config="{ enabled: true }"
       :selection-config="{ enabled: true, emitKey: true }"
       :scroller-config="{ rowHeight: 36 }"
-      :ui="{
-        containerStyle: () => ({ width: '400px', maxWidth: '100%', height: '240px' }),
-        contentStyle: () => ({ height: '180px' }),
-      }"
+      :ui="{ base: 'h-[240px] w-[400px] max-w-full', content: 'h-[180px]' }"
     >
       <template
         v-if="mode === 'loading'"

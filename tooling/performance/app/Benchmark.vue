@@ -151,14 +151,14 @@ onMounted(async () => {
           :sorting-config="{ enabled: false }"
           :selection-config="{ enabled: false }"
           :scroller-config="scrollerConfig"
-          :ui="{ contentStyle: () => ({ height: '320px' }) }"
+          :ui="{ content: 'h-[320px]' }"
         />
         <Pivot
           v-else-if="family === 'pivot'"
           ref="pivot"
           :data="rows"
           :items="pivotItems"
-          :ui="{ containerStyle: () => ({ width: '640px', height: '320px' }) }"
+          :style="{ width: '640px', height: '320px' }"
         />
         <Selector
           v-else-if="family === 'selector'"
@@ -176,7 +176,7 @@ onMounted(async () => {
           :initial-rows-render-count
           :threshold="10"
           :overscan="{ top: 64, bottom: 64 }"
-          :ui="{ containerStyle: () => ({ height: '320px', width: '640px' }) }"
+          :style="{ height: '320px', width: '640px' }"
         >
           <template #default="{ row }">
             <div class="benchmark-row">

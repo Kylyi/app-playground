@@ -36,7 +36,7 @@ test('Tree releases Tab and Shift+Tab from the rows and the search input', async
 
   await content.focus()
   await page.keyboard.press('ArrowDown')
-  await expect(page.locator('.tree-node.is-focused')).toHaveAttribute('data-id', 'node-1')
+  await expect(page.locator('.tree-node[data-focused]')).toHaveAttribute('data-id', 'node-1')
   await page.keyboard.press('Tab')
   await expect(content).not.toBeFocused()
   // Rendered rows may hold native buttons; Tab walks through them and out.
@@ -45,7 +45,7 @@ test('Tree releases Tab and Shift+Tab from the rows and the search input', async
   }
   await expect(after).toBeFocused()
   // Leaving the tree clears its virtual focus.
-  await expect(page.locator('.tree-node.is-focused')).toHaveCount(0)
+  await expect(page.locator('.tree-node[data-focused]')).toHaveCount(0)
   expect((await takeKeys()).filter(key => key === 'Tab:true')).toEqual([])
 
   await page.keyboard.press('Shift+Tab')
@@ -74,7 +74,7 @@ test('Tree keeps the keyboard-focused row inside its viewport while stepping and
   await content.focus()
 
   async function expectFocusedRowVisible(id) {
-    const row = page.locator('.tree-node.is-focused')
+    const row = page.locator('.tree-node[data-focused]')
     await expect(row).toHaveAttribute('data-id', id)
     await expect.poll(async () => {
       const [rowBox, viewport] = await Promise.all([row.boundingBox(), content.boundingBox()])
@@ -127,7 +127,7 @@ test('Tree search keeps caret keys and Enter without a focused node', async ({ p
 
   // ArrowDown still moves the virtual focus from the search box; Enter selects it.
   await page.keyboard.press('ArrowDown')
-  await expect(page.locator('.tree-node.is-focused')).toHaveAttribute('data-id', 'node-1')
+  await expect(page.locator('.tree-node[data-focused]')).toHaveAttribute('data-id', 'node-1')
   await page.keyboard.press('Enter')
   expect(await takeKeys()).toEqual(['ArrowDown:true', 'Enter:true'])
   await expect(page.getByTestId('release-tree-selection')).toHaveText('node-1')

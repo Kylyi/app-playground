@@ -194,7 +194,7 @@ onMounted(() => ready.value = true)
       :collapse-config
       :dnd-config="{ enabled: false }"
       :scroller-config="{ rowHeight: 36 }"
-      :ui="{ containerStyle: () => ({ width: '400px', maxWidth: '100%', height: '320px' }) }"
+      :ui="{ base: 'h-[320px] w-[400px] max-w-full' }"
       @error:search="searchErrors++"
     >
       <template #loading="{ loading }">

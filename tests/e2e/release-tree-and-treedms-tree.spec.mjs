@@ -131,26 +131,26 @@ test('Tree single selection selects by click, keeps it without clearable and cle
 
   await row(page, 'node-3').locator('.tree-node__content').click()
   await expect.poll(() => selectionValue(page)).toBe('node-3')
-  await expect(row(page, 'node-3')).toContainClass('is-selected')
+  await expect(row(page, 'node-3')).toHaveAttribute('aria-selected', 'true')
   await expect(events).toHaveText('select:node-3')
 
   // Not clearable: a second click keeps the selection and emits nothing.
   await row(page, 'node-3').locator('.tree-node__content').click()
   await expect.poll(() => selectionValue(page)).toBe('node-3')
-  await expect(row(page, 'node-3')).toContainClass('is-selected')
+  await expect(row(page, 'node-3')).toHaveAttribute('aria-selected', 'true')
   await expect(events).toHaveText('select:node-3')
 
   // Selecting another row moves the selection.
   await row(page, 'node-1').locator('.tree-node__content').click()
   await expect.poll(() => selectionValue(page)).toBe('node-1')
-  await expect(row(page, 'node-3')).not.toContainClass('is-selected')
-  await expect(row(page, 'node-1')).toContainClass('is-selected')
+  await expect(row(page, 'node-3')).not.toHaveAttribute('aria-selected', 'true')
+  await expect(row(page, 'node-1')).toHaveAttribute('aria-selected', 'true')
 
   await page.getByRole('button', { name: 'Toggle clearable', exact: true }).click()
   await expect(page.getByTestId('release-tree-clearable')).toHaveText('true')
   await row(page, 'node-1').locator('.tree-node__content').click()
   await expect.poll(() => selectionValue(page)).toBeNull()
-  await expect(page.locator('.tree-node.is-selected')).toHaveCount(0)
+  await expect(page.locator('.tree-node[aria-selected="true"]')).toHaveCount(0)
   await expect(events).toHaveText('select:node-3,select:node-1,unselect:node-1')
 })
 
@@ -158,16 +158,16 @@ test('Tree single selection emits the item object without emitKey, also with a c
   await openSelection(page, '?emitKey=false')
   await row(page, 'node-3').locator('.tree-node__content').click()
   await expect.poll(() => selectionValue(page)).toEqual({ id: 'node-3', label: 'Sibling' })
-  await expect(row(page, 'node-3')).toContainClass('is-selected')
+  await expect(row(page, 'node-3')).toHaveAttribute('aria-selected', 'true')
 
   // idKey="key": rows are identified by `key`; a clearable second click unselects.
   await openSelection(page, '?emitKey=false&idKey=key&clearable=true')
   await row(page, 'node-3').locator('.tree-node__content').click()
   await expect.poll(() => selectionValue(page)).toEqual({ key: 'node-3', label: 'Sibling' })
-  await expect(row(page, 'node-3')).toContainClass('is-selected')
+  await expect(row(page, 'node-3')).toHaveAttribute('aria-selected', 'true')
   await row(page, 'node-3').locator('.tree-node__content').click()
   await expect.poll(() => selectionValue(page)).toBeNull()
-  await expect(page.locator('.tree-node.is-selected')).toHaveCount(0)
+  await expect(page.locator('.tree-node[aria-selected="true"]')).toHaveCount(0)
   await expect(page.getByTestId('release-tree-selection-events')).toHaveText('select:node-3,unselect:node-3')
 })
 
@@ -224,7 +224,7 @@ test('Tree keyboard wraps between the first and last of 1,000 rows and keeps the
   await page.goto('/cs-CZ/vapor-tree-drag')
   await expect(page.getByTestId('tree-drag')).toHaveAttribute('data-ready', 'true')
   const content = page.locator('.tree__content')
-  const focused = page.locator('.tree-node.is-focused')
+  const focused = page.locator('.tree-node[data-focused]')
   const scrollTop = () => content.evaluate(el => el.scrollTop)
   await content.focus()
 
@@ -262,14 +262,14 @@ test('Tree keyboard wraps between the first and last of 1,000 rows and keeps the
 
 test('Tree keyboard expands and collapses with ArrowRight and ArrowLeft and selects with Enter', async ({ page }) => {
   await openControls(page)
-  const focused = page.locator('.tree-node.is-focused')
+  const focused = page.locator('.tree-node[data-focused]')
   await page.locator('.tree__content').focus()
 
   await page.keyboard.press('ArrowDown')
   await expect(focused).toHaveAttribute('data-id', 'node-1')
   await page.keyboard.press('ArrowRight')
   await expect(page.locator('.tree-node__content-label')).toHaveText(['Parent', 'Child', 'Sibling'])
-  await expect(row(page, 'node-1')).toContainClass('is-open')
+  await expect(row(page, 'node-1')).toHaveAttribute('aria-expanded', 'true')
   await page.keyboard.press('ArrowDown')
   await expect(focused).toHaveAttribute('data-id', 'node-2')
   // Enter on a leaf selects only that leaf; a second Enter releases it
@@ -281,7 +281,7 @@ test('Tree keyboard expands and collapses with ArrowRight and ArrowLeft and sele
   await expect(focused).toHaveAttribute('data-id', 'node-1')
   await page.keyboard.press('ArrowLeft')
   await expect(page.locator('.tree-node__content-label')).toHaveText(['Parent', 'Sibling'])
-  await expect(row(page, 'node-1')).toContainClass('is-collapsed')
+  await expect(row(page, 'node-1')).toHaveAttribute('aria-expanded', 'false')
   // Collapsing again is a no-op; the focused row stays.
   await page.keyboard.press('ArrowLeft')
   await expect(page.locator('.tree-node')).toHaveCount(2)

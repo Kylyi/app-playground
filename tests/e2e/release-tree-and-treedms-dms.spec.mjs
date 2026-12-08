@@ -130,7 +130,7 @@ test('TreeDms context menu offers file, folder and empty-area options and closes
   await expect(menuButtons(page)).toHaveText(['Přejmenovat', 'Smazat'])
   // A right-click does not select the row.
   await expect(page.getByTestId('release-dms-selection')).toHaveText('')
-  await expect(row(page, 'report')).not.toContainClass('is-selected')
+  await expect(row(page, 'report')).not.toHaveAttribute('aria-selected', 'true')
   await page.keyboard.press('Escape')
   await expect(menu(page)).toHaveCount(0)
 
