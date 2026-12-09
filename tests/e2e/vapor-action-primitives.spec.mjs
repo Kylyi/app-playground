@@ -25,9 +25,9 @@ test('action primitives preserve events, models, DOM properties and remount', as
   await draggableContainer.evaluate(element => element.moveItem(0, 1))
   await expect(page.getByTestId('draggable-container-item-0')).toHaveText('Second draggable')
   await draggableContainer.evaluate(element => element.disableDrop())
-  await expect.poll(() => draggableContainer.evaluate(element => element.classList.contains('no-drop'))).toBe(true)
+  await expect.poll(() => draggableContainer.evaluate(element => element.hasAttribute('data-no-drop'))).toBe(true)
   await draggableContainer.evaluate(element => element.enableDrop())
-  await expect.poll(() => draggableContainer.evaluate(element => element.classList.contains('no-drop'))).toBe(false)
+  await expect.poll(() => draggableContainer.evaluate(element => element.hasAttribute('data-no-drop'))).toBe(false)
 
   const pageDrawer = page.getByTestId('action-page-drawer')
   await expect(pageDrawer).toHaveClass(/(?:^|\s)is-open(?:\s|$)/)

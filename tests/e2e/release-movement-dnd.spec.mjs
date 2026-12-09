@@ -42,7 +42,7 @@ function domOrder(page, name) {
 
 function draggedIndex(page, name) {
   return container(page, name).evaluate(el => [...el.children]
-    .findIndex(child => child.classList.contains('is-dragged')))
+    .findIndex(child => child.hasAttribute('data-dragged')))
 }
 
 async function open(page) {
@@ -73,7 +73,7 @@ async function dragTo(page, { to, name, idx }) {
 
 async function expectIdle(page) {
   await expect(clones(page)).toHaveCount(0)
-  await expect(page.locator('.is-dragged')).toHaveCount(0)
+  await expect(page.locator('[data-dragged]')).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.style.overflowX)).toBe('')
 }
 
@@ -93,12 +93,12 @@ test('mouse drag reorders items inside one vertical container', async ({ page })
   const to = { x: Math.round(delta.x + delta.width / 2), y: Math.round(delta.y + 5) }
   await dragTo(page, { to, name: 'todo', idx: 2 })
 
-  await expect(container(page, 'todo').locator(':scope > .is-dragged [data-card-id]'))
+  await expect(container(page, 'todo').locator(':scope > [data-dragged] [data-card-id]'))
     .toHaveAttribute('data-card-id', 'a')
   await expect(clones(page)).toHaveCount(1)
   expect(await clones(page).evaluate(el => [el.style.position, el.style.pointerEvents, el.matches(':popover-open')]))
     .toEqual(['fixed', 'none', true])
-  await expect(clones(page)).not.toHaveClass(/(?:^|\s)is-dragged(?:\s|$)/)
+  await expect(clones(page)).not.toHaveAttribute('data-dragged')
   expect(await page.evaluate(() => document.documentElement.style.overflowX)).toBe('hidden')
 
   await page.mouse.up()
@@ -203,7 +203,7 @@ for (const cancel of ['release', 'Escape']) {
     }, below), 'The point must be outside every container.').toBe(false)
     await page.mouse.move(below.x, below.y, { steps: 5 })
     await expect.poll(() => container(page, 'todo').evaluate(el => {
-      return el.lastChild?.nodeType === Node.ELEMENT_NODE && el.lastChild.classList.contains('is-dragged')
+      return el.lastChild?.nodeType === Node.ELEMENT_NODE && el.lastChild.hasAttribute('data-dragged')
     })).toBe(true)
 
     if (cancel === 'Escape') {
@@ -335,8 +335,8 @@ test('server HTML renders the lists in model order without JavaScript', async ({
     await expect(page.getByTestId('release-dnd-todo').locator('[data-draggable-item]')).toHaveCount(4)
     expect(await domOrder(page, 'todo')).toEqual(['a', 'b', 'c', 'd'])
     expect(await domOrder(page, 'done')).toEqual(['e', 'f'])
-    await expect(page.getByTestId('release-dnd-todo')).toHaveClass(/(?:^|\s)is-vertical(?:\s|$)/)
-    await expect(page.getByTestId('release-dnd-row')).toHaveClass(/(?:^|\s)is-horizontal(?:\s|$)/)
+    await expect(page.getByTestId('release-dnd-todo')).toHaveAttribute('data-orientation', 'vertical')
+    await expect(page.getByTestId('release-dnd-row')).toHaveAttribute('data-orientation', 'horizontal')
     expect(await page.getByTestId('release-dnd-solo').evaluate(el => el.tagName)).toBe('BUTTON')
     await expect(page.getByTestId('release-dnd-todo-model')).toHaveText('["a","b","c","d"]')
   } finally {

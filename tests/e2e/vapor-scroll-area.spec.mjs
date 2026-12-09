@@ -6,7 +6,7 @@ assertRendererDiagnostics(test)
 test('ScrollArea initializes after its DOM ancestor transition and follows slot changes', async ({ page }) => {
   await page.goto('/cs-CZ/vapor-scroll-area')
   await expect(page.getByTestId('scroll-area-fixture')).toHaveAttribute('data-ready', 'true')
-  const area = page.locator('.scroll-area')
+  const area = page.locator('[data-slot="scroll-area"]')
   await expect(area.locator('.ps__rail-y')).toHaveCount(1)
   await expect(area).not.toHaveClass(/ps--active-y/)
   await page.getByRole('button', { name: 'Resize content' }).click()
@@ -27,7 +27,7 @@ test('ScrollArea initializes after its DOM ancestor transition and follows slot 
   const unmountedArea = await toggleArea.evaluateHandle(async button => {
     button.click()
     await Promise.resolve()
-    const element = document.querySelector('.scroll-area')
+    const element = document.querySelector('[data-slot="scroll-area"]')
     const rails = element?.querySelectorAll('.ps__rail-y').length
     button.click()
 
@@ -41,7 +41,7 @@ test('ScrollArea initializes after its DOM ancestor transition and follows slot 
     button.click()
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 
-    return document.querySelectorAll('.scroll-area .ps__rail-y').length
+    return document.querySelectorAll('[data-slot="scroll-area"] .ps__rail-y').length
   })
   expect(await railsAfterMount()).toBe(0)
   await expect(area.locator('.ps__rail-y')).toHaveCount(1)

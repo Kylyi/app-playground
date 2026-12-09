@@ -62,7 +62,7 @@ onMounted(() => {
         v-if="mounted"
         ref="area"
         :immediate
-        :ui="{ containerStyle: () => ({ position: 'relative', width: '240px', height: '120px' }) }"
+        style="position: relative; width: 240px; height: 120px"
       >
         <div
           data-testid="scroll-child"
