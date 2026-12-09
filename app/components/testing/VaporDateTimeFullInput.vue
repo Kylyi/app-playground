@@ -15,9 +15,13 @@ const input = useTemplateRef<{
   blur: () => void
   clear: () => void
 }>('input')
-const shownValue = computed(() => isNil(value.value) ? 'empty' : $date(value.value).utc().format('YYYY-MM-DDTHH:mm[Z]'))
-const disabledDays = (date: DateValue) => date.date() === 17
-const allowedDays = (date: DateValue) => date.date() !== 18
+const shownValue = computed(() => {
+  const zdt = isNil(value.value) ? undefined : toZonedDateTime(value.value, { utc: true })
+
+  return zdt ? formatDatePattern(zdt, 'YYYY-MM-DDTHH:mm[Z]') : 'empty'
+})
+const disabledDays = (date: Temporal.PlainDate) => date.day === 17
+const allowedDays = (date: Temporal.PlainDate) => date.day !== 18
 
 onMounted(() => ready.value = true)
 </script>

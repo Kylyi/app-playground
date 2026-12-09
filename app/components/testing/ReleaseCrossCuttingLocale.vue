@@ -10,11 +10,15 @@ const picked = ref<Datetime>('2026-03-14T10:00:00.000Z')
 // A locale switch re-formats what the inputs show; it must not emit a new value
 const emits = reactive({ date: 0, amount: 0, price: 0, picked: 0 })
 
-// A string date with a fixed value format and a DateValue model without one
+// A string date with a fixed value format and a Temporal.PlainDate model without one
 const editDate = ref<string | null>('2026-05-20')
-const dayjsDate = shallowRef<DateValue>($date('2026-12-09', { utc: false }))
+const dayjsDate = shallowRef<Temporal.PlainDate>(Temporal.PlainDate.from('2026-12-09'))
 const dateUpdates = ref<Array<string | null>>([])
 const dayjsUpdates = ref(0)
+
+function setDayjsDate() {
+  dayjsDate.value = Temporal.PlainDate.from('2026-05-20')
+}
 
 const modelJson = computed(() => JSON.stringify({
   date: date.value,
@@ -119,7 +123,7 @@ onMounted(() => ready.value = true)
       <button
         data-example-control
         type="button"
-        @click="dayjsDate = $date('2026-05-20', { utc: false })"
+        @click="setDayjsDate"
       >
         Set Dayjs date
       </button>

@@ -21,7 +21,7 @@ onMounted(() => ready.value = true)
         v-model="single"
         data-testid="single-picker"
       />
-      <output data-testid="single-value">{{ $date(single).format('YYYY-MM-DD') }}</output>
+      <output data-testid="single-value">{{ toPlainDate(single)?.toString() }}</output>
     </div>
 
     <div class="flex flex-col gap-2">
@@ -38,7 +38,7 @@ onMounted(() => ready.value = true)
         multi
         data-testid="multi-picker"
       />
-      <output data-testid="multi-value">{{ multi.map(date => $date(date).format('YYYY-MM-DD')).join(',') }}</output>
+      <output data-testid="multi-value">{{ multi.map(date => toPlainDate(date)?.toString()).join(',') }}</output>
     </div>
   </section>
 </template>

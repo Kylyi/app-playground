@@ -50,7 +50,13 @@ const instantDisabledDays = ['2026-06-10T23:30:00.000Z']
 const instantAllowedDays = ['2026-06-05T23:30:00.000Z']
 
 function formatPicked(value: Datetime) {
-  return $date(value).toISOString()
+  if (isPlainDate(value)) {
+    return value.toString()
+  }
+
+  const instant = toInstant(value)
+
+  return instant ? new Date(instant.epochMilliseconds).toISOString() : ''
 }
 
 onMounted(() => ready.value = true)

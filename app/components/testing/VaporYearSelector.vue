@@ -3,7 +3,7 @@ const selected = ref<Datetime>('2024-06-15T12:00:00.000Z')
 const mounted = ref(true)
 const ready = ref(false)
 const selector = useTemplateRef('selector')
-const selectedDate = computed(() => $date(selected.value).format('YYYY-MM-DD'))
+const selectedDate = computed(() => toPlainDate(selected.value)?.toString() ?? '')
 onMounted(() => ready.value = true)
 </script>
 

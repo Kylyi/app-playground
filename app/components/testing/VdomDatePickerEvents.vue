@@ -4,13 +4,13 @@
 // during setup, after the server already rendered the counter, so the counter
 // is shown only after mount.
 const selected = ref<Datetime>('2026-06-15')
-const month = ref($date('2026-06-15').startOf('month'))
+const month = ref(Temporal.PlainDate.from('2026-06-01'))
 const periodUpdates = ref(0)
 const ready = ref(false)
 
 const events = computed(() => {
   return [3, 16].map(day => ({
-    date: month.value.date(day).format('YYYY-MM-DD'),
+    date: month.value.with({ day }).toString(),
     color: 'period-event color-sky-500',
   }))
 })
@@ -43,6 +43,6 @@ onMounted(() => ready.value = true)
       data-example-output
       aria-label="Period month"
       data-testid="period-month"
-    >{{ month.format('YYYY-MM') }}</output>
+    >{{ month.toPlainYearMonth().toString() }}</output>
   </section>
 </template>

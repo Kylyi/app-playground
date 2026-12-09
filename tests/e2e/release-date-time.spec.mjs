@@ -65,8 +65,8 @@ test('DateInput renders a DD.MM.YYYY model through its pattern in SSR', async ({
 // #203: without a `utc` prop the inputs follow the public runtime `useUtc`.
 // The fixture instant is the 15th in UTC and the 16th in the local zone.
 const RUNTIME_UTC = {
-  off: { query: '', date: '16.06.2026', dateTime: '16.06.2026 01:30', day: '16', picked: '2026-06-19T22:00:00.000Z' },
-  on: { query: '?utc=true', date: '15.06.2026', dateTime: '15.06.2026 23:30', day: '15', picked: '2026-06-20T00:00:00.000Z' },
+  off: { query: '', date: '16.06.2026', dateTime: '16.06.2026 01:30', day: '16', picked: '2026-06-20' },
+  on: { query: '?utc=true', date: '15.06.2026', dateTime: '15.06.2026 23:30', day: '15', picked: '2026-06-20' },
 }
 
 for (const [mode, expected] of Object.entries(RUNTIME_UTC)) {

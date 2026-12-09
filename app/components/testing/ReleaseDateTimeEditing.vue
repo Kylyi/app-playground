@@ -44,13 +44,23 @@ const emitted = reactive({
   sameDayDraft: [] as string[],
 })
 
+function formatIso(value?: Datetime) {
+  if (isNil(value)) {
+    return String(value)
+  }
+
+  const instant = toInstant(value)
+
+  return instant ? new Date(instant.epochMilliseconds).toISOString() : String(value)
+}
+
 function showInstant(value?: Datetime) {
-  return isNil(value) ? String(value) : $date(value).toISOString()
+  return formatIso(value)
 }
 
 function onZoneUpdate(value?: Datetime) {
   events.zone.update++
-  emitted.zone.push(isNil(value) ? String(value) : $date(value).toISOString())
+  emitted.zone.push(formatIso(value))
 }
 
 function onTimeUpdate(value?: string) {
@@ -60,11 +70,13 @@ function onTimeUpdate(value?: string) {
 
 function onDateTimeUpdate(value?: Datetime) {
   events.datetime.update++
-  emitted.datetime.push(isNil(value) ? String(value) : `${typeof value}:${$date(value).toISOString()}`)
+  emitted.datetime.push(isNil(value) ? String(value) : `${typeof value}:${formatIso(value)}`)
 }
 
 function showDateTime(value?: Datetime) {
-  return isNil(value) ? 'empty' : $date(value).utc().format('YYYY-MM-DDTHH:mm[Z]')
+  const zdt = isNil(value) ? undefined : toZonedDateTime(value, { utc: true })
+
+  return zdt ? formatDatePattern(zdt, 'YYYY-MM-DDTHH:mm[Z]') : 'empty'
 }
 
 onMounted(() => ready.value = true)

@@ -24,11 +24,14 @@ function onTimeUpdate(value?: string) {
 
 function onDateTimeUpdate(value?: Datetime) {
   updates.datetime++
-  emittedDateTimes.value.push(isNil(value) ? String(value) : $date(value).toISOString())
+  const instant = isNil(value) ? undefined : toInstant(value)
+  emittedDateTimes.value.push(instant ? new Date(instant.epochMilliseconds).toISOString() : String(value))
 }
 
 function showDateTime(value?: Datetime) {
-  return isNil(value) ? 'empty' : $date(value).utc().format('YYYY-MM-DDTHH:mm[Z]')
+  const zdt = isNil(value) ? undefined : toZonedDateTime(value, { utc: true })
+
+  return zdt ? formatDatePattern(zdt, 'YYYY-MM-DDTHH:mm[Z]') : 'empty'
 }
 
 onMounted(() => ready.value = true)

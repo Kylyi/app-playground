@@ -1,15 +1,15 @@
 <script setup lang="ts" vapor>
 const ready = ref(false)
 const pickerValue = ref<Datetime | undefined>('2026-05-20')
-const pickerDisabledDays = ref<DateValue[]>([])
+const pickerDisabledDays = ref<Temporal.PlainDate[]>([])
 const updates = ref(0)
 
 function showPicker(value?: Datetime) {
-  return isNil(value) ? 'empty' : $date(value).format('YYYY-MM-DD')
+  return isNil(value) ? 'empty' : toPlainDate(value)?.toString() ?? 'empty'
 }
 
 function disablePickerDay() {
-  pickerDisabledDays.value = [$date('2027-06-20')]
+  pickerDisabledDays.value = [Temporal.PlainDate.from('2027-06-20')]
 }
 
 onMounted(() => ready.value = true)

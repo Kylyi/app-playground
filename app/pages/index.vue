@@ -4,7 +4,7 @@ import InputPrependPreview from '../components/testing/InputPrependPreview.vue'
 
 const val = ref<number>()
 const eventDate = ref<Datetime>()
-const eventMonth = ref($date().startOf('month'))
+const eventMonth = ref(startOf(today(), 'month'))
 const eventCategories = [
   { label: 'Schůzky', color: 'color-sky-500' },
   { label: 'Termíny', color: 'color-amber-500' },
@@ -22,7 +22,7 @@ const events = computed(() => {
     { day: 21, category: 1 },
     { day: 25, category: 2 },
   ].map(({ day, category }) => ({
-    date: eventMonth.value.date(day).format('YYYY-MM-DD'),
+    date: eventMonth.value.with({ day }).toString(),
     color: eventCategories[category]!.color,
   }))
 })

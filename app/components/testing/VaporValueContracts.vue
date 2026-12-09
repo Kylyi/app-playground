@@ -8,7 +8,7 @@ const value = ref<string | number | null>('Current')
 const relativeItem = reactive({ value: '', comparator: ComparatorEnum.EQUAL })
 const month = ref<Datetime>('2026-12-15T12:00:00Z')
 const relativeInput = useTemplateRef<{ focus: () => void }>('relativeInput')
-const monthLabel = computed(() => $date(month.value, { utc: true }).format('YYYY-MM'))
+const monthLabel = computed(() => toPlainDate(month.value, { utc: true })?.toPlainYearMonth().toString() ?? '')
 const zeroSelection = ref(0)
 const zeroOptions = [{ id: 0, label: 'Zero item' }, { id: 1, label: 'One item' }]
 const multiSelection = ref<number | number[] | undefined>(0)

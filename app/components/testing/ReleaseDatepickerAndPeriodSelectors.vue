@@ -12,7 +12,7 @@ const month = ref<Datetime>('2024-06-15T12:00:00.000Z')
 
 // A mid-month local instant, so a year change that keeps the day and time
 // cannot pass for the start of the month
-const timestamp = ref<Datetime>($date('2024-06-15T12:34:00').valueOf())
+const timestamp = ref<Datetime>(toZonedDateTime('2024-06-15T12:34:00')!.epochMilliseconds)
 
 const emptyGrid = ref<Datetime>()
 const nullGrid = ref<Datetime>(null)
@@ -20,7 +20,7 @@ const nullGrid = ref<Datetime>(null)
 // tests fake only the browser's clock, so a UTC month there could differ from the server's
 const showsUtcGrid = useRoute().query.utc === 'true'
 const nullUtcGrid = ref<Datetime>(null)
-const otherYearGrid = ref<Datetime>($date('2020-03-10T12:00:00').valueOf())
+const otherYearGrid = ref<Datetime>(toZonedDateTime('2020-03-10T12:00:00')!.epochMilliseconds)
 
 // A `null` model shows and steps from today, like an `undefined` one
 const nullYear = ref<Datetime>(null)
@@ -40,7 +40,13 @@ const uncontrolledValue = ref('empty')
 const clearCount = ref(0)
 
 function formatInstant(value: Datetime, format = 'YYYY-MM-DD HH:mm:ss') {
-  return isNil(value) || value === '' ? 'empty' : $date(value).format(format)
+  if (isNil(value) || value === '') {
+    return 'empty'
+  }
+
+  const parsed = toZonedDateTime(value)
+
+  return parsed ? formatDatePattern(parsed, format) : 'empty'
 }
 
 function handleUncontrolledUpdate(value: unknown) {
