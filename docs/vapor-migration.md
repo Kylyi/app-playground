@@ -1566,7 +1566,13 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
   - Sticky group rows (row view): the group rows are the scroller's `stickyIndices`, so the group
     row of the lines at the top stays pinned (`data-sticky-active`). One row is pinned at a time:
     nested levels do not stack, and the next group row slides under the pinned one instead of
-    pushing it out.
+    pushing it out. The arrow keys scroll a cell out from under it. `groupConfig.sticky: false`
+    turns the pinning off.
+  - Each built-in grouping has `toFilter(key, column, { timeZone })`: the group as filter items
+    (`ITableFilterItem[]`, ANDed as the column filters are; `tableGroupFilter(group, columns, ctx)`
+    joins a path's). A value is `eq` (a boolean `is`), a first letter `stw`, a band or a date span
+    `gte` + `lt`, the empty group `is.$empty`. A date-time span's bounds are instants (ISO, `Z`)
+    of the wall-clock bounds in the Table's time zone; a `date` / `yearMonth` span's are days.
   - Not yet: server mode (`loadGroups`, `toFilter`: groups and counts from the server).
   - Differs from gentl-solid so far: the toggle sits in the indented label cell, not in a
     `_grouping` gutter column; Shift+click range selection still follows the loaded order; the

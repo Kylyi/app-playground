@@ -381,3 +381,29 @@ test('the group row of the rows at the top stays pinned while they scroll by', a
   const viewport = await scroller.boundingBox()
   expect(Math.abs(box.y - viewport.y)).toBeLessThan(2)
 })
+
+test('↑ scrolls a cell out from under the pinned group row, and a pinned group row keeps its focus', async ({ page }) => {
+  const { table } = await open(page, '?group=(department.asc)&editable')
+  const scroller = table.locator('[data-slot="virtual-scroller"]').first()
+  const cell = name => dataRow(table, name).locator('.td[data-field="name"]')
+
+  await scroller.evaluate(el => el.scrollTop = 11 * 36)
+  await cell('Person 21').focus()
+  for (const name of ['Person 17', 'Person 13', 'Person 9']) {
+    await page.keyboard.press('ArrowUp')
+    await expect(cell(name)).toBeFocused()
+    const pinned = await table.locator('[data-slot="row"][data-sticky-active]').boundingBox()
+    const box = await cell(name).boundingBox()
+    expect(box.y).toBeGreaterThanOrEqual(pinned.y + pinned.height - 1)
+  }
+
+  // The Sales group row stays focused when it becomes the pinned one, and ← still folds it
+  const sales = groupRow(table, 'Sales').locator('[data-slot="group-label"]')
+  await scroller.evaluate(el => el.scrollTop = 0)
+  await sales.focus()
+  await scroller.evaluate(el => el.scrollTop = 300)
+  await expect(table.locator('[data-slot="row"][data-sticky-active] [data-slot="group-name"]')).toHaveText('Sales')
+  await expect(sales).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(dataRow(table, 'Person 1')).toHaveCount(0)
+})
