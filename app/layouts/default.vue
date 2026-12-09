@@ -57,6 +57,7 @@ const groups: { label: string, examples: Example[] }[] = [
       { label: 'Pivot · worker a remount', path: '/vapor-pivot-worker' },
       { label: 'Runtime ikony · pomalá odpověď', path: '/vapor-runtime-icons', mode: 'slow' },
       { label: 'VDOM → Vapor · aktualizace props', path: '/vdom-prop-sync' },
+      { label: 'ui-sdk Vue · Listbox a Select ve Vapor', path: '/ui-sdk-vue' },
       { label: 'Prezentační prvky · Vapor', path: '/vapor-presentation-primitives' },
       { label: 'Collapse · výška a cleanup', path: '/vapor-collapse-contracts' },
       { label: 'Collapse · odložené otevření', path: '/vapor-collapse-contracts', mode: 'slow' },
