@@ -1411,6 +1411,20 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
     The QueryBuilder toolbar button `.is-active` → `[data-active]`. The hook classes of
     the filter chips (`.table-filter-chip__label`, `__comparator`, `__value`,
     `__remove`) and the column dialog (`.columns__left`, `.columns__right`) stay.
+  - **Table roles, as in gentl-solid.** The row view is a `table`, or a `grid` when the
+    Table is `editable` or its rows are selectable (`selectionConfig.enabled`). The header,
+    rows and totals sit in a new `grid` part (`data-slot="grid"`, `.table-grid`), which carries
+    `role`, `aria-rowcount` (header, every row of the data set, totals), `aria-colcount`,
+    `aria-multiselectable` and `aria-busy`. The header and the totals each get a row element
+    (`headerRow` / `totalsRow` slots); rows and cells carry `aria-rowindex` (a page continues the
+    earlier pages) and `aria-colindex`, sortable headers `aria-sort`, selectable rows
+    `aria-selected`, the actions column a named header. The empty state is a row with one
+    spanning cell, the skeleton is hidden from assistive tech, and the whole-row link is owned
+    by the first cell (`aria-owns`). The card view and a replaced `row` or `header` slot render
+    no table roles; a custom `empty` slot renders inside the table, so give it `role="row"` and
+    a cell when the view is a table. Only an editable grid moves focus between cells with the
+    keys, as before. **Breaking for selectors** that take the header or rows as direct children
+    of the Table root: they are children of `.table-grid` now.
 
 Konkrétní důkazy pro uzavřené auditní body B–G jsou ve
 [závěrečném kontraktním záznamu](research/vapor-final-contract-audit.md#coverage-of-the-remaining-audit-gates)

@@ -401,7 +401,7 @@ test('Table search is debounced, refetches from page 1, shows its loader and fol
   // The help lists the searchable columns only
   await expect(table.locator('.table-search__help')).toHaveAccessibleName('Nápověda k vyhledávání')
   await table.locator('.table-search__help').click()
-  const help = page.locator('.menu').filter({ hasText: 'Vyhledávat lze ve sloupcích' })
+  const help = page.locator('[data-slot="menu"]').filter({ hasText: 'Vyhledávat lze ve sloupcích' })
   await expect(help).toBeVisible()
   await expect(help.locator('.table-search-help__column')).toHaveText(['Name'])
   await page.keyboard.press('Escape')
