@@ -893,7 +893,7 @@ Btn's native marker provides `element` and `focus()` without depending on `$el`;
 legacy `getElement()` behavior remains unchanged.
 
 
-### TanStack VirtualScroller: rows and columns
+### VirtualScroller: rows and columns
 
 VirtualScroller is the shared native Vapor implementation for rows and optional
 columns, retaining vertical defaults. Set `scrollerConfig: { virtualizeColumns: true }`
@@ -902,26 +902,27 @@ been removed; column props now belong to IVirtualScrollerProps. Direct consumers
 set `virtualizeColumns` on VirtualScroller itself. Existing scroll/measure/clear APIs
 are implemented alongside scrollToColumn and scrollToCell.
 
-TanStack owns measurements, offsets and ranges. Its
-[initialRect](https://tanstack.com/virtual/latest/docs/api/virtualizer#initialrect)
-provides SSR geometry: initialRowsRenderCount selects exactly that many initial
-rows (small nonvirtual lists still render all rows), and an estimated 1280px width
-bounds the initial columns. Browser dimensions replace those estimates on mount.
+ui-sdk's `createVirtualizer` (through `functions/use-virtual-list.ts`) owns measurements,
+offsets and ranges; it keeps a measured size per row key. Before the viewport is
+known (the server and hydration) the scroller keeps the first rows rendered:
+initialRowsRenderCount rows (VirtualScrollerVertical adds its overscan; small
+nonvirtual lists still render all rows), and an estimated 1280px width bounds the
+initial columns. Browser dimensions replace those estimates on mount.
 The SSR tests disable JavaScript; hydration tests capture errors and warnings.
-Vapor function refs are measured after DOM insertion, avoiding zero-height
-measurements and resulting scroll compensation. The actual viewport is now the
-component root; the temporary `display: contents` wrapper is removed. A dedicated
-VDOM root consumer verifies attributes, layout, focus, scroll events, the public
-element ref and remounting, alongside native-owner and JavaScript-disabled SSR
-checks. Its localized `?mode=vdom` navigation entry is tested too.
+A Vapor function ref runs before its row is inserted, while the row still belongs
+to the inert document of the template it was cloned from (which has no
+ResizeObserver), so a row is measured once it is in the document. The actual
+viewport is the component root. A dedicated VDOM root consumer verifies
+attributes, layout, focus, scroll events, the public element ref and remounting,
+alongside native-owner and JavaScript-disabled SSR checks. Its localized
+`?mode=vdom` navigation entry is tested too.
 
-Row measurements use TanStack's
-[animation-frame ResizeObserver delivery](https://tanstack.com/virtual/latest/docs/api/virtualizer#useanimationframewithresizeobserver)
-because growth/shrink updates otherwise produce a WebKit observer loop. The
-failure also reproduced with the old wrapper restored. This deliberately defers
-measurement by one frame; it is a targeted loop fix, not a general performance
-optimization. Existing growth/shrink/clear/remount checks retain their browser
-error assertions.
+The virtualizer's own notifications (scroll, resize, a row measured inside
+ResizeObserver delivery) reach Vue on the next animation frame, because
+growth/shrink updates otherwise produce a WebKit observer loop. An explicit
+`updateRowHeight` moves the rows at once. Existing growth/shrink/clear/remount
+checks retain their browser error assertions. Only a vertical scroll emits
+`virtualScroll`.
 
 `/vapor-table-fetch-more` exercises the real Table loading pipeline with a delayed
 in-memory loadData callback: pages 25/25/25/8, cursor/skip values, fetch veto,
