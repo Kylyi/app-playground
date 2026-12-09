@@ -10,6 +10,15 @@ const fruits = [
   { value: 'date', label: 'Date' },
 ]
 const listValue = ref<string[]>(['banana'])
+
+// A long list: ui-sdk's Listbox around our (Vapor) VirtualScroller, which renders only the visible options
+const many = Array.from({ length: 1000 }, (_, index) => ({ id: index, value: `item-${index}`, label: `Item ${index}` }))
+const manyValue = ref<string | null>(null)
+const manyScroller = useTemplateRef('manyScroller')
+
+function scrollToHighlighted(_value: unknown, details: { index: number }) {
+  manyScroller.value?.scrollTo(details.index, { align: 'auto' })
+}
 const selectValue = ref<string | null>(null)
 const ready = ref(false)
 onMounted(() => ready.value = true)
@@ -39,6 +48,36 @@ onMounted(() => ready.value = true)
       </ListboxItem>
     </Listbox>
     <output data-testid="sdk-listbox-value">{{ listValue.join(',') }}</output>
+
+    <Listbox
+      v-model:value="manyValue"
+      aria-label="Many items"
+      :items="many"
+      virtual-focus
+      :keep-in-view="false"
+      data-testid="sdk-virtual-listbox"
+      class="w-60 rounded border border-line"
+      @highlight="scrollToHighlighted"
+    >
+      <VirtualScroller
+        ref="manyScroller"
+        :rows="many"
+        :row-height="28"
+        class="h-48"
+      >
+        <template #default="{ row, index }">
+          <ListboxItem
+            :value="row.value"
+            :label="row.label"
+            :index
+            class="w-full px-2 py-1 data-[highlighted]:bg-surface-hover data-[selected]:font-bold"
+          >
+            {{ row.label }}
+          </ListboxItem>
+        </template>
+      </VirtualScroller>
+    </Listbox>
+    <output data-testid="sdk-virtual-value">{{ manyValue ?? '' }}</output>
 
     <Select
       v-model:value="selectValue"
