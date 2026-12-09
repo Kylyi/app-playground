@@ -134,6 +134,38 @@ test('MenuConfirmation forwards trigger and noClose to its menu', async ({ page 
   await expect(menu).toHaveCount(0)
 })
 
+test('a long press opens a contextmenu menu on touch, once', async ({ browser, browserName, baseURL }) => {
+  test.skip(browserName !== 'chromium', 'Native touch holds use Chromium CDP')
+  // iOS fires no `contextmenu`: the menu's trigger gets one from the held press
+  const context = await createObservedContext(browser, { baseURL, viewport: { width: 1280, height: 900 }, hasTouch: true })
+  try {
+    const page = await context.newPage()
+    await openPage(page)
+    const trigger = page.getByTestId('release-confirmation-trigger')
+    const menu = page.getByTestId('release-confirmation-menu')
+    const box = await trigger.boundingBox()
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    const session = await context.newCDPSession(page)
+
+    // A short tap is a click: it does not open it
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 700)))
+    await expect(menu).toHaveCount(0)
+
+    // A held press opens it, and the browser's own `contextmenu` (where it fires one) does not toggle it shut
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 900)))
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect(menu).toBeVisible()
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 300)))
+    await expect(menu).toBeVisible()
+    await expect(menu).toContainText('Confirm from context menu')
+  } finally {
+    await context.close()
+  }
+})
+
 test('a persistent Dialog bounces without stacking animationend listeners', async ({ page }) => {
   await page.addInitScript(() => {
     const addEventListener = EventTarget.prototype.addEventListener
