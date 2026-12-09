@@ -152,21 +152,56 @@ test('card view: a heading with its toggle above each group of cards', async ({ 
   await expect(table.locator('[data-slot="card-group"]').nth(1)).toContainText('Sales')
 })
 
-test('arrow keys move through the rows in the order shown, past group rows and collapsed groups', async ({ page }) => {
+test('arrow keys stop on group rows: → opens, ← closes or goes to the parent, ↓ goes on into the rows', async ({ page }) => {
   const { table } = await open(page, '?group=(department.asc)&editable')
   const cell = name => dataRow(table, name).locator('.td[data-field="name"]')
+  const label = name => groupRow(table, name).locator('[data-slot="group-label"]')
 
-  // Person 22 is IT's last row; Sales starts with Person 1
+  // Person 22 is IT's last row: ↓ stops on the Sales group row, then goes on to Person 1
   await cell('Person 22').focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(label('Sales')).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await expect(cell('Person 1')).toBeFocused()
 
-  await groupRow(table, 'Sales').getByRole('button', { name: 'Sbalit Sales' }).click()
-  await cell('Person 22').focus()
+  // ← from a row's first cell goes to its group row; ← there collapses, → opens again
+  await page.keyboard.press('ArrowLeft')
+  await expect(label('Sales')).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(dataRow(table, 'Person 1')).toHaveCount(0)
+  await expect(groupRow(table, 'Sales').locator('[data-slot="group-toggle"]')).toHaveAttribute('aria-expanded', 'false')
+  await page.keyboard.press('ArrowRight')
+  await expect(cell('Person 1')).toBeVisible()
+
+  // A collapsed group is one line: ↑ from the Support group row lands on Sales', then on Person 21 above it
+  await label('Sales').focus()
+  await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowDown')
-  await expect(cell('Person 3')).toBeFocused()
+  await expect(label('Support')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(label('Sales')).toBeFocused()
   await page.keyboard.press('ArrowUp')
   await expect(cell('Person 22')).toBeFocused()
+})
+
+test('Shift+Space on a group row selects its rows, Enter folds it', async ({ page }) => {
+  const { table } = await open(page, '?group=(department.asc)&editable&select')
+  const label = groupRow(table, 'IT').locator('[data-slot="group-label"]')
+
+  await label.focus()
+  await page.keyboard.press('Shift+Space')
+  await expect(table.locator('.tr[data-view="row"][data-selected]')).toHaveCount(6)
+  await page.keyboard.press('Enter')
+  await expect(dataRow(table, 'Person 2')).toHaveCount(0)
+})
+
+test('nested group rows: ← from a collapsed inner group goes to its parent', async ({ page }) => {
+  const { table } = await open(page, '?group=(started:year.desc,started:month.asc)&editable&level1')
+  const label = groupRows(table).nth(1).locator('[data-slot="group-label"]')
+
+  await label.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(groupRow(table, '2024').locator('[data-slot="group-label"]')).toBeFocused()
 })
 
 test("a group row's checkbox selects its rows, and shows when only some are selected", async ({ page }) => {
@@ -331,4 +366,18 @@ test('Collapse all and Expand all in the menu act on the groups', async ({ page 
   await page.locator('[data-slot="group-by-expand-all"]').click()
   await expect(dataRow(table, 'Person 2')).toBeVisible()
   expect(await readJson(page, 'collapsed-groups')).toEqual([])
+})
+
+test('the group row of the rows at the top stays pinned while they scroll by', async ({ page }) => {
+  const { table } = await open(page, '?group=(department.asc)')
+  const scroller = table.locator('[data-slot="virtual-scroller"]').first()
+
+  // Groups start at lines 0 (IT), 7 (Sales), 14 (Support) and 21 (empty); every line is 36px
+  await scroller.evaluate(el => el.scrollTop = 10 * 36)
+  const active = table.locator('[data-slot="row"][data-sticky-active]')
+  await expect(active.locator('[data-slot="group-name"]')).toHaveText('Sales')
+
+  const box = await active.boundingBox()
+  const viewport = await scroller.boundingBox()
+  expect(Math.abs(box.y - viewport.y)).toBeLessThan(2)
 })

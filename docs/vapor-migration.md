@@ -1558,7 +1558,16 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
     press removes a level, Alt+← / Alt+→ moves it, and the focus stays on a chip. The menu's logic
     is in `functions/table-group-by-model.ts` with solid's unit tests. New theme slots `grouping`,
     `groupingSeparator`.
-  - Not yet: ←/→ on group rows, server mode (`loadGroups`, `toFilter`), sticky group rows.
+  - Keyboard (an editable grid while grouped): a group row's label cell is an arrow-key stop
+    (`data-group-id`, `tabindex="-1"`). ↑ / ↓ from a row stop on the group row next to it, ← from a
+    row's first cell goes to its group row; on a group row → opens it, ← closes it or goes to the
+    parent group, ↑ / ↓ go on to the next line, Enter / Space fold it, Shift+Space selects its
+    rows. The toggle button stays a native tab stop.
+  - Sticky group rows (row view): the group rows are the scroller's `stickyIndices`, so the group
+    row of the lines at the top stays pinned (`data-sticky-active`). One row is pinned at a time:
+    nested levels do not stack, and the next group row slides under the pinned one instead of
+    pushing it out.
+  - Not yet: server mode (`loadGroups`, `toFilter`: groups and counts from the server).
   - Differs from gentl-solid so far: the toggle sits in the indented label cell, not in a
     `_grouping` gutter column; Shift+click range selection still follows the loaded order; the
     menu's levels reorder with Alt+↑ / Alt+↓ only (no drag handle); a text column (value or first
