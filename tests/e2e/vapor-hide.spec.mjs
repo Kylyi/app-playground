@@ -89,6 +89,30 @@ test('hide closes the overlay of a legacy VDOM fragment owner and lets an explic
   await expect(models).toHaveText('true/false/true')
 })
 
+test('hide during a leave transition does not close the overlay under the leaving one', async ({ page }) => {
+  await page.goto('/vapor-hide?transition=on')
+  await expect(page.getByTestId('hide-fixture')).toHaveAttribute('data-ready', 'true')
+  const models = page.getByTestId('hide-models')
+  await page.getByRole('button', { name: 'Open overlays', exact: true }).dispatchEvent('click')
+  await expect(models).toHaveText('true/true/true')
+  await expect(page.locator('.floating-element')).toHaveCount(3)
+
+  // The second click comes a frame later, while the inner menu still leaves
+  const overlaysAtSecondClick = await page.evaluate(() => new Promise(resolve => {
+    const button = [...document.querySelectorAll('button')].find(el => el.textContent.trim() === 'Hide latest')
+    button.click()
+    requestAnimationFrame(() => {
+      const count = document.querySelectorAll('.floating-element').length
+      button.click()
+      resolve(count)
+    })
+  }))
+
+  expect(overlaysAtSecondClick).toBe(3)
+  await expect(page.locator('.floating-element')).toHaveCount(2)
+  await expect(models).toHaveText('true/true/false')
+})
+
 test('hide is safe during server rendering', async ({ browser, baseURL }) => {
   const context = await createObservedContext(browser, { javaScriptEnabled: false, baseURL })
   try {

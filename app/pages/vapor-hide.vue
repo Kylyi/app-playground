@@ -14,6 +14,9 @@ const route = useRoute()
 const hasVdomOwner = route.query.owner === 'vdom'
 const vdomOwner = shallowRef<ComponentInternalInstance | null>(null)
 
+// `?transition=on`: the menus animate, for a `$hide()` during a leave
+const hasTransition = route.query.transition === 'on'
+
 const dialogTarget = useTemplateRef<HTMLSpanElement>('dialogTarget')
 const outerTarget = useTemplateRef<HTMLSpanElement>('outerTarget')
 const innerTarget = useTemplateRef<HTMLSpanElement>('innerTarget')
@@ -209,7 +212,7 @@ async function open() {
       manual
       no-overlay
       no-uplift
-      no-transition
+      :no-transition="!hasTransition"
       no-bounce
     >
       <span ref="outerTarget">Outer menu content</span>
@@ -228,7 +231,7 @@ async function open() {
       manual
       no-overlay
       no-uplift
-      no-transition
+      :no-transition="!hasTransition"
       no-bounce
     >
       <span ref="innerTarget">Inner menu content</span>
