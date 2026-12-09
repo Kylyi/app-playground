@@ -40,7 +40,7 @@ onMounted(() => ready.value = true)
       v-if="visible"
       :data
       :items
-      :ui="{ containerStyle: () => ({ height: '360px' }) }"
+      :style="{ height: '360px' }"
       data-testid="filters-pivot"
     />
   </section>

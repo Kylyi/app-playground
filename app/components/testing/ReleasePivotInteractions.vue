@@ -96,7 +96,7 @@ onMounted(() => ready.value = true)
       :data="rows"
       :config="narrow ? { leftPanelWidth: '120px' } : undefined"
       :performance="warning ? { sourceRowWarningThreshold: 1 } : undefined"
-      :ui="{ containerStyle: () => ({ width: '600px', height: '360px' }) }"
+      :style="{ width: '600px', height: '360px' }"
       row-clickable
       cell-clickable
       data-testid="release-pivot"

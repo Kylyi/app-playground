@@ -44,7 +44,7 @@ onMounted(() => ready.value = true)
       v-if="visible"
       :data="rows"
       :items
-      :ui="{ containerStyle: () => ({ width: '640px', height: '320px' }) }"
+      :style="{ width: '640px', height: '320px' }"
       data-testid="worker-pivot"
     />
   </section>

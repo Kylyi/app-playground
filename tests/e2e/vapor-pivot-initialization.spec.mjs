@@ -10,7 +10,7 @@ for (const mode of ['static', 'immediate', 'deferred']) {
     try {
       const serverPage = await context.newPage()
       await serverPage.goto(url)
-      await expect(serverPage.locator('.pivot-loading.is-initial')).toBeVisible()
+      await expect(serverPage.locator('.pivot-loading[data-initial]')).toBeVisible()
       if (mode === 'deferred') {
         await expect(serverPage.locator('.pivot-content')).toHaveCount(0)
       } else {
@@ -24,7 +24,7 @@ for (const mode of ['static', 'immediate', 'deferred']) {
 
     // The initial overlay covers a running load instead of an empty state
     async function expectInitialLoading() {
-      await expect(page.locator('.pivot-loading.is-initial')).toBeVisible()
+      await expect(page.locator('.pivot-loading[data-initial]')).toBeVisible()
       await expect(page.locator('.pivot-empty')).toHaveCount(0)
     }
 

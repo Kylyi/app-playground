@@ -110,7 +110,7 @@ test('nested form errors, drawers and action confirmations remain readable', asy
 test('Pivot filter and nested comparator picker stay usable while rows change', async ({ page }, testInfo) => {
   await open(page, 'vapor-pivot-filters', 'pivot-filters-example')
   const pivot = page.getByTestId('filters-pivot')
-  const rows = pivot.locator('.pivot-content__rows .pivot-row-item:not(.is-grand-total)')
+  const rows = pivot.locator('.pivot-content__rows .pivot-row-item:not([data-kind="grandTotal"])')
   await expect(rows).toContainText(['Alpha', 'Beta', 'Gamma'])
   await pivot.locator('[data-pivot-row="team"] .pivot-filter-btn').click()
   const menu = page.locator('.menu, .dialog__wrapper').filter({ has: page.locator('.pivot-filter-menu') })

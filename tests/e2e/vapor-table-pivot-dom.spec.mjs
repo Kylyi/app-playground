@@ -140,7 +140,7 @@ test('Table and Pivot render with SSR', async ({ browser, baseURL }) => {
     await expect(page.locator('.table-totals')).toContainText('Total')
     await expect(page.locator('.pivot')).toBeVisible()
     await expect(page.locator('.pivot-top')).toBeVisible()
-    await expect(page.locator('.pivot-loading.is-initial')).toBeVisible()
+    await expect(page.locator('.pivot-loading[data-initial]')).toBeVisible()
   } finally {
     await context.close()
   }

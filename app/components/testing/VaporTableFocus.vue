@@ -34,7 +34,7 @@ onMounted(() => ready.value = true)
     <Pivot
       :data="rows"
       :items
-      :ui="{ containerStyle: () => ({ width: '600px', minHeight: '100px' }) }"
+      :style="{ width: '600px', minHeight: '100px' }"
     />
   </section>
 </template>

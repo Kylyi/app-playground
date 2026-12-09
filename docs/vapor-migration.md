@@ -1425,6 +1425,41 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
     a cell when the view is a table. Only an editable grid moves focus between cells with the
     keys, as before. **Breaking for selectors** that take the header or rows as direct children
     of the Table root: they are children of `.table-grid` now.
+- [x] G15 — Pivot on Tailwind 4 and a `tv()` theme (2026-12-09) (`pivotTheme` in
+  `pivot.theme.ts`). No behaviour was removed; attributify and the scoped `@apply` styles
+  are gone from the Pivot.
+  - **Breaking: `ui` is a map of class strings.** The `*Class` / `*Style` callbacks and
+    `PIVOT_DEFAULT_PROPS` are gone. The keys lose their suffix: `containerClass` → `base`,
+    `topClass` → `top`, `titleClass` → `title`, `columnFiltersClass` → `columnFilters`,
+    `filtersClass` → `filters`, `headerClass` → `header`, `rowHeaderClass` → `rowHeader`,
+    `rowHeaderCellClass` → `rowHeaderCell`, `valueHeaderClass` → `valueHeader`,
+    `valueHeaderCellClass` → `valueHeaderCell`, `contentClass` → `content`,
+    `rowsWrapperClass` → `rowsWrapper`, `rowsScrollerClass` → `rowsScroller`,
+    `valuesScrollerClass` → `valuesScroller`, `rowItemClass` → `rowItem`,
+    `rowItemCellClass` → `rowItemCell`, `valueItemClass` → `valueItem`,
+    `valueItemCellClass` → `valueItemCell`, `loadingClass` → `loading`; new `empty`,
+    `splitter` and `splitterActive`. A class that conflicts with a default replaces it. The
+    classes resolve once per pivot. `containerStyle` is the plain `style` attribute; the other
+    `*Style` callbacks are gone (use the class map or `style`).
+  - **Breaking: state classes became `data-*` attributes.** `.is-subtotal`,
+    `.is-grand-total`, `.is-total` and `.is-empty-row` → `data-kind` (`item`, `subtotal`,
+    `grandTotal`, `emptyRow`, … from the row or cell model); `.is-odd` → `data-odd`;
+    `.is-hovered` → `data-hovered`; `.is-clickable` → `data-clickable`; `.is-collapsible` →
+    `data-collapsible`; the loading overlay's `.is-initial` → `data-initial`; the filter
+    button's `.is-filtered` → `data-filtered`. The hook classes (`.pivot`, `.pivot-top`,
+    `.pivot-header`, `.pivot-row-header(-cell)`, `.pivot-value-header(-cell)`,
+    `.pivot-content`, `.pivot-content__rows`, `.pivot-content__values`, `.pivot-row-item(-cell)`,
+    `.pivot-value-item(-cell)`, `.pivot-row-context`, `.pivot-loading`, `.pivot-empty`,
+    `.pivot-filter-btn`, `.pivot-configuration__item`, `.pivot-performance-warning`) stay, and
+    the parts carry `data-slot`.
+  - Accessibility: a clickable row is a named `group` (it was a `row` with no grid around it),
+    so its collapse button stays a valid child; the icon-only filter button is named after its
+    field ("Filter Team", new `pivot.filterField`); the loading overlay has a text for screen
+    readers (new `pivot.loading`); the performance warning is announced (`role="alert"`) without
+    taking the focus; resize handles and decorative chevrons are hidden from assistive tech.
+    The row labels and the values still scroll in two separate scrollers, so the Pivot is not
+    a `grid` yet: gentl-solid's grid (one viewport, `aria-activedescendant`, arrow keys) needs
+    that layout first.
 
 Konkrétní důkazy pro uzavřené auditní body B–G jsou ve
 [závěrečném kontraktním záznamu](research/vapor-final-contract-audit.md#coverage-of-the-remaining-audit-gates)

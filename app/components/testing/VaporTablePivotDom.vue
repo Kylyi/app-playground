@@ -183,14 +183,10 @@ onMounted(() => ready.value = true)
         :config="cellContracts ? { valuesOnRows } : undefined"
         :row-clickable="!cellContracts || clickMode !== 2"
         :cell-clickable="!cellContracts || clickMode === 0"
-        :ui="{
-          containerStyle: () => ({ width: '600px', height: '300px' }),
-          ...(route.query.updates
-            ? { contentStyle: configVersion % 2
-              ? () => ({ backgroundColor: 'rgb(210, 230, 250)' })
-              : () => ({ backgroundColor: 'rgb(250, 230, 210)' }) }
-            : {}),
-        }"
+        :style="{ width: '600px', height: '300px' }"
+        :ui="route.query.updates
+          ? { content: configVersion % 2 ? '[background-color:rgb(210,230,250)]' : '[background-color:rgb(250,230,210)]' }
+          : undefined"
         @click:row="pivotRowClicks++"
         @click:cell="handlePivotCellClick"
       >
