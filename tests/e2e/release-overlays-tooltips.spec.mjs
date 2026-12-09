@@ -15,7 +15,7 @@ async function center(locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
-test('a hover Tooltip opens after its delay, survives a real click and closes on pointer leave', async ({ page }) => {
+test('a hover Tooltip opens after its delay, closes on a press until the pointer leaves, and reopens on the next hover', async ({ page }) => {
   await page.clock.install()
   await openPage(page)
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
@@ -31,18 +31,22 @@ test('a hover Tooltip opens after its delay, survives a real click and closes on
   await expect(bubble).toBeVisible()
   await expect(bubble).toContainText('Hover help text')
 
-  // A pointer click on a hover trigger does not toggle it closed
+  // A press closes it, so it never covers what the press opened, and it stays closed while the pointer rests
   await page.mouse.down()
   await page.mouse.up()
-  await page.clock.runFor(50)
-  await expect(bubble).toBeVisible()
-  await expect(page.getByTestId('release-tooltips-models')).toHaveText('true/false')
-
-  // Mouse focus is not :focus-visible, so leaving closes it
-  await page.mouse.move(0, 0)
-  await page.clock.runFor(1)
+  await page.clock.runFor(1000)
   await expect(bubble).toHaveCount(0)
   await expect(page.getByTestId('release-tooltips-models')).toHaveText('false/false')
+
+  // Leaving ends the press: the next hover opens it again after the delay
+  await page.mouse.move(0, 0)
+  await page.clock.runFor(1000)
+  await page.mouse.move(x, y)
+  await page.clock.runFor(299)
+  await expect(bubble).toHaveCount(0)
+  await page.clock.runFor(1)
+  await expect(bubble).toBeVisible()
+  await expect(page.getByTestId('release-tooltips-models')).toHaveText('true/false')
 })
 
 test('a hover Tooltip opened by keyboard focus stays open when the pointer leaves', async ({ page, browserName }) => {
