@@ -1,5 +1,9 @@
 # Migrace UI a Utilities na Vapor
 
+> Pro uživatele knihovny: všechny breaking changes s postupem migrace jsou v
+> [Upgrading to 2.3-vapor](../packages/UI/docs/en-US/migration-2.3-vapor.md).
+> Tento dokument je pracovní záznam migrace.
+
 Pracovní checklist, aktualizováno 2026-10-25; starší záznamy níže popisují jednotlivé etapy. Hlavní místo pro průběžné odškrtávání.
 Podklady: audit zdrojů UI/Utilities, [Nuxt pilot](research/nuxt-vapor.md),
 [Selector a initRef](research/selector-vapor.md), [testování](testing.md).
@@ -1793,9 +1797,9 @@ s DOM (bez `PrimitiveContext`). Změny chování a rozhraní:
   `placement` a `offset` zůstávají (vlastní typy `PopupPlacement`,
   `PopupOffset`). `cover` a `matchHeight` dělá posun k referenci, okno s
   `virtualDimensions` se umisťuje přímo podle `x`/`y` uvnitř viewportu.
-  **Breaking:** odstraněny props `fallbackPlacements` a `boundary` a exporty
+  **Breaking:** odstraněn prop `boundary` a exporty
   `cover`, `fitWidth`, `matchWidth`, `matchHeightMiddleware`
-  z `useFloatingUIUtils`. `--anchor-width`, `--available-height` a další
+  z `useFloatingUIUtils`. `fallbackPlacements` zůstává (vrácen v UI ee1e3135). `--anchor-width`, `--available-height` a další
   proměnné nastavuje `position()` přímo na panelu.
 
 ## Známá omezení migrace a interopu
