@@ -287,3 +287,38 @@ test('a drag inside a native modal dialog shows its floating copy above the dial
   await expect(copy).toHaveCount(0)
   await expect(page.getByTestId('tree-order')).toHaveText('node-2,node-3,node-1')
 })
+
+test('a long press on a draggable node opens its context menu and does not drag', async ({ browser, browserName, baseURL }) => {
+  test.skip(browserName !== 'chromium', 'Native touch holds use Chromium CDP')
+  const context = await createObservedContext(browser, { baseURL, viewport: { width: 1280, height: 900 }, hasTouch: true })
+  try {
+    const page = await context.newPage()
+    await page.goto('/cs-CZ/vapor-tree-drag')
+    await expect(page.getByTestId('tree-drag')).toHaveAttribute('data-ready', 'true')
+    await page.evaluate(() => {
+      window.__treeContextMenus = []
+      document.addEventListener('contextmenu', event => {
+        window.__treeContextMenus.push(event.target.closest('.tree-node')?.getAttribute('data-id'))
+      })
+    })
+    const box = await page.locator('.tree-node[data-id="node-1"]').boundingBox()
+    const point = { x: box.x + 70, y: box.y + box.height / 2 }
+    const session = await context.newCDPSession(page)
+    const wait = ms => page.evaluate(delay => new Promise(resolve => setTimeout(resolve, delay)), ms)
+
+    // Held past the context menu's 500 ms, then the finger moves: the node does not drag (a touch pans the tree)
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    await wait(800)
+    for (let step = 1; step <= 6; step++) {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x, y: point.y + step * 20 }] })
+    }
+    await expect(page.locator('.ghost')).toHaveCount(0)
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await wait(300)
+
+    expect(await page.evaluate(() => window.__treeContextMenus)).toEqual(['node-1'])
+    await expect(page.locator('.ghost')).toHaveCount(0)
+  } finally {
+    await context.close()
+  }
+})
