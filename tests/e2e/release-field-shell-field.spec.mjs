@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { tabKey } from './keyboard.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -43,20 +44,20 @@ async function expectControlAria(page, errors) {
   }
 }
 
-test('the Field control takes Tab focus and emits exactly one focus and one blur', async ({ page }) => {
+test('the Field control takes Tab focus and emits exactly one focus and one blur', async ({ page, browserName }) => {
   await open(page)
   await page.getByTestId('field-shell-before').focus()
 
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(control(page)).toBeFocused()
   await expectCounts(page, { focus: 1, blur: 0, click: 0 })
 
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(page.getByTestId('field-shell-after')).toBeFocused()
   await expectCounts(page, { focus: 1, blur: 1, click: 0 })
 
   // Back again through the control
-  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press(tabKey(browserName, true))
   await expect(control(page)).toBeFocused()
   await expectCounts(page, { focus: 2, blur: 1, click: 0 })
 })

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { tabKey } from './keyboard.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -117,7 +118,7 @@ test('a masked TextInput keeps the caret when the parent echoes the accepted val
   await expect(values).toHaveText(JSON.stringify(['125634', 2, '125634', 2]))
 })
 
-test('TextInput readonly, disabled and password states change its buttons', async ({ page }) => {
+test('TextInput readonly, disabled and password states change its buttons', async ({ page, browserName }) => {
   await page.goto('/cs-CZ/release-text-like-fields')
   await expect(page.getByTestId('text-like-fields-example')).toHaveAttribute('data-ready', 'true')
   const field = page.getByTestId('state-field')
@@ -171,7 +172,7 @@ test('TextInput readonly, disabled and password states change its buttons', asyn
   await expect(input).toHaveValue('secret')
   await expect(page.getByTestId('state-value')).toHaveText('"secret" / 0')
   await input.focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(page.getByTestId('state-next')).toBeFocused()
 })
 

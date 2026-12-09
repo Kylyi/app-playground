@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics } from './renderer-diagnostics.mjs'
+import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -37,21 +37,26 @@ test('filled label stays aligned throughout hydration and prepend resizing', asy
   }
 })
 
-test('empty label still animates horizontally on focus and blur', async ({ page }) => {
+test('empty label moves up and sideways together on focus and blur', async ({ page }) => {
   await page.goto('/cs-CZ')
   const preview = page.getByTestId('prepend-preview')
   await expect(preview).toHaveAttribute('data-ready', 'true')
   const wrapper = preview.locator('.wrapper').first()
   const label = wrapper.locator('label')
   await expect.poll(() => label.evaluate(element => getComputedStyle(element).transitionDuration))
-    .toBe('0.15s, 0.15s, 0.15s, 0.15s, 0.15s')
+    .toBe('0.15s, 0.15s, 0.15s, 0.15s, 0.15s, 0.15s')
 
   for (const focus of [true, false]) {
     const positions = await wrapper.evaluate(async (element, shouldFocus) => {
       const input = element.querySelector('input')
       const label = element.querySelector('label')
       const body = element.querySelector('.input-wrapper__body')
-      const offset = () => label.getBoundingClientRect().left - body.getBoundingClientRect().left
+      const offset = () => {
+        const labelRect = label.getBoundingClientRect()
+        const bodyRect = body.getBoundingClientRect()
+
+        return { x: labelRect.left - bodyRect.left, y: labelRect.top - bodyRect.top }
+      }
       const positions = [offset()]
       if (shouldFocus) {
         input.focus()
@@ -66,9 +71,11 @@ test('empty label still animates horizontally on focus and blur', async ({ page 
 
       return positions
     }, focus)
-    expect(positions[0]).toBeCloseTo(focus ? 64 : 0, 0)
-    expect(positions.at(-1)).toBeCloseTo(focus ? 0 : 64, 0)
-    expect(positions.some(position => position > 2 && position < 62)).toBe(true)
+    expect(positions[0].x).toBeCloseTo(focus ? 64 : 0, 0)
+    expect(positions.at(-1).x).toBeCloseTo(focus ? 0 : 64, 0)
+    // Both axes are mid-way in the same frame: it doesn't jump up (or down), then slide
+    const [top, bottom] = [Math.min(positions[0].y, positions.at(-1).y), Math.max(positions[0].y, positions.at(-1).y)]
+    expect(positions.some(({ x, y }) => x > 8 && x < 56 && y > top + 4 && y < bottom - 4)).toBe(true)
   }
 })
 
@@ -111,4 +118,27 @@ test('non-stacked labels stay beside prepend until focused or filled', async ({ 
   await page.reload()
   await expect(preview).toHaveAttribute('data-ready', 'true')
   await aligned(false)
+})
+
+test('the server render places a resting label after the prepend and a floating one at the field edge', async ({ browser, baseURL }) => {
+  // What shows before hydration: the label must not wait for JavaScript to clear the prepend
+  const context = await createObservedContext(browser, { baseURL, javaScriptEnabled: false })
+  try {
+    const page = await context.newPage()
+    await page.goto('/cs-CZ')
+    const wrappers = page.getByTestId('prepend-preview').locator('.wrapper')
+    const offsets = async wrapper => wrapper.evaluate(element => {
+      const left = selector => element.querySelector(selector).getBoundingClientRect().left
+      const prepend = element.querySelector('[data-slot="prepend"]').getBoundingClientRect()
+
+      return { label: left('label'), body: left('.input-wrapper__body'), input: left('.input-wrapper__input'), prependRight: prepend.right }
+    })
+    const empty = await offsets(wrappers.nth(0))
+    expect(empty.label).toBeGreaterThanOrEqual(empty.prependRight - 0.5)
+    expect(Math.abs(empty.label - empty.input)).toBeLessThan(2)
+    const filled = await offsets(wrappers.nth(1))
+    expect(Math.abs(filled.label - filled.body)).toBeLessThan(2)
+  } finally {
+    await context.close()
+  }
 })

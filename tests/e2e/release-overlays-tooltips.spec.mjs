@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { isMacWebKit, tabKey } from './keyboard.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -44,7 +45,7 @@ test('a hover Tooltip opens after its delay, survives a real click and closes on
   await expect(page.getByTestId('release-tooltips-models')).toHaveText('false/false')
 })
 
-test('a hover Tooltip opened by keyboard focus stays open when the pointer leaves', async ({ page }) => {
+test('a hover Tooltip opened by keyboard focus stays open when the pointer leaves', async ({ page, browserName }) => {
   await page.clock.install()
   await openPage(page)
   const trigger = page.getByTestId('release-tooltips-hover-trigger')
@@ -52,7 +53,7 @@ test('a hover Tooltip opened by keyboard focus stays open when the pointer leave
   const models = page.getByTestId('release-tooltips-models')
 
   await page.getByTestId('release-tooltips-start').click()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(trigger).toBeFocused()
   await expect(bubble).toBeVisible()
   await expect(models).toHaveText('true/false')
@@ -67,7 +68,7 @@ test('a hover Tooltip opened by keyboard focus stays open when the pointer leave
   await page.clock.resume()
 
   // Moving focus away releases it
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(bubble).toHaveCount(0)
 })
 
@@ -103,7 +104,7 @@ test('a click Tooltip toggles on pointer clicks', async ({ page }) => {
   await expect(bubble).toHaveCount(0)
 })
 
-test('keyboard activation does not toggle a click Tooltip and Escape closes it', async ({ page }) => {
+test('keyboard activation does not toggle a click Tooltip and Escape closes it', async ({ page, browserName }) => {
   await openPage(page)
   const trigger = page.getByTestId('release-tooltips-click-trigger')
   const bubble = page.getByTestId('release-tooltips-click-bubble')
@@ -113,6 +114,10 @@ test('keyboard activation does not toggle a click Tooltip and Escape closes it',
   await expect(bubble).toBeVisible()
   await trigger.click()
   await expect(bubble).toHaveCount(0)
+  if (isMacWebKit(browserName)) {
+    // (a click leaves the button unfocused there: focusing it opens the bubble, as Tab would)
+    await trigger.focus()
+  }
   await expect(trigger).toBeFocused()
 
   // Enter and Space dispatch a click with detail 0; it must not use the stale pointer state.
