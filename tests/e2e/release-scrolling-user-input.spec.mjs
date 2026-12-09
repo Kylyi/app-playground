@@ -331,7 +331,7 @@ test('a real held scroller arrow scrolls until release or window blur', async ({
 async function openScrollArea(page) {
   await page.goto('/cs-CZ/vapor-scroll-area')
   await expect(page.getByTestId('scroll-area-fixture')).toHaveAttribute('data-ready', 'true')
-  const area = page.locator('.scroll-area')
+  const area = page.locator('[data-slot="scroll-area"]')
   // Initialization waits for the ancestor transition (300 ms + 50 ms)
   await expect(area.locator('.ps__rail-y')).toHaveCount(1)
   await control(page, 'Resize content').click()

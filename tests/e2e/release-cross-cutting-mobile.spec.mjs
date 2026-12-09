@@ -58,7 +58,16 @@ test('a tap on a Selector in a dialog hands the iOS keyboard focus to the real i
     await expect(page.locator('#ios-keyboard-focus-holder')).toHaveCount(0)
     expect(await page.evaluate(() => window.__releaseFocusLog[0])).toBe('ios-keyboard-focus-holder')
 
-    await page.getByRole('option', { name: 'Bravo' }).or(page.getByText('Bravo', { exact: true })).first().tap()
+    const bravo = page.getByRole('option', { name: 'Bravo' }).or(page.getByText('Bravo', { exact: true })).first()
+    // (the sheet slides in from below: a tap while it moves makes Playwright scroll the page and miss, so wait until it
+    // has stopped)
+    await expect.poll(async () => {
+      const before = (await bravo.boundingBox())?.y
+      await page.waitForTimeout(100)
+
+      return before !== undefined && before === (await bravo.boundingBox())?.y
+    }).toBe(true)
+    await bravo.tap()
     await expect.poll(async () => JSON.parse(await page.getByTestId('release-mobile-state').textContent()).choice)
       .toBe(2)
     await expect(page.locator('#ios-keyboard-focus-holder')).toHaveCount(0)

@@ -55,6 +55,14 @@ function headerTop(page) {
   return header(page).evaluate(element => Math.round(element.getBoundingClientRect().top))
 }
 
+/**
+ * The width a fixed full-width element gets: the root's box, which leaves out the scrollbar gutter the page reserves
+ * (`scrollbar-gutter: stable`; 15px with classic scrollbars, 0 with overlay ones). `clientWidth` keeps it in
+ */
+function layoutWidth(page) {
+  return page.evaluate(() => Math.round(document.documentElement.getBoundingClientRect().width))
+}
+
 function wrapperBox(page) {
   return wrapper(page).evaluate(element => {
     const { marginLeft, marginRight, marginTop, transform } = getComputedStyle(element)
@@ -199,7 +207,7 @@ test.describe('desktop', () => {
     const state = page.getByTestId('release-shell-app-state')
     const left = leftDrawer(page)
     const right = page.getByTestId('release-shell-app-right-drawer')
-    const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth)
+    const viewportWidth = await layoutWidth(page)
 
     // Open at 280px: the page starts where the drawer ends
     await expect.poll(() => wrapperBox(page)).toMatchObject({ marginLeft: '280px', marginRight: '0px', left: 280 })
@@ -327,7 +335,7 @@ test.describe('mobile', () => {
     await open(page)
     const left = leftDrawer(page)
     const state = page.getByTestId('release-shell-app-state')
-    const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth)
+    const viewportWidth = await layoutWidth(page)
 
     // Full width over the page: the page keeps its place underneath
     await expect.poll(async () => (await edges(left)).width).toBe(viewportWidth)
@@ -394,7 +402,7 @@ test('the server renders the shell with the default header height and the overla
   try {
     const page = await mobile.newPage()
     await page.goto(PATH)
-    const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth)
+    const viewportWidth = await layoutWidth(page)
     expect((await edges(leftDrawer(page))).width).toBe(viewportWidth)
     expect(await wrapperBox(page)).toMatchObject({ marginLeft: '0px', left: 0 })
   } finally {
