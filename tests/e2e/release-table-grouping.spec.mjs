@@ -188,3 +188,147 @@ test("a group row's checkbox selects its rows, and shows when only some are sele
   await groupBox.click()
   await expect(table.locator('.tr[data-view="row"][data-selected]')).toHaveCount(0)
 })
+
+test('the Table reads group= from the URL and writes the levels back there', async ({ page }) => {
+  const { table } = await open(page, '?url&group=(department.asc)')
+
+  await expect(groupRows(table).locator('[data-slot="group-name"]')).toHaveText(['IT', 'Sales', 'Support', '(prázdné)'])
+  await expect(page.getByTestId('group-by')).toHaveText('(department.asc)')
+
+  await page.getByRole('button', { name: 'By year and month' }).click()
+  await expect(groupRow(table, '2024')).toBeVisible()
+  await expect.poll(() => new URL(page.url()).searchParams.get('group')).toBe('(started:year.desc,started:month.asc)')
+  // Params that are not the Table's stay
+  expect(new URL(page.url()).searchParams.has('url')).toBe(true)
+
+  await page.getByRole('button', { name: 'No groups' }).click()
+  await expect(groupRows(table)).toHaveCount(0)
+  await expect.poll(() => new URL(page.url()).searchParams.has('group')).toBe(false)
+})
+
+test('the request sorts by the levels that follow their field first, then by the column sort', async ({ page }) => {
+  await open(page, '?url&group=(started:year.desc,started:month.asc,department.asc@count)')
+
+  // Months under years: one sort on `started`; a level ordered by its size adds none
+  await expect(page.getByTestId('fetch-order')).toHaveText('started.desc')
+})
+
+test('a layout with group= groups, and one without it ungroups', async ({ page }) => {
+  const { table } = await open(page, '?url')
+  const menuButton = page.locator('.table-toolbar-btn').filter({ hasText: 'Použít rozložení' })
+
+  await menuButton.click()
+  await page.locator('.menu').getByText('By department', { exact: true }).click()
+  await expect(groupRows(table)).toHaveCount(4)
+  await expect.poll(() => new URL(page.url()).searchParams.get('group')).toBe('(department.asc)')
+  await expect(page.getByTestId('fetch-order')).toHaveText('department.asc')
+
+  await menuButton.click()
+  await page.locator('.menu').getByText('Plain', { exact: true }).click()
+  await expect(groupRows(table)).toHaveCount(0)
+  await expect.poll(() => new URL(page.url()).searchParams.has('group')).toBe(false)
+})
+
+test("the levels are saved with the table's state and come back after a reload", async ({ page }) => {
+  const { table } = await open(page, '?stored')
+
+  await page.getByRole('button', { name: 'By department', exact: true }).click()
+  await expect(groupRows(table)).toHaveCount(4)
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('release-table-grouping') ?? '')).toContain('group=(department.asc)')
+
+  await page.reload()
+  await expect(page.getByTestId('release-table-grouping')).toHaveAttribute('data-ready', 'true')
+  await expect(groupRows(table)).toHaveCount(4)
+  await expect(page.getByTestId('group-by')).toHaveText('(department.asc)')
+})
+
+test('the chips show the levels; Alt+arrows move a level and a press removes it', async ({ page }) => {
+  const { table } = await open(page, '?group=(started:year.desc,department.asc)')
+  const grouping = table.getByRole('group', { name: 'Seskupení' })
+  const chips = grouping.locator('[data-slot="grouping-chip"]')
+
+  await expect(chips).toHaveText([/Started\s*· rok/, /Department/])
+  await expect(chips.nth(0)).toHaveAccessibleName('Odebrat úroveň seskupení 1: Started · rok')
+
+  await chips.nth(0).focus()
+  await page.keyboard.press('Alt+ArrowRight')
+  await expect(page.getByTestId('group-by')).toHaveText('(department.asc,started:year.desc)')
+  await expect(grouping.locator('[data-level="started:year"]')).toBeFocused()
+  await expect(groupRows(table).first().locator('[data-slot="group-name"]')).toHaveText('IT')
+
+  // Removing the first level: the focus moves to the chip now in its place
+  await chips.nth(0).click()
+  await expect(page.getByTestId('group-by')).toHaveText('(started:year.desc)')
+  await expect(grouping.locator('[data-level="started:year"]')).toBeFocused()
+
+  await chips.nth(0).click()
+  await expect(grouping).toHaveCount(0)
+  await expect(groupRows(table)).toHaveCount(0)
+})
+
+test('the Group by menu adds a level from a column and its grouping, with the groups each makes', async ({ page }) => {
+  const { table } = await open(page)
+
+  await table.locator('[data-slot="group-by-button"]').click()
+  // One menu is open: its pages replace each other inside it
+  const menu = page.locator('.menu')
+  await expect(menu.locator('[data-slot="group-by-search"]')).toBeVisible()
+
+  // Ungrouped, it opens on the columns; a text column offers its value or its first letter
+  await menu.locator('[data-slot="group-by-option"]', { hasText: 'Department' }).click()
+  await expect(menu.locator('[data-slot="group-by-groupings"] button', { hasText: 'Hodnota' })).toHaveAttribute('aria-pressed', 'true')
+  await menu.locator('[data-slot="group-by-confirm"]').click()
+  await expect(page.getByTestId('group-by')).toHaveText('(department.asc)')
+  await expect(menu.locator('[data-slot="group-by-levels"] li')).toHaveCount(1)
+
+  // A date column opens its groupings, each with its number of groups among the loaded rows
+  await menu.locator('[data-slot="group-by-add"]').click()
+  await menu.locator('[data-slot="group-by-option"]', { hasText: 'Started' }).click()
+  const year = menu.locator('[data-slot="group-by-groupings"] button').filter({ has: page.getByText('Rok', { exact: true }) })
+  await expect(year).toContainText('Skupin: 3')
+  await year.click()
+  await expect(year).toHaveAttribute('aria-pressed', 'true')
+  await menu.getByRole('button', { name: 'Sestupně' }).click()
+  await menu.locator('[data-slot="group-by-confirm"]').click()
+
+  await expect(page.getByTestId('group-by')).toHaveText('(department.asc,started:year.desc)')
+  await expect(groupRows(table).nth(1).locator('[data-slot="group-name"]')).toHaveText('2024')
+})
+
+test('a level opens to change its order; Alt+arrows reorder the levels; Clear ungroups', async ({ page }) => {
+  const { table } = await open(page, '?group=(department.asc,started:year.desc)')
+
+  await table.locator('[data-slot="group-by-button"]').click()
+  const menu = page.locator('.menu')
+  const levels = menu.locator('[data-slot="group-by-levels"] [data-slot="group-by-option"]')
+  await expect(levels).toHaveText([/Department/, /Started · rok/])
+
+  // Order the departments by their size, largest first
+  await levels.nth(0).click()
+  await menu.getByRole('button', { name: 'Velikost skupiny' }).click()
+  await menu.getByRole('button', { name: 'Sestupně' }).click()
+  await expect(page.getByTestId('group-by')).toHaveText('(department.desc@count,started:year.desc)')
+  await menu.locator('[data-slot="group-by-back"]').click()
+
+  await levels.nth(1).focus()
+  await page.keyboard.press('Alt+ArrowUp')
+  await expect(page.getByTestId('group-by')).toHaveText('(started:year.desc,department.desc@count)')
+  await expect(menu.locator('[data-level="started:year"]')).toBeFocused()
+
+  await menu.locator('[data-slot="group-by-clear"]').click()
+  await expect(groupRows(table)).toHaveCount(0)
+  await expect(page.getByTestId('group-by')).toHaveText('')
+})
+
+test('Collapse all and Expand all in the menu act on the groups', async ({ page }) => {
+  const { table } = await open(page, '?group=(department.asc)')
+
+  await table.locator('[data-slot="group-by-button"]').click()
+  await page.locator('[data-slot="group-by-collapse-all"]').click()
+  await expect(table.locator('.tr[data-view="row"]')).toHaveCount(0)
+  expect(await readJson(page, 'collapsed-groups')).toHaveLength(4)
+
+  await page.locator('[data-slot="group-by-expand-all"]').click()
+  await expect(dataRow(table, 'Person 2')).toBeVisible()
+  expect(await readJson(page, 'collapsed-groups')).toEqual([])
+})

@@ -1538,10 +1538,31 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
     cards. Row detail works inside groups. New theme slots `groupRow`, `groupLabel`,
     `groupLabelInner`, `groupToggle`, `groupName`, `groupCount`, `groupCell`, `groupAggregate`,
     `groupAggregateCaption`, `cardGroup`.
-  - Not yet: the Group by menu and chips, the `group=` URL parameter and stored layouts, ←/→ on
-    group rows, server mode (`loadGroups`, `toFilter`), sticky group rows.
+  - The levels are part of the query: `group=(started:year.desc,started:month.asc,department.asc@count)`
+    after `order=` (`tableSerializeGroupBy` / `tableParseGroupBy`), so the URL (`useUrl`), the saved
+    state (`autoSaveSchema`) and layouts carry them. A URL, schema or layout without `group=`
+    ungroups, as one without `order=` clears the sort; a URL the table does not read
+    (`useUrl: false`) and a saved state without `group=` keep the `v-model:group-by` levels. The
+    layout dialog has a "Save grouping" toggle and the layout list a grouping icon
+    (`tableGetLayoutMeta().hasGrouping`). The request's `orderBy` starts with the levels whose
+    grouping follows the field's order (value, date truncations, bands; ordered by key), one item
+    per field, then the column sort without those fields (`tableMergeGroupSort`); they never show
+    as sort chips or in `order=`. Changing the levels refetches, as a sort change does.
+  - Toolbar (the new `grouping` feature; `v-model:group-by` works without it): "Group by"
+    (`TableGroupByBtn.vue`) opens a menu with the levels (open one to change its grouping, order by
+    value, group size or an aggregated column, and direction; Alt+↑ / Alt+↓ reorders; remove; Clear),
+    the columns to add a level from (searchable), the groupings of a column as tiles with the number
+    of groups each makes of the loaded rows (a used pair is disabled and names its level), suggested
+    band widths and a custom width for number columns, and Expand all / Collapse all. The chips
+    (`TableGroupingChips.vue`, a `group` named "Grouping") show the levels joined by a chevron; a
+    press removes a level, Alt+← / Alt+→ moves it, and the focus stays on a chip. The menu's logic
+    is in `functions/table-group-by-model.ts` with solid's unit tests. New theme slots `grouping`,
+    `groupingSeparator`.
+  - Not yet: ←/→ on group rows, server mode (`loadGroups`, `toFilter`), sticky group rows.
   - Differs from gentl-solid so far: the toggle sits in the indented label cell, not in a
-    `_grouping` gutter column; Shift+click range selection still follows the loaded order.
+    `_grouping` gutter column; Shift+click range selection still follows the loaded order; the
+    menu's levels reorder with Alt+↑ / Alt+↓ only (no drag handle); a text column (value or first
+    letter) opens its groupings before it is added.
 
 Konkrétní důkazy pro uzavřené auditní body B–G jsou ve
 [závěrečném kontraktním záznamu](research/vapor-final-contract-audit.md#coverage-of-the-remaining-audit-gates)
