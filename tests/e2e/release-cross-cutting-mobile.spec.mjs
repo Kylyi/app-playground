@@ -2,6 +2,8 @@ import { devices, expect, test } from '@playwright/test'
 import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
 
 assertRendererDiagnostics(test)
+// WebKit on macOS cannot emulate the iPhone profile's touch (`tap()` closes the page, `new Touch()` throws)
+test.skip(({ browserName }) => browserName === 'webkit', 'the iPhone profile and synthetic touches need Chromium or Firefox')
 
 // Chromium with an iPhone profile: the user agent turns on the iOS-only paths
 // (keyboard focus holder, dialog touch lock) and `useDevice().isMobile`

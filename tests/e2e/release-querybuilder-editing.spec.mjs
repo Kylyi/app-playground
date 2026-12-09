@@ -291,6 +291,12 @@ test('QueryBuilder without editable is read-only but still collapses', async ({ 
   await alpha.locator('.qb-item__content-field').click()
   await expect(page.locator('.selector-menu:visible')).toHaveCount(0)
   await expect(alpha.locator('.qb-item__content-value input')).not.toBeEditable()
+  // (WebKit goes back in history on a Backspace that edits nothing: stop only that default, after the page's handlers)
+  await page.evaluate(() => window.addEventListener('keydown', event => {
+    if (event.key === 'Backspace') {
+      event.preventDefault()
+    }
+  }, { once: true }))
   await alpha.locator('.qb-item__content-value input').press('Backspace')
   await expect.poll(async () => summarize(await structure(page))).toBe(SEEDED)
   expect((await structure(page))[0].children[0].value).toBe('Alpha')

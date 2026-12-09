@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { allowDiagnostic, assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { tabKey } from './keyboard.mjs'
 import { expectContiguousRows } from './virtual-rows.mjs'
 
 assertRendererDiagnostics(test)
@@ -35,7 +36,7 @@ function settleScroll(scroller) {
   }))
 }
 
-test('VirtualScroller renders contiguous rows for real keyboard and wheel scrolling', async ({ page }) => {
+test('VirtualScroller renders contiguous rows for real keyboard and wheel scrolling', async ({ page, browserName }) => {
   await page.goto('/cs-CZ/vapor-virtual-scroller')
   await expect(page.getByTestId('virtual-example')).toHaveAttribute('data-ready', 'true')
   const primary = page.getByTestId('primary-scroller')
@@ -49,7 +50,7 @@ test('VirtualScroller renders contiguous rows for real keyboard and wheel scroll
 
   // The viewport is a tab stop; Shift+Tab from the next scroller reaches it
   await page.getByTestId('secondary-scroller').focus()
-  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press(tabKey(browserName, true))
   await expect(primary).toBeFocused()
 
   await page.keyboard.press('End')

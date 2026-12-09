@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { allowDiagnostic, assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
 
 assertRendererDiagnostics(test)
 
 test('ScrollArea initializes after its DOM ancestor transition and follows slot changes', async ({ page }) => {
+  allowDiagnostic('scroll-linked positioning effect', 'Firefox notes any scroll handler that moves elements, and the ScrollArea moves its thumb from the scroll position by design')
   await page.goto('/cs-CZ/vapor-scroll-area')
   await expect(page.getByTestId('scroll-area-fixture')).toHaveAttribute('data-ready', 'true')
   const area = page.locator('[data-slot="scroll-area"]')

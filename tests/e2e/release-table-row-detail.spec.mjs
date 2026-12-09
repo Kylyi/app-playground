@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { assertRendererDiagnostics } from './renderer-diagnostics.mjs'
+import { isMacWebKit } from './keyboard.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -27,7 +28,7 @@ function rowOf(table, name, view = 'row') {
 }
 const readJson = async (page, id) => JSON.parse(await page.getByTestId(id).textContent())
 
-test('a row opens its detail under it, as a row of the grid, and follows v-model', async ({ page }) => {
+test('a row opens its detail under it, as a row of the grid, and follows v-model', async ({ page, browserName }) => {
   const { table } = await open(page)
   const grid = table.locator('[data-slot="grid"]')
 
@@ -66,7 +67,14 @@ test('a row opens its detail under it, as a row of the grid, and follows v-model
 
   // Opened through the exposed method, and closed from inside its panel: the focus goes back to its toggle
   await page.getByRole('button', { name: 'Open row 5' }).click()
-  await region(table, 'Person 5').getByRole('button', { name: 'Close' }).click()
+  const close = region(table, 'Person 5').getByRole('button', { name: 'Close' })
+  // (a click does not focus a button in WebKit on macOS, so there the panel is closed from the keyboard)
+  if (isMacWebKit(browserName)) {
+    await close.focus()
+    await close.press('Enter')
+  } else {
+    await close.click()
+  }
   await expect(region(table, 'Person 5')).toHaveCount(0)
   await expect(toggle(table, 'Person 5')).toBeFocused()
 })

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { allowDiagnostic, assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -127,6 +127,7 @@ test('explicit events report valid row zero, noScrollEmit suppresses events, and
 })
 
 test('sticky rows honor clear on both scrollers and recover on rerender', async ({ page }) => {
+  allowDiagnostic('scroll-linked positioning effect', 'Firefox notes any scroll handler that moves elements, and a sticky row is placed from the scroll position by design')
   const scroller = await open(page, 'sticky')
   await control(page, 'Contract scroll 60').click()
   await expect(row(scroller, 60)).toHaveAttribute('data-sticky-active')
@@ -153,6 +154,7 @@ function rowOffset(scroller, index) {
 }
 
 test('sticky rows pin to the viewport and hand over while scrolling past them', async ({ page }) => {
+  allowDiagnostic('scroll-linked positioning effect', 'Firefox notes any scroll handler that moves elements, and a sticky row is placed from the scroll position by design')
   const vertical = await open(page, 'sticky')
   const main = page.getByTestId('main-sticky-contract')
   for (const scroller of [vertical, main]) {

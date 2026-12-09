@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { allowDiagnostic, assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
 import { expectSelectionCleared, expectSelectionDisabled } from './gesture-selection.mjs'
 import { assertPivotCellContracts } from './pivot-cell-contracts.mjs'
 
@@ -257,6 +257,7 @@ test('Pivot header borders align and row headers follow resized columns', async 
 })
 
 test('grouped Pivot pins the context of the rows scrolling underneath', async ({ page }) => {
+  allowDiagnostic('scroll-linked positioning effect', 'Firefox notes any scroll handler that moves elements, and the pinned group rows are placed from the scroll position by design')
   await page.goto('/cs-CZ/vapor-table-pivot-dom?grouped=true')
   await expect(page.getByTestId('table-pivot-dom')).toHaveAttribute('data-ready', 'true')
   const rows = page.locator('.pivot-content__rows')

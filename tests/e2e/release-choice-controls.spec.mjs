@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { tabKey } from './keyboard.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -71,14 +72,14 @@ test('a binary Toggle flips unchecked -> checked -> unchecked by click and moves
   await expect.poll(async () => (await bullet.boundingBox()).x).toBe(uncheckedX)
 })
 
-test('a Toggle is reached by Tab, toggles once per Space or Enter and does not scroll the page', async ({ page }) => {
+test('a Toggle is reached by Tab, toggles once per Space or Enter and does not scroll the page', async ({ page, browserName }) => {
   await open(page)
   const toggle = page.getByTestId('choice-toggle-binary')
   const state = page.getByTestId('choice-toggle-state')
 
   await scrollTop(page)
   await button(page, 'Before toggles').focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(toggle).toBeFocused()
 
   await page.keyboard.press('Space')
@@ -91,7 +92,7 @@ test('a Toggle is reached by Tab, toggles once per Space or Enter and does not s
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
 
   // The disabled Toggle that follows is skipped
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(button(page, 'After toggles')).toBeFocused()
 })
 
@@ -130,7 +131,7 @@ test('a readonly Toggle ignores click and keys; a disabled one is not focusable 
 // Checkbox
 // ---------------------------------------------------------------------------
 
-test('a plain Checkbox flips by click and Space, ignores Enter, and Tab skips a disabled one', async ({ page }) => {
+test('a plain Checkbox flips by click and Space, ignores Enter, and Tab skips a disabled one', async ({ page, browserName }) => {
   await open(page)
   const checkbox = page.getByTestId('choice-checkbox-plain')
   const input = checkbox.locator('input')
@@ -148,7 +149,7 @@ test('a plain Checkbox flips by click and Space, ignores Enter, and Tab skips a 
 
   await scrollTop(page)
   await button(page, 'Before checkboxes').focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(checkbox).toBeFocused()
   await page.keyboard.press('Space')
   await expect(state).toHaveText('false:2')
@@ -161,7 +162,7 @@ test('a plain Checkbox flips by click and Space, ignores Enter, and Tab skips a 
   await page.keyboard.press('Enter')
   await expect(state).toHaveText('false:2')
 
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(button(page, 'After checkboxes')).toBeFocused()
 })
 
@@ -217,7 +218,7 @@ test('clicking a Radio moves the checked state and hidden input from the previou
   await expect(first.locator('input')).not.toBeChecked()
 })
 
-test('Space and Enter select a focused Radio with exactly one update', async ({ page }) => {
+test('Space and Enter select a focused Radio with exactly one update', async ({ page, browserName }) => {
   await open(page)
   const first = page.getByTestId('choice-radio-first')
   const second = page.getByTestId('choice-radio-second')
@@ -225,9 +226,9 @@ test('Space and Enter select a focused Radio with exactly one update', async ({ 
 
   await scrollTop(page)
   await button(page, 'Before radios').focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(first).toBeFocused()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(second).toBeFocused()
 
   await page.keyboard.press('Space')
@@ -236,7 +237,7 @@ test('Space and Enter select a focused Radio with exactly one update', async ({ 
   await expect(first).not.toHaveAttribute('data-state', 'checked')
   expect(await scrollY(page)).toBe(0)
 
-  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press(tabKey(browserName, true))
   await expect(first).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(state).toHaveText('first:2')
@@ -244,7 +245,7 @@ test('Space and Enter select a focused Radio with exactly one update', async ({ 
   await expect(first.locator('input')).toBeChecked()
 })
 
-test('a RadioGroup is one Tab stop; arrow keys move and select, skipping disabled radios and wrapping', async ({ page }) => {
+test('a RadioGroup is one Tab stop; arrow keys move and select, skipping disabled radios and wrapping', async ({ page, browserName }) => {
   await open(page)
   const group = page.getByRole('radiogroup', { name: 'Plan', exact: true })
   const radio = name => group.getByRole('radio', { name, exact: true })
@@ -258,7 +259,7 @@ test('a RadioGroup is one Tab stop; arrow keys move and select, skipping disable
   await expect(radio('Skipped')).toHaveAttribute('tabindex', '-1')
 
   await button(page, 'Before group').focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(radio('Basic')).toBeFocused()
   await expect(state).toHaveText('none:0')
 
@@ -286,9 +287,9 @@ test('a RadioGroup is one Tab stop; arrow keys move and select, skipping disable
   await expect(state).toHaveText('basic:5')
 
   // The selected radio is the only Tab stop: Tab leaves the group, Shift+Tab comes back to it
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(button(page, 'After group')).toBeFocused()
-  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press(tabKey(browserName, true))
   await expect(radio('Basic')).toBeFocused()
 
   // The hidden inputs share the group's generated name, so a native form submits one value
@@ -317,7 +318,7 @@ test('arrow keys move between standalone Radios of the same name and select them
   await expect(state).toHaveText('first:2')
 })
 
-test('a disabled Radio cannot be selected, does not check its input and is skipped by Tab', async ({ page }) => {
+test('a disabled Radio cannot be selected, does not check its input and is skipped by Tab', async ({ page, browserName }) => {
   await open(page)
   const first = page.getByTestId('choice-radio-first')
   const disabled = page.getByTestId('choice-radio-disabled')
@@ -340,7 +341,7 @@ test('a disabled Radio cannot be selected, does not check its input and is skipp
   await expect(state).toHaveText('first:0')
 
   await page.getByTestId('choice-radio-second').focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(button(page, 'After radios')).toBeFocused()
 })
 

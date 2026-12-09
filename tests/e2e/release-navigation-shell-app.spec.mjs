@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { tabKey } from './keyboard.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -272,7 +273,7 @@ test.describe('desktop', () => {
     await expect.poll(() => wrapperBox(page)).toMatchObject({ transform: 'matrix(1, 0, 0, 1, -240, 0)' })
   })
 
-  test('a closed page drawer leaves the tab order and the accessibility tree', async ({ page }) => {
+  test('a closed page drawer leaves the tab order and the accessibility tree', async ({ page, browserName }) => {
     await open(page)
     const left = leftDrawer(page)
     const link = page.getByRole('link', { name: 'Left drawer link', exact: true })
@@ -284,7 +285,7 @@ test.describe('desktop', () => {
     await expect(link).toBeVisible()
     await expect(landmark).toHaveCount(1)
     await addLine.focus()
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(browserName))
     expect(await activeTestId()).toBe('release-shell-app-left-link')
 
     await closeLeftDrawer(page)
@@ -294,7 +295,7 @@ test.describe('desktop', () => {
 
     // Closed: Tab skips both closed drawers and reaches the page
     await addLine.focus()
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(browserName))
     expect(await activeTestId()).toBe('release-shell-app-first-control')
 
     await page.getByTestId('release-shell-app-menu-toggle').click()
@@ -302,7 +303,7 @@ test.describe('desktop', () => {
     await expect(link).toBeVisible()
     await expect(landmark).toHaveCount(1)
     await addLine.focus()
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(browserName))
     expect(await activeTestId()).toBe('release-shell-app-left-link')
     const bottomButton = left.locator('.page-drawer-bottom').getByRole('button')
     await bottomButton.focus()

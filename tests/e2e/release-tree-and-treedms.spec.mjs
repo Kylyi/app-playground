@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { tabKey } from './keyboard.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -27,7 +28,7 @@ async function recordDefaultPrevented(page) {
 }
 
 // Card #160: the Tree must not trap Tab or Shift+Tab (WCAG 2.1.2).
-test('Tree releases Tab and Shift+Tab from the rows and the search input', async ({ page }) => {
+test('Tree releases Tab and Shift+Tab from the rows and the search input', async ({ page, browserName }) => {
   await openTree(page)
   const search = page.locator('[data-tree-search] input')
   const content = page.locator('.tree__content')
@@ -37,32 +38,32 @@ test('Tree releases Tab and Shift+Tab from the rows and the search input', async
   await content.focus()
   await page.keyboard.press('ArrowDown')
   await expect(page.locator('.tree-node[data-focused]')).toHaveAttribute('data-id', 'node-1')
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(content).not.toBeFocused()
   // Rendered rows may hold native buttons; Tab walks through them and out.
   for (let presses = 0; presses < 30 && await isFocusInTree(page); presses++) {
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(browserName))
   }
   await expect(after).toBeFocused()
   // Leaving the tree clears its virtual focus.
   await expect(page.locator('.tree-node[data-focused]')).toHaveCount(0)
   expect((await takeKeys()).filter(key => key === 'Tab:true')).toEqual([])
 
-  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press(tabKey(browserName, true))
   expect(await isFocusInTree(page)).toBe(true)
   // Shift+Tab walks back through the content, the search actions and the search input.
   await content.focus()
   let reachedSearch = false
   for (let presses = 0; presses < 10 && await isFocusInTree(page); presses++) {
-    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press(tabKey(browserName, true))
     reachedSearch ||= await search.evaluate(el => el === document.activeElement)
   }
   expect(reachedSearch).toBe(true)
   await expect(page.getByTestId('release-tree-before')).toBeFocused()
 
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(search).toBeFocused()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(browserName))
   await expect(search).not.toBeFocused()
   expect((await takeKeys()).filter(key => key === 'Tab:true')).toEqual([])
 })

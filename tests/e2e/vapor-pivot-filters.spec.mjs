@@ -53,7 +53,9 @@ test('Pivot filter menu offers the comparators and distinct values its item pass
   await expect(rows).toHaveText(['Beta'])
 
   // `comparators`: only IN and NOT IN are offered (the selector hides the one in use)
-  await comparator.locator('[data-slot="control"]').click()
+  // (from the keyboard: the open value list can cover the comparator, as it does in Firefox)
+  await comparator.locator('[data-slot="control"]').focus()
+  await page.keyboard.press('Enter')
   await expect(options).toHaveText(['Není mezi hodnotami'])
 })
 

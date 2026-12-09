@@ -7,7 +7,10 @@ async function paste(input, text) {
   await input.evaluate((element, value) => {
     const data = new DataTransfer()
     data.setData('text', value)
-    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+    const event = new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })
+    // Firefox gives a synthetic ClipboardEvent an empty clipboard even when its constructor receives data
+    Object.defineProperty(event, 'clipboardData', { value: data })
+    element.dispatchEvent(event)
   }, text)
 }
 
