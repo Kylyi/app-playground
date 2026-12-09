@@ -25,7 +25,7 @@ async function open(page, family, extra = '') {
   await page.goto(`/?family=${family}${extra}`)
   await expect(page.locator('html')).toHaveAttribute('data-native-app', 'true')
   await expect(page.locator('html')).toHaveAttribute('data-interop', 'false')
-  await expect(page.getByTestId('native-inventory')).toHaveText('241/241')
+  await expect(page.getByTestId('native-inventory')).toHaveText('245/245')
 }
 
 test('standalone native buttons start a ripple on a trusted click', async ({ page }) => {
@@ -102,7 +102,7 @@ test('native bundle excludes the VDOM renderer and interop implementations', asy
   }
   expect(report.chunks.length).toBeGreaterThan(0)
   expect(report.iconRendererModules).toEqual([])
-  expect(report.compiledUI).toHaveLength(241)
+  expect(report.compiledUI).toHaveLength(245)
   expect(report.compiledUI.flatMap(component => component.vdomImports)).toEqual([])
 })
 

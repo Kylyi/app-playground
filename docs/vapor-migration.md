@@ -1486,6 +1486,35 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
   - Accessibility: after a search, filter or query builder change, the Table announces how many
     rows it left once they arrive ("Rows: 12", new `table.rowsFound`), through ui-sdk's
     announcer; it has no live region of its own.
+- [x] G17 — Table row detail, ported from gentl-solid (2026-12-09) (`TableRowDetail.vue`,
+  `TableDetailPanel.vue`, `TableDetailToggle.vue`, `TableExpandAllBtn.vue`, the store's "Row detail"
+  section, `functions/table-detail-model.ts`; e2e `release-table-row-detail.spec.mjs`).
+  - New: the `row-detail` slot turns it on (`{ row, key, index, mode, data, reload, close, id,
+    customData }`), with `row-detail-loading` and `row-detail-error` to replace the default
+    skeleton and the error with Retry. `v-model:expanded-keys` holds the open rows (never stored
+    in the table's state or the URL). `rowDetailConfig`: `load(row, { signal })` (cached per row
+    key; dropped by `reload`, the exposed `refetch` and a new row object for the key; aborted
+    when the row closes), `expandable`, `multi` (default true), `trigger: 'row'` (not with
+    `rowClickable` or `to`), `toggle: 'none'`, `width: 'content'`, `keepMounted` and the awaited
+    `onToggle` veto. Exposed: `expandRow(key, open?)`, `isRowExpanded`, `expandAllRows` (the
+    first 50 loaded rows), `collapseAllRows`, `reloadRowDetail`.
+  - Row view: a 32px `_expandable` helper column after `_selectable` (frozen with it) holds the
+    toggle; its header holds the "Show all details" / "Hide all details" button. The detail is
+    a `role="row"` after its row in the same virtual line (the scroller's row wraps), with one
+    cell spanning the columns (`aria-colspan`) and as wide as the visible body; `aria-rowindex`
+    counts the open detail rows and `aria-rowcount` is `-1` while one is open. Card view: the
+    toggle in the card's corner, the panel under the fields. New theme slots `detailToggle`,
+    `detailToggleHeader`, `detailRow`, `detailCell`, `detail`, `detailPanel`, `detailSkeleton`,
+    `detailError`, `cardDetailToggle`, `cardDetail`; an open row has `data-expanded`.
+  - Accessibility: the toggle is a button with `aria-expanded`, `aria-controls` and a name after
+    the row ("Show details: Anna"); the panel is a `region` named "Details: Anna", `aria-busy`
+    with a status while it loads; "Details loaded", the load error and the 50-row cap are
+    announced. Alt+↓ / Alt+↑ on a cell opens or closes its row's detail; keys typed in a panel
+    stay there; closing a panel that holds the focus moves it to the toggle.
+  - Differs from gentl-solid: the toggle stays a native button in the tab order in the editable
+    grid too (gentl-solid makes its cell an arrow-key stop), and ↓ does not stop on the detail
+    cell; `cardPlacement: 'line'` and `estimateHeight` are not ported (the scroller measures
+    every line).
 
 Konkrétní důkazy pro uzavřené auditní body B–G jsou ve
 [závěrečném kontraktním záznamu](research/vapor-final-contract-audit.md#coverage-of-the-remaining-audit-gates)
