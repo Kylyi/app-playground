@@ -79,6 +79,20 @@ onMounted(() => ready.value = true)
     </Listbox>
     <output data-testid="sdk-virtual-value">{{ manyValue ?? '' }}</output>
 
+    <SdkComboboxSpike testid="spike" />
+    <button
+      data-testid="spike-dialog-trigger"
+      class="w-60 rounded border border-line px-2 py-1"
+    >
+      Open dialog with a combobox
+      <Dialog
+        no-transition
+        data-testid="spike-dialog"
+      >
+        <SdkComboboxSpike testid="spike-in-dialog" />
+      </Dialog>
+    </button>
+
     <Select
       v-model:value="selectValue"
       :item-to-label="(value: string) => fruits.find(fruit => fruit.value === value)?.label ?? ''"

@@ -45,3 +45,52 @@ test('the ui-sdk Vue example is in the navigation', async ({ page }) => {
   await page.goto('/cs-CZ/ui-sdk-vue')
   await expect(page.getByRole('link', { name: 'ui-sdk Vue · Listbox a Select ve Vapor', exact: true })).toHaveAttribute('href', '/cs-CZ/ui-sdk-vue')
 })
+
+for (const where of ['spike', 'spike-in-dialog']) {
+  test(`a ui-sdk Combobox opened from our control, grouped rows in our scroller (${where})`, async ({ page }) => {
+    await page.goto('/cs-CZ/ui-sdk-vue')
+    await expect(page.getByTestId('ui-sdk-vue-page')).toHaveAttribute('data-ready', 'true')
+
+    if (where === 'spike-in-dialog') {
+      await page.getByTestId('spike-dialog-trigger').click()
+    }
+
+    const control = page.getByTestId(`${where}-control`)
+    await control.click()
+    const content = page.getByTestId(`${where}-content`)
+    const search = content.getByRole('combobox', { name: 'Search' })
+    await expect(search).toBeFocused()
+    await expect.poll(() => content.getByRole('option').count()).toBeLessThan(40)
+
+    // keys skip the group rows; ArrowUp wraps to an unrendered option (Home and End move the caret in the search)
+    await page.keyboard.press('ArrowDown')
+    await expect(content.getByRole('option', { name: 'Option 0', exact: true })).toHaveAttribute('data-highlighted', '')
+    await page.keyboard.press('ArrowUp')
+    await expect(content.getByRole('option', { name: 'Option 499', exact: true })).toHaveAttribute('data-highlighted', '')
+
+    // search filters (our rows), Enter picks
+    await search.fill('Option 12')
+    await expect(content.getByRole('option').first()).toHaveText('Option 12')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId(`${where}-value`)).toHaveText(/^o-12\d*$/)
+    await expect(content).toBeHidden()
+    await expect(control).toHaveText(/Option 12/)
+
+    // Escape closes only the popup: a dialog around it stays open
+    await control.click()
+    await expect(content).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(content).toBeHidden()
+
+    if (where === 'spike-in-dialog') {
+      await expect(page.getByTestId('spike-dialog')).toBeVisible()
+      // an outside press inside the dialog closes only the popup
+      await control.click()
+      await expect(content).toBeVisible()
+      await page.getByTestId('spike-dialog').click({ position: { x: 5, y: 5 } })
+      await expect(content).toBeHidden()
+      await expect(page.getByTestId('spike-dialog')).toBeVisible()
+    }
+  })
+}
