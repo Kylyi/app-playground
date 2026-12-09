@@ -382,6 +382,8 @@ test('Table search is debounced, refetches from page 1, shows its loader and fol
   await expect(page.getByTestId('search-model')).toHaveText('"Item 4"')
   await expect(pagination.locator('[aria-current="page"]')).toHaveText('1')
   await expect(table.locator('.total-rows')).toContainText('11')
+  // Screen readers hear how many rows the search left, once they arrive
+  await expect(page.locator('[data-ui-sdk-announcer=""]')).toHaveText('Počet řádků: 11')
 
   // The input shows a loader while its fetch runs
   await page.getByRole('button', { name: 'Hold next request', exact: true }).click()

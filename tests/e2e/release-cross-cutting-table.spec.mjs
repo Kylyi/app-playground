@@ -12,7 +12,8 @@ async function openPage(page) {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto(PATH)
   await expect(page.getByTestId('release-cross-cutting-table')).toHaveAttribute('data-ready', 'true')
-  await expect.poll(() => tableState(page)).toMatchObject({ visible: ALL, names: DESC, fetches: 1 })
+  // The first answer brings the default layout, whose sorting changes the query: `loadData` is called once more
+  await expect.poll(() => tableState(page)).toMatchObject({ visible: ALL, names: DESC, fetches: 2 })
 }
 
 async function tableState(page) {
@@ -52,20 +53,20 @@ test('selecting a layout applies its columns and sorting and refetches', async (
 
   let menu = await openLayoutMenu(page)
   await menu.getByText('Amounts', { exact: true }).click()
-  await expect.poll(() => tableState(page)).toEqual({ visible: ['amount', 'name'], names: ASC, fetches: 2 })
+  await expect.poll(() => tableState(page)).toEqual({ visible: ['amount', 'name'], names: ASC, fetches: 3 })
   await expect(page.locator('.menu')).toHaveCount(0)
   await expect(totalsRow(page)).toContainText('100')
 
   // A layout without the totalled column hides the totals row
   menu = await openLayoutMenu(page)
   await menu.getByText('Names ascending', { exact: true }).click()
-  await expect.poll(() => tableState(page)).toEqual({ visible: ['name'], names: ASC, fetches: 3 })
+  await expect.poll(() => tableState(page)).toEqual({ visible: ['name'], names: ASC, fetches: 4 })
   await expect(totalsRow(page)).toHaveCount(0)
 
   // A layout with a filter: fewer rows, and the totals follow them
   menu = await openLayoutMenu(page)
   await menu.getByText('Active only', { exact: true }).click()
-  await expect.poll(() => tableState(page)).toEqual({ visible: ALL, names: ['Charlie', 'Alpha'], fetches: 4 })
+  await expect.poll(() => tableState(page)).toEqual({ visible: ALL, names: ['Charlie', 'Alpha'], fetches: 5 })
   await expect(totalsRow(page)).toContainText('40')
   await expect(totalsRow(page)).not.toContainText('100')
 
@@ -114,12 +115,12 @@ test('deleting a layout asks first and does not apply it', async ({ page }) => {
   // The click opens the confirmation; it must not also apply the layout
   const confirmation = page.locator('.menu').filter({ has: page.locator('.i-clarity\\:warning-solid') })
   await expect(confirmation.first()).toBeVisible()
-  expect(await tableState(page)).toEqual({ visible: ALL, names: DESC, fetches: 1 })
+  expect(await tableState(page)).toEqual({ visible: ALL, names: DESC, fetches: 2 })
 
   await confirmation.first().getByRole('button', { name: /ano|ok|potvrdit|smazat/i }).last().click()
   await expect.poll(async () => (await savedLayouts(page)).map(layout => layout.name)).toEqual(['Amounts', 'Active only'])
   // A wrongly applied layout refetches asynchronously: by now it would show here
-  expect(await tableState(page)).toEqual({ visible: ALL, names: DESC, fetches: 1 })
+  expect(await tableState(page)).toEqual({ visible: ALL, names: DESC, fetches: 2 })
 })
 
 test('the autofit button fits the columns to their content', async ({ page }) => {

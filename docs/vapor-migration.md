@@ -1460,6 +1460,32 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
     The row labels and the values still scroll in two separate scrollers, so the Pivot is not
     a `grid` yet: gentl-solid's grid (one viewport, `aria-activedescendant`, arrow keys) needs
     that layout first.
+- [x] G16 — Table loads its metadata through `loadData` (2026-12-09), as gentl-solid's
+  re-call rule (`fetchAndSetData` in `table.store.ts`, `table-initialize.ts`).
+  - **Breaking: `loadMetaData` is removed**, with no adapter. The first `loadData.fnc` call
+    gets `{ signal, initial: true }`, and its answer may also carry the columns, the layouts and
+    the default layout, under `loadData.columnsKey`, `layoutsKey` and `defaultLayoutKey`
+    (defaults `columns`, `layouts`, `defaultLayout`; they moved from `loadMetaData`). When
+    applying them changes the query (visible columns, sorting, filters), or the answer has no
+    rows, the table calls `fnc` once more with `initial: false`; otherwise it keeps the first
+    rows, so a table without metadata still makes one request. A loader that needs its metadata
+    from another endpoint fetches it on the `initial` call and returns it with the rows, or
+    returns only the metadata and lets the second call bring the rows. `loadMetaData.onFetch`
+    and `onError` are `loadData.onFetch` and `onError` (called for each answer); the
+    `_preventFetchData` flag and `state.metaRaw` are gone, and the store's
+    `fetchAndSetMetaData()` is `applyMetaData(res?)`. A failed first call goes on with the
+    table's own columns. The first request starts after setup, never during it, so the
+    hydrated markup never shows its loading state.
+  - Affected in `mono_new` (master f95cad6d9; not changed here):
+    `apps/platform/app/features/Core/components/Management/ManagementList.vue` (its
+    `loadMetaData` loads the saved table layouts; it backs the six
+    `apps/platform/app/pages/[domainName]/{organizations,projects,roles,secrets,tags,users}/management/[...slug].vue`
+    pages) and `packages/GentlCore/app/functions/table-on-fetch.ts` (its comment only: it
+    already takes `layouts`, `defaultLayout` and `columns` from the `loadData` answer). The
+    `DynamicGrid` and `Utilities` submodules have no use.
+  - Accessibility: after a search, filter or query builder change, the Table announces how many
+    rows it left once they arrive ("Rows: 12", new `table.rowsFound`), through ui-sdk's
+    announcer; it has no live region of its own.
 
 Konkrétní důkazy pro uzavřené auditní body B–G jsou ve
 [závěrečném kontraktním záznamu](research/vapor-final-contract-audit.md#coverage-of-the-remaining-audit-gates)

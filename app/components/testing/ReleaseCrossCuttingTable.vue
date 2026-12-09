@@ -32,16 +32,14 @@ const layouts: ITableLayout[] = [
 
 const { handleLocalFetch } = useTableDataClient()
 
-const loadMetaData = {
-  fnc: () => ({ columns: [], layouts: structuredClone(layouts), defaultLayout }),
-}
-
+// The first answer also brings the layouts and the default layout
 const loadData = {
   payloadKey: 'data',
-  fnc: (payload: ITableFetchPayload) => {
+  fnc: async (payload: ITableFetchPayload, { initial }: { initial: boolean }) => {
     fetches.value++
+    const res = await handleLocalFetch(rows, payload)
 
-    return handleLocalFetch(rows, payload)
+    return initial ? { ...res, columns: [], layouts: structuredClone(layouts), defaultLayout } : res
   },
 }
 
@@ -87,7 +85,6 @@ onMounted(() => ready.value = true)
       ref="table"
       :columns
       :load-data
-      :load-meta-data
       :totals
       :storage-key="null"
       :features="['layouts', 'autofit', 'columnSelection']"
