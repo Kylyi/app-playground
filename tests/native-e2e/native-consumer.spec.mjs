@@ -25,8 +25,8 @@ async function open(page, family, extra = '') {
   await page.goto(`/?family=${family}${extra}`)
   await expect(page.locator('html')).toHaveAttribute('data-native-app', 'true')
   await expect(page.locator('html')).toHaveAttribute('data-interop', 'true')
-  // Every UI component is Vapor except the two VDOM wrappers ui-sdk needs (SelectorCombobox, ListComboboxOption)
-  await expect(page.getByTestId('native-inventory')).toHaveText('250/252')
+  // Every UI component is Vapor except the VDOM wrappers ui-sdk needs (SelectorCombobox, ListComboboxOption, DatePickerCalendar)
+  await expect(page.getByTestId('native-inventory')).toHaveText('249/252')
 }
 
 test('standalone native buttons start a ripple on a trusted click', async ({ page }) => {
@@ -100,7 +100,7 @@ test('native bundle compiles every UI component as Vapor (interop renders the ui
   expect(report.interopInstalled).toBe(true)
   expect(report.chunks.length).toBeGreaterThan(0)
   expect(report.iconRendererModules).toEqual([])
-  expect(report.compiledUI).toHaveLength(250)
+  expect(report.compiledUI).toHaveLength(249)
   expect(report.compiledUI.flatMap(component => component.vdomImports)).toEqual([])
 })
 

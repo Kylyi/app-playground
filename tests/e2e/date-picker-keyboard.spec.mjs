@@ -83,16 +83,17 @@ test.describe('calendar grid', () => {
     await expect.poll(() => focusedDate(page)).toBe('2026-06-12')
   })
 
-  test('toggles with Ctrl + Enter and adds with Enter in a multi picker', async ({ page }) => {
+  test('toggles a day with Enter and Space in a multi picker', async ({ page }) => {
     const picker = page.getByTestId('multi-picker')
     await picker.getByRole('gridcell', { name: 'pondělí 15. června 2026' }).focus()
     await page.keyboard.press('ArrowRight')
-    await page.keyboard.press('Control+Enter')
-    await expect(page.getByTestId('multi-value')).toHaveText('2026-06-15,2026-06-16')
-    await page.keyboard.press('Control+Enter')
-    await expect(page.getByTestId('multi-value')).toHaveText('2026-06-15')
     await page.keyboard.press('Enter')
-    await expect(page.getByTestId('multi-value')).toHaveText('2026-06-16')
+    await expect(page.getByTestId('multi-value')).toHaveText('2026-06-15,2026-06-16')
+    await page.keyboard.press('Space')
+    await expect(page.getByTestId('multi-value')).toHaveText('2026-06-15')
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId('multi-value')).toHaveText('')
   })
 })
 
