@@ -1577,6 +1577,38 @@ Pro další synchronizace s 2.3 platí:
   (I03); jeho dřívější výsledky nepopisují aktuální vykreslování ikon.
   Existující HY01 zůstává expected failure; typecheck má 42 výchozích diagnostik.
 
+### Zjednodušení přes `@ui-sdk/core` (2026-12-09)
+
+Ručně psaná logika nahrazena funkcemi z `@ui-sdk/core`, které pracují přímo
+s DOM (bez `PrimitiveContext`). Změny chování a rozhraní:
+
+- Drawer a PageDrawer zavírá `bindLayer` (společný zásobník vrstev). Stisk myši
+  venku zavírá už při `pointerdown`. Escape nově zavírá i absolutní Drawer
+  a overlay PageDrawer. Stisk venku při otevřeném menu nad drawerem zavře jen
+  menu. Odstraněny `useDragRelease` a `useFloatingAbovePress`.
+- NumberInput krokuje držením tlačítka přes `bindRepeat`, resize draweru
+  používá `bindDrag` (Escape vrátí šířku).
+- Notifikace se ohlašují čtečkám přes `announce` (negative/warning assertive).
+  Odpočet se zastaví i při fokusu uvnitř notifikace.
+- **Breaking:** KeyboardShortcut má nový prop `shortcut` (např. `"mod+shift+k"`),
+  markup `<kbd data-slot="key">` a `ui` jako tv sloty `base`, `key`,
+  `separator`, `icon` místo funkcí `containerClass`/`wrapperClass`/`iconClass`.
+- Tabs, ButtonGroup a Radio sdílí `rovingTarget` (šipky podle RTL, Home/End).
+- Collapse používá `bindPanel`: obsah zůstává v DOM s `hidden="until-found"`,
+  takže ho najde hledání v prohlížeči a otevře se. Výška animuje
+  `block-size` přes `--collapse-height`. `noHeightCalculation` se chová jako
+  `noTransition`. Nový emit `reveal`.
+- VerticalScrollPicker používá `bindScrollPicker`: `role="listbox"` s
+  `aria-activedescendant`, klávesy šipky/Home/End/PageUp/PageDown a scroll snap.
+- Menu, Tooltip a Selector umisťuje `position()` místo `@floating-ui`.
+  `placement` a `offset` zůstávají (vlastní typy `PopupPlacement`,
+  `PopupOffset`). `cover` a `matchHeight` dělá posun k referenci, okno s
+  `virtualDimensions` se umisťuje přímo podle `x`/`y` uvnitř viewportu.
+  **Breaking:** odstraněny props `fallbackPlacements` a `boundary` a exporty
+  `cover`, `fitWidth`, `matchWidth`, `matchHeightMiddleware`
+  z `useFloatingUIUtils`. `--anchor-width`, `--available-height` a další
+  proměnné nastavuje `position()` přímo na panelu.
+
 ## Známá omezení migrace a interopu
 
 - [x] I01 — VDOM child cleanup under a Vapor wrapper: verified on the matched
