@@ -138,6 +138,14 @@ test('the server render places a resting label after the prepend and a floating 
     expect(Math.abs(empty.label - empty.input)).toBeLessThan(2)
     const filled = await offsets(wrappers.nth(1))
     expect(Math.abs(filled.label - filled.body)).toBeLessThan(2)
+
+    // Focused before hydration, it floats to the field edge too (not above the input after the prepend)
+    await wrappers.nth(0).locator('input').focus()
+    await expect.poll(async () => {
+      const focused = await offsets(wrappers.nth(0))
+
+      return Math.abs(focused.label - focused.body)
+    }).toBeLessThan(2)
   } finally {
     await context.close()
   }
