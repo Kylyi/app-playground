@@ -124,6 +124,32 @@ test('grouping the rows shown ungrouped asks level 1 and opens none of its group
   expect((await requests(page))[grouped]).toBe('rows')
 })
 
+test('pagination steps aside while grouped on the server, and comes back ungrouped', async ({ page }) => {
+  const { fixture, table } = await open(page, '&paged&group=(department.asc)')
+
+  await expect(groupRows(table)).toHaveCount(4)
+  await expect(table.locator('.table-pagination, [data-slot="pagination"]')).toHaveCount(0)
+
+  await toggle(table, 'Sales').click()
+  await expect(dataRows(table)).toHaveCount(2)
+  expect((await requests(page)).at(-1)).toBe('rows Sales 0+2')
+
+  await fixture.getByRole('button', { name: 'No groups', exact: true }).click()
+  await expect(dataRows(table).first()).toBeVisible()
+  await expect(table.locator('.table-pagination, [data-slot="pagination"]').first()).toBeVisible()
+})
+
+test('in the card view a group\'s cards load the same way, with Load more under them', async ({ page }) => {
+  const { table } = await open(page, '&cards&group=(department.asc)')
+  const heading = table.locator('[data-slot="card-group"]').filter({ hasText: 'Sales' })
+
+  await heading.locator('[data-slot="group-toggle"]').click()
+  await expect(table.getByText('Person 5', { exact: true })).toBeVisible()
+  await expect(table.locator('[data-slot="group-load-more"]')).toHaveText('Načíst další · zbývá 4')
+  await table.locator('[data-slot="group-load-more"]').click()
+  await expect(table.getByText('Person 13', { exact: true })).toBeVisible()
+})
+
 test('open server groups with Load more and a failed group pass axe', async ({ page }) => {
   const { table } = await open(page, '&fail&group=(department.asc)&editable')
 

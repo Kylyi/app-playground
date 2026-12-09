@@ -1578,17 +1578,22 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
     `loadGroups(payload, { path: [], signal })`, in the server's order with its counts and
     aggregates (`{ path: keys, count, aggregates: [{ field, value }] }`). Opening a group loads its
     child groups the same way (the payload narrowed to the group), or at the last level its rows
-    through `loadData.fnc` with the group's filters appended to `tableData.columnFilters` (also in
-    `tableData.groupFilters`, and `group: { path, filters }` on the payload) and
-    `pagination: { skip, take: groupPageSize }` (default 100). Under an open group a line shows
-    the load ("Loading Sales…"), a failure with Retry, or "Load more · n left"
-    (`TableGroupMoreRow.vue`, theme slot `groupMore`; not an arrow-key stop). New groups start
+    through `loadData.fnc`, narrowed to the group, with
+    `pagination: { skip, take: groupPageSize }` (default 100). The group's filters reach the
+    payload builder as a query builder group (AND of the user's query builder root and the
+    group's items), so a custom `modifiers.buildFetchPayload` that compiles the query builder
+    (as mono_new's Prisma `where`) narrows the request unchanged; they are also appended to
+    `tableData.columnFilters` (and in `tableData.groupFilters`, and `group: { path, filters }` on
+    the payload) for backends that read those. A builder that reads neither loads the group
+    unfiltered; `loadGroups` gets the same payload. Under an open group a line shows the load
+    ("Loading Sales…"), a failure with Retry, or "Load more · n left" (`TableGroupMoreRow.vue`,
+    theme slot `groupMore`; not an arrow-key stop). New groups start
     collapsed unless `defaultExpanded` is set; at most 4 loads run at once. A new query (search,
     filters, levels) asks level 1 again and drops what the groups loaded; a collapsed group keeps
     its rows until then. The first call still asks `loadData` for the metadata, then the Table asks
-    level 1 instead of a page of rows. Pagination and infinite scroll are off while grouped this
-    way, the row count is level 1's total, the Group by menu shows no group counts, and a group's
-    checkbox selects its loaded rows only.
+    level 1 instead of a page of rows. Pagination (the paginator and the page size are hidden)
+    and infinite scroll are off while grouped this way, the row count is level 1's total, the
+    Group by menu shows no group counts, and a group's checkbox selects its loaded rows only.
   - The body's scroller is a `rowgroup` in the row view (it is focusable for scrolling; a focusable
     plain element inside a `grid` / `treegrid` failed axe's `aria-required-children`).
   - Differs from gentl-solid so far: the toggle sits in the indented label cell, not in a

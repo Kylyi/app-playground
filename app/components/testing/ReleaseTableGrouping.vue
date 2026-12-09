@@ -8,7 +8,8 @@ import { tableGroupLines } from '#layers/ui/app/components/Table/functions/table
 
 // Query flags: stored (a storage key: the levels are saved with the table's state), url (rows through `loadData`, layouts; the Table reads and writes `group=` itself), group=<levels as in the URL codec>, select, editable, detail, cards, collapsed (defaultExpanded false), level1
 // (defaultExpanded 1), labels (showAggregateLabel), server (groupConfig.mode 'server': groups from loadGroups, a group's
-// rows through loadData two at a time; the requests are listed), fail (server: the first load under Sales fails)
+// rows through loadData two at a time; the requests are listed), fail (server: the first load under Sales fails),
+// paged (pagination on)
 const route = useRoute()
 const flag = (name: string) => route.query[name] !== undefined
 
@@ -184,7 +185,7 @@ onMounted(() => ready.value = true)
       :breakpoint="flag('cards') ? 10000 : 1"
       :split-rows="flag('cards') ? [{ breakpoint: 0, count: 2 }] : []"
       :auto-fit="{ onInit: false }"
-      :pagination-config="{ enabled: false }"
+      :pagination-config="{ enabled: flag('paged') }"
       :modifiers="{ useUrl: flag('url'), autoSaveSchema: flag('stored') }"
       :ui="{ base: 'w-760px h-560px' }"
     >
