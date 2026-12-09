@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { expectSelectionCleared, expectSelectionDisabled } from '../e2e/gesture-selection.mjs'
 import { captureState } from '../visual/capture-state.mjs'
-import { observeRendererDiagnostics } from '../e2e/renderer-diagnostics.mjs'
+import { allowDiagnostic, observeRendererDiagnostics } from '../e2e/renderer-diagnostics.mjs'
 import { expectRenderedIcon } from '../e2e/runtime-icon-assertions.mjs'
 import { assertHoverScroll } from '../e2e/hover-scroll-assertions.mjs'
 import { assertPivotCellContracts } from '../e2e/pivot-cell-contracts.mjs'
@@ -436,6 +436,7 @@ test('native Tabs use linked panels and full keyboard navigation without interop
 })
 
 test('native vertical scroller APIs measure, limit, clear and restore real rows', async ({ page }) => {
+  allowDiagnostic('scroll-linked positioning effect', 'Firefox notes any scroll handler that moves elements, and a virtual scroller places its rows from the scroll position by design')
   await open(page, 'scroller-contracts')
   const scroller = page.getByTestId('vertical-contract')
   const button = name => page.getByRole('button', { name, exact: true })

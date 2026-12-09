@@ -29,14 +29,14 @@ async function expectLoading(page, loading) {
 
 async function expectBlankTitles(page) {
   const zero = page.getByTestId('field-shell-zero-section')
-  await expect(zero.locator('h6.section__title')).toHaveText('0')
-  await expect(zero.locator('p.section__subtitle')).toHaveText('0')
+  await expect(zero.locator(':scope > [data-slot="heading"]')).toHaveText('0')
+  await expect(zero.locator(':scope > p[data-slot="subtitle"]')).toHaveText('0')
 
   for (const testId of ['field-shell-false-section', 'field-shell-empty-section', 'field-shell-null-section']) {
     const section = page.getByTestId(testId)
-    await expect(section.locator('.section__content')).toBeVisible()
-    await expect(section.locator('.section__title')).toHaveCount(0)
-    await expect(section.locator('.section__subtitle')).toHaveCount(0)
+    await expect(section.locator(':scope > [data-slot="content"]')).toBeVisible()
+    await expect(section.locator(':scope > [data-slot="heading"]')).toHaveCount(0)
+    await expect(section.locator(':scope > [data-slot="subtitle"]')).toHaveCount(0)
   }
 }
 

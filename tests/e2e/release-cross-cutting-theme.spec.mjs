@@ -142,7 +142,8 @@ test.describe('theme scope', () => {
       radius: element.style.getPropertyValue('--radius-custom'),
       outer: element.classList.contains('release-scope-outer'),
       inner: element.classList.contains('release-scope-inner'),
-      teleported: element.parentElement === document.body,
+      // (a Dialog's root is its native `<dialog>` layer, teleported to the body)
+      teleported: (element.closest('dialog') ?? element).parentElement === document.body,
     }))
   }
 

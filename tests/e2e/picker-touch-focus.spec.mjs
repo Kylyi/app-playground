@@ -155,14 +155,30 @@ for (const width of [390, 1100]) {
         })
         await expect(page.getByTestId('keyboard-start')).toBeFocused()
         await page.keyboard.press('Tab')
-        await expect(input).toBeFocused()
         await expect(input).toHaveAttribute('data-focus-count', '1')
-        await page.getByTestId('keyboard-start').evaluate(el => el.remove())
         await expect(floating).toBeVisible()
+
+        if (width === 390) {
+          // The phone picker is a native modal dialog: it takes the focus, the page under it is inert
+          await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(true)
+        } else {
+          await expect(input).toBeFocused()
+        }
+
+        await page.getByTestId('keyboard-start').evaluate(el => el.remove())
         await page.keyboard.press('Escape')
+        await expect(floating).toHaveCount(0)
         await input.evaluate(el => el.blur())
         await input.click()
-        await expect(input).toBeFocused()
+
+        if (width === 390) {
+          // A click opens the phone picker, whose modal dialog takes the focus
+          await expect(floating).toBeVisible()
+          await page.keyboard.press('Escape')
+          await expect(floating).toHaveCount(0)
+        } else {
+          await expect(input).toBeFocused()
+        }
 
         if (width === 1100) {
           // Touch clear must not restore an input previously focused by mouse.

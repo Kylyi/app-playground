@@ -16,12 +16,12 @@ test('FilePreview2 noDownloadButton hides the download link in server HTML', asy
     await page.goto('/cs-CZ/release-file-inputs')
     await expect(explicit(page).locator('.file-preview__meta a'))
       .toHaveAttribute('href', '/link-test.txt')
-    await expect(explicit(page).locator('.file-preview__meta .separator')).toHaveCount(1)
+    await expect(explicit(page).locator('.file-preview__meta [data-slot="separator"]')).toHaveCount(1)
 
     await page.goto('/cs-CZ/release-file-inputs?mode=opt-out')
     await expect(explicit(page).locator('.file-preview__filename')).toHaveText('Explicit link.txt')
     await expect(fixture(page).locator('.file-preview__meta a')).toHaveCount(0)
-    await expect(fixture(page).locator('.file-preview__meta .separator')).toHaveCount(0)
+    await expect(fixture(page).locator('.file-preview__meta [data-slot="separator"]')).toHaveCount(0)
   } finally {
     await context.close()
   }
@@ -33,17 +33,17 @@ test('FilePreview2 noDownloadButton toggles the download link after hydration', 
   const toggle = page.getByTestId('release-no-download-toggle')
   await expect(toggle).toBeChecked()
   await expect(fixture(page).locator('.file-preview__meta a')).toHaveCount(0)
-  await expect(fixture(page).locator('.file-preview__meta .separator')).toHaveCount(0)
+  await expect(fixture(page).locator('.file-preview__meta [data-slot="separator"]')).toHaveCount(0)
 
   await toggle.uncheck()
   await expect(explicit(page).locator('.file-preview__meta a')).toHaveAttribute('href', '/link-test.txt')
   await expect(generated(page).locator('.file-preview__meta a'))
     .toHaveAttribute('href', '/api/files/docs/generated.txt')
-  await expect(fixture(page).locator('.file-preview__meta .separator')).toHaveCount(2)
+  await expect(fixture(page).locator('.file-preview__meta [data-slot="separator"]')).toHaveCount(2)
 
   await toggle.check()
   await expect(fixture(page).locator('.file-preview__meta a')).toHaveCount(0)
-  await expect(fixture(page).locator('.file-preview__meta .separator')).toHaveCount(0)
+  await expect(fixture(page).locator('.file-preview__meta [data-slot="separator"]')).toHaveCount(0)
 })
 
 /** Returns `[label, iconClass, hasIconImage]` for each icon element. */
