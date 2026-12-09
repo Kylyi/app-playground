@@ -1573,7 +1573,24 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
     joins a path's). A value is `eq` (a boolean `is`), a first letter `stw`, a band or a date span
     `gte` + `lt`, the empty group `is.$empty`. A date-time span's bounds are instants (ISO, `Z`)
     of the wall-clock bounds in the Table's time zone; a `date` / `yearMonth` span's are days.
-  - Not yet: server mode (`loadGroups`, `toFilter`: groups and counts from the server).
+  - Server mode (`groupConfig.mode: 'server'` with `groupConfig.loadGroups` and `loadData.fnc`;
+    without either it warns in dev and groups locally): level 1 comes from
+    `loadGroups(payload, { path: [], signal })`, in the server's order with its counts and
+    aggregates (`{ path: keys, count, aggregates: [{ field, value }] }`). Opening a group loads its
+    child groups the same way (the payload narrowed to the group), or at the last level its rows
+    through `loadData.fnc` with the group's filters appended to `tableData.columnFilters` (also in
+    `tableData.groupFilters`, and `group: { path, filters }` on the payload) and
+    `pagination: { skip, take: groupPageSize }` (default 100). Under an open group a line shows
+    the load ("Loading Sales…"), a failure with Retry, or "Load more · n left"
+    (`TableGroupMoreRow.vue`, theme slot `groupMore`; not an arrow-key stop). New groups start
+    collapsed unless `defaultExpanded` is set; at most 4 loads run at once. A new query (search,
+    filters, levels) asks level 1 again and drops what the groups loaded; a collapsed group keeps
+    its rows until then. The first call still asks `loadData` for the metadata, then the Table asks
+    level 1 instead of a page of rows. Pagination and infinite scroll are off while grouped this
+    way, the row count is level 1's total, the Group by menu shows no group counts, and a group's
+    checkbox selects its loaded rows only.
+  - The body's scroller is a `rowgroup` in the row view (it is focusable for scrolling; a focusable
+    plain element inside a `grid` / `treegrid` failed axe's `aria-required-children`).
   - Differs from gentl-solid so far: the toggle sits in the indented label cell, not in a
     `_grouping` gutter column; Shift+click range selection still follows the loaded order; the
     menu's levels reorder with Alt+↑ / Alt+↓ only (no drag handle); a text column (value or first

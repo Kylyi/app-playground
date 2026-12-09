@@ -1,12 +1,14 @@
 <script setup lang="ts" vapor>
-import type { ITableGroupLevel } from '#layers/ui/app/components/Table/types/table-group.type'
+import type { ITableGroupLevel, ITableGroupPathItem, ITableGroupResult } from '#layers/ui/app/components/Table/types/table-group.type'
 import type { ITableFetchPayload } from '#layers/ui/app/components/Table/types/table-fetch-payload.type'
 import type { ITableLayout } from '#layers/ui/app/components/Table/types/table-layout.type'
 import { TableColumn } from '#layers/ui/app/components/Table/models/table-column.model'
 import { tableParseGroupBy, tableSerializeGroupBy } from '#layers/ui/app/components/Table/functions/table-group-codec'
+import { tableGroupLines } from '#layers/ui/app/components/Table/functions/table-group-model'
 
 // Query flags: stored (a storage key: the levels are saved with the table's state), url (rows through `loadData`, layouts; the Table reads and writes `group=` itself), group=<levels as in the URL codec>, select, editable, detail, cards, collapsed (defaultExpanded false), level1
-// (defaultExpanded 1), labels (showAggregateLabel)
+// (defaultExpanded 1), labels (showAggregateLabel), server (groupConfig.mode 'server': groups from loadGroups, a group's
+// rows through loadData two at a time; the requests are listed), fail (server: the first load under Sales fails)
 const route = useRoute()
 const flag = (name: string) => route.query[name] !== undefined
 
@@ -26,7 +28,7 @@ const source = (Array.from({ length: 24 }, (_, idx) => ({
 })))
 
 // `url`: the rows come through `loadData`, the table starts empty on both server and client
-const rows = ref(flag('url') ? [] : structuredClone(source))
+const rows = ref(flag('url') || flag('server') ? [] : structuredClone(source))
 
 const columns = [
   new TableColumn({ field: 'name', label: 'Name', dataType: 'string', width: '150px' }),
@@ -53,10 +55,73 @@ const loadData = {
   },
 }
 
-const groupConfig = {
-  defaultExpanded: flag('collapsed') ? false : flag('level1') ? 1 : true,
-  showAggregateLabel: flag('labels'),
+// `server`: what the Table asked, in order
+const requests = ref<string[]>([])
+const pathText = (path: { key: unknown }[]) => path.map(item => String(item.key)).join('/') || '-'
+let failed = false
+
+/** The source rows the payload's search and filters find (the group's filters are among the column filters) */
+async function findRows(payload: ITableFetchPayload) {
+  const search = String(payload.tableData.search ?? '').toLowerCase()
+  const searched = search ? source.filter(row => row.name.toLowerCase().includes(search)) : source
+  const { data } = await handleLocalFetch(searched, {
+    tableData: { ...payload.tableData, pagination: { skip: 0, take: source.length } },
+  })
+
+  return data as typeof source
 }
+
+function failOnce(path: ITableGroupPathItem[]) {
+  if (flag('fail') && !failed && path[0]?.key === 'Sales') {
+    failed = true
+    throw new Error('Sales failed')
+  }
+}
+
+const serverLoadData = {
+  payloadKey: 'data',
+  fnc: async (payload: ITableFetchPayload & { group?: { path: ITableGroupPathItem[] } }) => {
+    const path = payload.group?.path
+
+    if (path) {
+      const { skip, take } = payload.tableData.pagination
+      requests.value.push(`rows ${pathText(path)} ${skip}+${take}`)
+      failOnce(path)
+      const found = await findRows(payload)
+
+      return { data: found.slice(skip, skip + take), count: found.length }
+    }
+
+    const { skip, take } = payload.tableData.pagination
+    requests.value.push(skip ? `rows ${skip}+${take}` : 'rows')
+    const found = await findRows(payload)
+
+    return { data: found.slice(skip, skip + take), count: found.length }
+  },
+}
+
+async function loadGroups(payload: ITableFetchPayload, { path }: { path: ITableGroupPathItem[] }): Promise<ITableGroupResult[]> {
+  requests.value.push(`groups ${pathText(path)}`)
+  failOnce(path)
+
+  const levels = groupBy.value.slice(0, path.length + 1)
+  const result = tableGroupLines(await findRows(payload), levels, { columns, timeZone: 'UTC', emptyLabel: '' })
+
+  return result.groups
+    .filter(group => group.level === path.length + 1)
+    .map(group => ({
+      path: group.path.map(item => item.key),
+      count: group.count,
+      aggregates: [{ field: 'salary', value: group.rows.reduce((sum, row) => sum + row.salary, 0) }],
+    }))
+}
+
+const groupConfig = flag('server')
+  ? { mode: 'server' as const, loadGroups, groupPageSize: 2 }
+  : {
+      defaultExpanded: flag('collapsed') ? false : flag('level1') ? 1 : true,
+      showAggregateLabel: flag('labels'),
+    }
 
 function setGroupBy(value: string) {
   groupBy.value = tableParseGroupBy(value)
@@ -76,6 +141,7 @@ onMounted(() => ready.value = true)
     <output data-testid="group-by">{{ tableSerializeGroupBy(groupBy) }}</output>
     <output data-testid="fetch-order">{{ fetchOrder }}</output>
     <output data-testid="collapsed-groups">{{ JSON.stringify(collapsedGroups) }}</output>
+    <output data-testid="requests">{{ JSON.stringify(requests) }}</output>
 
     <div class="flex gap-2">
       <button
@@ -108,8 +174,8 @@ onMounted(() => ready.value = true)
       v-model:rows="rows"
       v-model:group-by="groupBy"
       v-model:collapsed-groups="collapsedGroups"
-      :load-data="flag('url') ? loadData : undefined"
-      :features="flag('url') ? ['layouts', 'grouping'] : ['grouping']"
+      :load-data="flag('server') ? serverLoadData : flag('url') ? loadData : undefined"
+      :features="flag('server') ? ['search', 'grouping'] : flag('url') ? ['layouts', 'grouping'] : ['grouping']"
       :columns
       :group-config
       :editable="flag('editable') || undefined"
