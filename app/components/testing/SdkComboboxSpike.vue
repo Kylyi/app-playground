@@ -10,6 +10,13 @@ type Row = { id: string, label: string, group?: undefined } | { id: string, labe
 const all = Array.from({ length: 500 }, (_, index) => ({ id: `o-${index}`, label: `Option ${index}`, team: `Team ${Math.floor(index / 50)}` }))
 const query = ref('')
 const open = ref(false)
+// Mounted on the first open: a closed control renders no VDOM
+const opened = ref(false)
+watch(open, isOpen => {
+  if (isOpen) {
+    opened.value = true
+  }
+})
 const value = ref<string | null>(null)
 const control = useTemplateRef<HTMLElement>('control')
 const scroller = useTemplateRef('scroller')
@@ -91,6 +98,7 @@ function onOpenChange(next: boolean, details: { cancel: () => void, reason: stri
     <output :data-testid="`${props.testid}-value`">{{ value ?? '' }}</output>
 
     <Combobox
+      v-if="opened"
       v-model:value="value"
       v-model:query="query"
       :open

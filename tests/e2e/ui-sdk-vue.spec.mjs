@@ -46,6 +46,33 @@ test('the ui-sdk Vue example is in the navigation', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'ui-sdk Vue · Listbox a Select ve Vapor', exact: true })).toHaveAttribute('href', '/cs-CZ/ui-sdk-vue')
 })
 
+test('the spike combobox mounts only once opened', async ({ page }) => {
+  await page.goto('/cs-CZ/ui-sdk-vue')
+  await expect(page.getByTestId('ui-sdk-vue-page')).toHaveAttribute('data-ready', 'true')
+  await expect(page.getByTestId('spike-content')).toHaveCount(0)
+  await page.getByTestId('spike-control').click()
+  await expect(page.getByTestId('spike-content').getByRole('combobox', { name: 'Search' })).toBeFocused()
+})
+
+test('a pointer pick in a combobox inside our Menu keeps the menu open', async ({ page }) => {
+  await page.goto('/cs-CZ/ui-sdk-vue')
+  await expect(page.getByTestId('ui-sdk-vue-page')).toHaveAttribute('data-ready', 'true')
+  await page.getByTestId('spike-menu-trigger').click()
+  const menu = page.getByTestId('spike-menu')
+  await page.getByTestId('spike-in-menu-control').click()
+  const content = page.getByTestId('spike-in-menu-content')
+  await content.getByRole('option', { name: 'Option 3', exact: true }).click()
+  await expect(page.getByTestId('spike-in-menu-value')).toHaveText('o-3')
+  await expect(content).toBeHidden()
+  await expect(menu).toBeVisible()
+  // Escape in the popup closes only the popup
+  await page.getByTestId('spike-in-menu-control').click()
+  await expect(content).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(content).toBeHidden()
+  await expect(menu).toBeVisible()
+})
+
 for (const where of ['spike', 'spike-in-dialog']) {
   test(`a ui-sdk Combobox opened from our control, grouped rows in our scroller (${where})`, async ({ page }) => {
     await page.goto('/cs-CZ/ui-sdk-vue')

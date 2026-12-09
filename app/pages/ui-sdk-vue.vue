@@ -14,6 +14,7 @@ const listValue = ref<string[]>(['banana'])
 // A long list: ui-sdk's Listbox around our (Vapor) VirtualScroller, which renders only the visible options
 const many = Array.from({ length: 1000 }, (_, index) => ({ id: index, value: `item-${index}`, label: `Item ${index}` }))
 const manyValue = ref<string | null>(null)
+const manyItems = Array.from({ length: 500 }, (_, index) => ({ id: `o-${index}`, label: `Option ${index}` }))
 const manyScroller = useTemplateRef('manyScroller')
 
 function scrollToHighlighted(_value: unknown, details: { index: number }) {
@@ -92,6 +93,29 @@ onMounted(() => ready.value = true)
         <SdkComboboxSpike testid="spike-in-dialog" />
       </Dialog>
     </button>
+
+    <!-- Our List with the same 500 rows, for comparing scroll cost with the spike's ui-sdk rows -->
+    <List
+      :items="manyItems"
+      class="h-60 w-60"
+      data-testid="perf-list"
+    />
+
+    <Menu>
+      <template #trigger="{ props: triggerProps }">
+        <Btn
+          v-bind="triggerProps"
+          label="Menu with a combobox"
+          data-testid="spike-menu-trigger"
+        />
+      </template>
+      <div
+        class="p-2"
+        data-testid="spike-menu"
+      >
+        <SdkComboboxSpike testid="spike-in-menu" />
+      </div>
+    </Menu>
 
     <Select
       v-model:value="selectValue"
