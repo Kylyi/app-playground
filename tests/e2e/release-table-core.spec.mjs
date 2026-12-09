@@ -260,7 +260,7 @@ test('Table ready during setup restores its saved sort and page after hydration 
 test('Table restores a saved page size other than the default together with its page', async ({ page }) => {
   const { table } = await open(page, '?saved=true')
   await table.locator('.table-bottom__right [data-slot="control"]').click()
-  await page.locator('.menu').last().getByText('25', { exact: true }).click()
+  await page.locator('.selector-menu:visible').getByText('25', { exact: true }).click()
   await table.locator('.table-pagination').getByRole('button', { name: '3', exact: true }).click()
   await expect(page.getByTestId('current-page')).toHaveText('3')
   const savedQuery = () => page.evaluate(() => JSON.parse(localStorage.getItem('ReleaseTableCoreSaved')).queryParams)
@@ -278,7 +278,7 @@ test('Table restores a saved page size other than the default together with its 
 
   // A page size the user picks afterwards still keeps the first visible row
   await table.locator('.table-bottom__right [data-slot="control"]').click()
-  await page.locator('.menu').last().getByText('10', { exact: true }).click()
+  await page.locator('.selector-menu:visible').getByText('10', { exact: true }).click()
   await expect(page.getByTestId('current-page')).toHaveText('6')
   await expect.poll(savedQuery).toContain('take=10&skip=50')
 })
@@ -349,7 +349,7 @@ test('Table page size choice reaches the fetch and keeps the first visible row',
 
   const request = await onlyRequest(page, async () => {
     await table.locator('.table-bottom__right [data-slot="control"]').click()
-    await page.locator('.menu').last().getByText('25', { exact: true }).click()
+    await page.locator('.selector-menu:visible').getByText('25', { exact: true }).click()
   })
   // Row 80 is on page 4 of the 25-row pages (a reset to page 1 would lose it)
   expect(request).toMatchObject({ skip: 75, take: 25 })

@@ -50,7 +50,7 @@ test('a tap on a Selector in a dialog hands the iOS keyboard focus to the real i
 
     await page.getByTestId('release-mobile-selector').locator('[data-slot="control"]').tap()
 
-    const search = page.locator('input[name="_search"]')
+    const search = page.locator('input[data-cy="list-search"]')
     await expect(search).toBeFocused()
     // The holder took the focus inside the tap, then gave it to the search input and left the DOM
     await expect(page.locator('#ios-keyboard-focus-holder')).toHaveCount(0)

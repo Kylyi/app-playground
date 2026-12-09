@@ -65,7 +65,7 @@ test('dialog declaration and native owner render on the server without JavaScrip
   }
 })
 
-test('MenuProxy hydrates and switches between mobile Dialog and desktop Menu', async ({ page }) => {
+test('the Selector menu hydrates and switches between the mobile sheet and the desktop popover', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/selector-vapor')
   await expect(page.getByTestId('selector-fixture')).toHaveAttribute('data-ready', 'true')
@@ -73,7 +73,7 @@ test('MenuProxy hydrates and switches between mobile Dialog and desktop Menu', a
     await page.setViewportSize({ width, height: 844 })
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     await page.getByTestId('selector').locator('[data-slot="control"]').click()
-    const surface = page.locator(width === 390 ? '.dialog.selector-menu:visible' : '.menu.selector-menu:visible')
+    const surface = page.locator(`.selector-menu[data-presentation="${width === 390 ? 'sheet' : 'popover'}"]:visible`)
     await expect(surface).toBeVisible()
     await surface.getByText(label, { exact: true }).click()
     await expect(page.getByTestId('selector')).toContainText(label)

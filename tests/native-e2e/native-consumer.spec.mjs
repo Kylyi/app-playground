@@ -25,7 +25,8 @@ async function open(page, family, extra = '') {
   await page.goto(`/?family=${family}${extra}`)
   await expect(page.locator('html')).toHaveAttribute('data-native-app', 'true')
   await expect(page.locator('html')).toHaveAttribute('data-interop', 'true')
-  await expect(page.getByTestId('native-inventory')).toHaveText('248/248')
+  // Every UI component is Vapor except the two VDOM wrappers ui-sdk needs (SelectorCombobox, ListComboboxOption)
+  await expect(page.getByTestId('native-inventory')).toHaveText('249/251')
 }
 
 test('standalone native buttons start a ripple on a trusted click', async ({ page }) => {
@@ -99,7 +100,7 @@ test('native bundle compiles every UI component as Vapor (interop renders the ui
   expect(report.interopInstalled).toBe(true)
   expect(report.chunks.length).toBeGreaterThan(0)
   expect(report.iconRendererModules).toEqual([])
-  expect(report.compiledUI).toHaveLength(248)
+  expect(report.compiledUI).toHaveLength(249)
   expect(report.compiledUI.flatMap(component => component.vdomImports)).toEqual([])
 })
 
@@ -522,13 +523,13 @@ test('native Table and Pivot synchronize scrollers and survive replacement', asy
   }
 })
 
-test('native Selector switches between mobile Dialog and desktop Menu', async ({ page }) => {
+test('native Selector switches between the mobile sheet and the desktop popover', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, 'selector')
   for (const [width, label, code] of [[390, 'Alpha', 1], [1280, 'Beta', 2], [390, 'Alpha', 1]]) {
     await page.setViewportSize({ width, height: 844 })
     await page.getByTestId('nested-selector').locator('[data-slot="control"]').click()
-    const surface = page.locator(width === 390 ? '.dialog.selector-menu:visible' : '.menu.selector-menu:visible')
+    const surface = page.locator(`.selector-menu[data-presentation="${width === 390 ? 'sheet' : 'popover'}"]:visible`)
     await expect(surface).toBeVisible()
     await surface.getByText(`Choice ${label}`, { exact: true }).click()
     await expect(page.getByTestId('vapor-value')).toHaveText(new RegExp(`"code": ${code}`))
