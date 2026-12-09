@@ -162,6 +162,39 @@ test('TreeDms context menu offers file, folder and empty-area options and closes
   await expect(menu(page)).toHaveCount(0)
 })
 
+// iOS fires no `contextmenu`: a held touch on the empty area or on a row opens the same menus
+test('TreeDms opens its context menus on a held touch, without the browser firing contextmenu', async ({ page }) => {
+  await open(page, '?mode=menu')
+  await expandDocuments(page)
+  const hold = async point => {
+    const touch = type => page.evaluate(({ type, x, y }) => {
+      document.elementFromPoint(x, y).dispatchEvent(new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 9,
+        pointerType: 'touch',
+        isPrimary: true,
+        button: type === 'pointerdown' ? 0 : -1,
+        clientX: x,
+        clientY: y,
+      }))
+    }, { type, ...point })
+    await touch('pointerdown')
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 800)))
+    await touch('pointerup')
+  }
+
+  const content = await page.locator('.tree__content').boundingBox()
+  await hold({ x: content.x + 150, y: content.y + content.height - 20 })
+  await expect(menuButtons(page)).toHaveText(['Vytvořit soubor', 'Vytvořit složku'])
+  await page.keyboard.press('Escape')
+  await expect(menu(page)).toHaveCount(0)
+
+  const folderName = await nameOf(page, 'docs').boundingBox()
+  await hold({ x: folderName.x + 12, y: folderName.y + folderName.height / 2 })
+  await expect(menuButtons(page)).toHaveText(['Vytvořit soubor', 'Vytvořit složku', 'Přejmenovat', 'Smazat'])
+})
+
 // P0: create inside a folder, rename with Escape, delete with confirmation.
 test('TreeDms context menu creates inside a folder, restores a cancelled rename and deletes after confirmation', async ({ page }) => {
   await open(page, '?mode=menu')

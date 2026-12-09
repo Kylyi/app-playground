@@ -41,6 +41,12 @@ function renderVisible(explicit = false) {
   rendered.value = JSON.stringify({ first: result?.firstRow?.idx ?? null, last: result?.lastRow?.idx ?? null, ids: result?.rows.map(row => row.id) ?? [] })
 }
 
+// Rows above move every index: a measured row keeps its height under its key
+function prependRow() {
+  const id = Math.min(...rows.value.map(row => row.id)) - 1
+  rows.value = [{ id, label: `Contract row ${id}` }, ...rows.value]
+}
+
 function appendRows() {
   const start = rows.value.length
   rows.value = [...rows.value, ...Array.from({ length: 20 }, (_, index) => ({ id: start + index, label: `Contract row ${start + index}` }))]
@@ -182,6 +188,12 @@ onMounted(() => ready.value = true)
         @click="appendRows"
       >
         Contract append
+      </button>
+      <button
+        data-example-control
+        @click="prependRow"
+      >
+        Contract prepend
       </button>
       <button
         data-example-control

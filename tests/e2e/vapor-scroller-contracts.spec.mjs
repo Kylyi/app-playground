@@ -60,6 +60,22 @@ test('explicit measurement updates offsets before ResizeObserver, and append pre
   await expect(page.getByTestId('contract-dimensions')).toHaveText('180')
 })
 
+test('a measured row keeps its height under its key when rows are inserted above it', async ({ page }) => {
+  const scroller = await open(page)
+  await control(page, 'Contract measure now').click()
+  await expect(page.getByTestId('contract-measured')).toHaveText('108')
+  await control(page, 'Contract prepend').click()
+  await expect(row(scroller, 1)).toHaveAttribute('data-key', '0')
+  // The new row has the estimate; the tall row follows it
+  await expect(row(scroller, 1)).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 36)')
+  await expect(row(scroller, 2)).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 144)')
+  // Measuring every row again reads each under its own key
+  await control(page, 'Contract rerender').click()
+  await settle(page)
+  await expect(row(scroller, 1)).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 36)')
+  await expect(row(scroller, 2)).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 144)')
+})
+
 test('explicit events report valid row zero, noScrollEmit suppresses events, and disposal stops work', async ({ page }) => {
   const scroller = await open(page)
   await expect.poll(async () => {

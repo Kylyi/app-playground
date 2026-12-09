@@ -166,6 +166,33 @@ test('a long press opens a contextmenu menu on touch, once', async ({ browser, b
   }
 })
 
+test('a held touch pointer opens a contextmenu menu without the browser firing one', async ({ page }) => {
+  // The iOS path: WebKit fires no `contextmenu` for a long press, the held press dispatches it
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openPage(page)
+  const trigger = page.getByTestId('release-confirmation-trigger')
+  const menu = page.getByTestId('release-confirmation-menu')
+  const press = type => trigger.evaluate((element, type) => {
+    const { left, top, width, height } = element.getBoundingClientRect()
+    element.dispatchEvent(new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 7,
+      pointerType: 'touch',
+      isPrimary: true,
+      button: type === 'pointerdown' ? 0 : -1,
+      clientX: left + width / 2,
+      clientY: top + height / 2,
+    }))
+  }, type)
+
+  await press('pointerdown')
+  await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 800)))
+  await press('pointerup')
+  await expect(menu).toBeVisible()
+  await expect(menu).toContainText('Confirm from context menu')
+})
+
 test('a persistent Dialog bounces without stacking animationend listeners', async ({ page }) => {
   await page.addInitScript(() => {
     const addEventListener = EventTarget.prototype.addEventListener
