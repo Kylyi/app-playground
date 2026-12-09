@@ -255,6 +255,11 @@ function observeConsoleMessage(observer, message) {
     return
   }
   const location = message.location()
+  // Playwright's Firefox driver logs its own warnings (with `isMobile`, a forced
+  // layout on every page): they come from browser code, not the page
+  if (/^chrome:\/\//.test(location.url ?? '')) {
+    return
+  }
   const record = addRecord(observer, {
     kind: 'console',
     type: message.type(),

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { tabKey } from './keyboard.mjs'
 
 assertRendererDiagnostics(test)
 
@@ -60,7 +61,7 @@ async function expectFocusedName(page, name) {
 
 // #173: the chevrons were tabindex="-1" and announced by their icon class
 for (const locale of ['cs-CZ', 'en-US']) {
-  test(`YearSelector and MonthSelector chevrons are named and reachable by Tab (${locale})`, async ({ page }) => {
+  test(`YearSelector and MonthSelector chevrons are named and reachable by Tab (${locale})`, async ({ page, browserName }) => {
     const labels = LABELS[locale]
     await openExample(page, locale)
 
@@ -69,7 +70,7 @@ for (const locale of ['cs-CZ', 'en-US']) {
     await expect(yearSelector.getByRole('button', { name: labels.nextYear, exact: true })).toBeVisible()
 
     await page.getByTestId('before-year').focus()
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(browserName))
     await expectFocusedName(page, labels.previousYear)
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('year-value')).toHaveText('2023-06-15')
@@ -79,7 +80,7 @@ for (const locale of ['cs-CZ', 'en-US']) {
     await expect(monthSelector.getByRole('button', { name: labels.nextMonth, exact: true })).toBeVisible()
 
     await page.getByTestId('before-month').focus()
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(browserName))
     await expectFocusedName(page, labels.previousMonth)
     // The month button between the chevrons shows the month they moved to
     const trigger = monthSelector.getByRole('button').nth(1)
@@ -87,9 +88,9 @@ for (const locale of ['cs-CZ', 'en-US']) {
     await page.keyboard.press('Enter')
     await expect(page.getByTestId('month-value')).toHaveText('2024-05')
     await expect(trigger).toHaveText(monthName(labels.may))
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(browserName))
     await expectFocusedName(page, labels.may)
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(browserName))
     await expectFocusedName(page, labels.nextMonth)
     await page.keyboard.press('Enter')
     await page.keyboard.press('Enter')
