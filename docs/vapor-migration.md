@@ -1515,6 +1515,33 @@ teprve po kontrole všech jejích SFC a závislostí; složitější rodiny rozd
     grid too (gentl-solid makes its cell an arrow-key stop), and ↓ does not stop on the detail
     cell; `cardPlacement: 'line'` and `estimateHeight` are not ported (the scroller measures
     every line).
+- [ ] G18 — Table grouping, ported from gentl-solid (in progress, 2026-12-09) (`TableGroupRow.vue`,
+  the store's "Grouping" section, `functions/table-group-*.ts` with solid's unit tests in
+  `table-group-model.spec.ts`; e2e `release-table-grouping.spec.mjs`).
+  - Done (client mode): `v-model:group-by` (up to 3 levels `{ field, by?, direction?, orderBy? }`;
+    one field may repeat at a coarser-to-finer grouping, e.g. year then month) and
+    `v-model:collapsed-groups` (group ids such as `department:value=IT/started:month=2024-03`).
+    `groupConfig`: `maxLevels`, `defaultExpanded` (`true`, `false` or the deepest open level),
+    `showCount`, `showAggregateLabel`. Column fields `groupable`, `groupings` and `aggregate`
+    (`COUNT`, `SUM`, `AVERAGE`, `MEDIAN`, `MIN`, `MAX` or a function). Groupings: value, first
+    letter, date truncations and cycles (year … hour, quarter of year, month of year, day of
+    week, in the display time zone), number bands (`band:<width>[:<start>]`), custom. Groups sort
+    by key or by count / an aggregate (`orderBy`); the empty group is last. A group spread over
+    pages is marked partial (`≈` sums) or continued.
+  - Row view: a group row (`data-slot="group-row"`, `data-kind="group"`) with the toggle, name and
+    count in one label cell (`rowheader`) that spans the data columns up to the first aggregated
+    one, then the aggregates in their columns. Selectable or editable tables become a `treegrid`
+    while grouped (`aria-level`, `aria-expanded`, `aria-setsize`, `aria-posinset`; rows one level
+    deeper); read-only ones stay a `table`. The group row's checkbox in the selection column is
+    tri-state over its loaded selectable rows (through `onSelect`). Arrow keys follow the order
+    shown. Card view: a heading per group (`aria-level` = level + 2) with the toggle above its
+    cards. Row detail works inside groups. New theme slots `groupRow`, `groupLabel`,
+    `groupLabelInner`, `groupToggle`, `groupName`, `groupCount`, `groupCell`, `groupAggregate`,
+    `groupAggregateCaption`, `cardGroup`.
+  - Not yet: the Group by menu and chips, the `group=` URL parameter and stored layouts, ←/→ on
+    group rows, server mode (`loadGroups`, `toFilter`), sticky group rows.
+  - Differs from gentl-solid so far: the toggle sits in the indented label cell, not in a
+    `_grouping` gutter column; Shift+click range selection still follows the loaded order.
 
 Konkrétní důkazy pro uzavřené auditní body B–G jsou ve
 [závěrečném kontraktním záznamu](research/vapor-final-contract-audit.md#coverage-of-the-remaining-audit-gates)
