@@ -24,7 +24,7 @@ test.afterEach(async ({ page }, testInfo) => {
 async function open(page, family, extra = '') {
   await page.goto(`/?family=${family}${extra}`)
   await expect(page.locator('html')).toHaveAttribute('data-native-app', 'true')
-  await expect(page.locator('html')).toHaveAttribute('data-interop', 'false')
+  await expect(page.locator('html')).toHaveAttribute('data-interop', 'true')
   await expect(page.getByTestId('native-inventory')).toHaveText('245/245')
 }
 
@@ -39,7 +39,7 @@ test('standalone native buttons start a ripple on a trusted click', async ({ pag
   await detached.dispose()
 })
 
-test('native ordinary and standalone Pivot cells preserve their public contracts without interop', async ({ page }) => {
+test('native ordinary and standalone Pivot cells preserve their public contracts', async ({ page }) => {
   await open(page, 'pivot', '&cells=true')
   await assertPivotCellContracts(page, 'en-US')
   await page.getByTestId('unmount-native-app').click()
@@ -90,16 +90,13 @@ test('native overflow callback can resize its target and stops when the app is r
   await expect(fixture).toHaveCount(0)
 })
 
-test('native bundle excludes the VDOM renderer and interop implementations', async ({ request }) => {
+test('native bundle compiles every UI component as Vapor (interop renders the ui-sdk parts)', async ({ request }) => {
   const response = await request.get('/_nuxt/native-bundle.json')
   expect(response.ok()).toBe(true)
   const report = await response.json()
   expect(report.auditStage).toBe('final-public-assets')
   expect(report.bootstrap).toBe('createVaporApp')
-  expect(report.interopInstalled).toBe(false)
-  for (const symbol of ['baseCreateRenderer', 'ensureRenderer', 'vaporInteropImpl', 'vaporInteropPlugin']) {
-    expect(report.retainedVDOM).not.toContain(symbol)
-  }
+  expect(report.interopInstalled).toBe(true)
   expect(report.chunks.length).toBeGreaterThan(0)
   expect(report.iconRendererModules).toEqual([])
   expect(report.compiledUI).toHaveLength(245)
@@ -107,7 +104,7 @@ test('native bundle excludes the VDOM renderer and interop implementations', asy
 })
 
 for (const mode of ['imported', 'registered', 'resolver']) {
-  test(`native consumer component descriptors work without interop (${mode})`, async ({ page }) => {
+  test(`native consumer component descriptors work (${mode})`, async ({ page }) => {
     await open(page, 'contracts', `&mode=${mode}`)
     const input = page.getByTestId('consumer-owner').locator('input')
     await expect(input).toHaveValue('Initial consumer value')
@@ -185,7 +182,7 @@ test('native Pivot worker commits rows after empty startup and repeated remounts
 })
 
 for (const mode of ['', 'card']) {
-  test(`native UI link branches render and update without interop (mode=${mode})`, async ({ page }) => {
+  test(`native UI link branches render and update (mode=${mode})`, async ({ page }) => {
     await open(page, 'links', mode ? `&mode=${mode}` : '')
     const owner = page.getByTestId('link-owner')
     for (const id of ['chip-link', 'card-link', 'single-selector-link', 'multi-selector-link', 'cell-link-table', 'row-link-table']) {
@@ -288,7 +285,7 @@ test('native icon requests discard stale data and abort when the whole app unmou
   await expect(page.getByTestId('icon-owner')).toHaveCount(0)
 })
 
-test('native unavailable icons retain a quiet fallback and recover without interop', async ({ page }) => {
+test('native unavailable icons retain a quiet fallback and recover', async ({ page }) => {
   await open(page, 'icons')
   await page.getByRole('button', { name: 'Fail runtime icon provider', exact: true }).click()
   await expect(page.getByTestId('runtime-mask')).toHaveAttribute('data-icon-status', 'unavailable')
@@ -297,7 +294,7 @@ test('native unavailable icons retain a quiet fallback and recover without inter
   await expectRenderedIcon(page.getByTestId('runtime-mask'), { name: 'solar:planet-bold-duotone' })
 })
 
-test('native value contracts preserve readonly fallback and relative time without interop', async ({ page }) => {
+test('native value contracts preserve readonly fallback and relative time', async ({ page }) => {
   await open(page, 'values')
   await expect(page.getByTestId('zero-list').locator('.list-row-item[data-highlighted]')).toContainText('Zero item')
   await expect(page.getByTestId('zero-selector').locator('[data-slot="chip"]')).toContainText('Zero item')
@@ -314,7 +311,7 @@ test('native value contracts preserve readonly fallback and relative time withou
   await expect(page.getByTestId('relative-value')).toHaveText('2we')
 })
 
-test('native rejected Tree search reports its error and recovers without interop', async ({ page }, testInfo) => {
+test('native rejected Tree search reports its error and recovers', async ({ page }, testInfo) => {
   await open(page, 'tree', '&mode=failed')
   await expect(page.getByTestId('tree-initial-pending')).toBeVisible()
   await page.getByRole('button', { name: 'Reject newest search', exact: true }).click()
@@ -412,7 +409,7 @@ test('native Tabs cache state and confirmation restores keyboard focus', async (
   await expect(page.locator('[data-cy="confirm-delete"]')).toHaveCount(0)
 })
 
-test('native Tabs use linked panels and full keyboard navigation without interop', async ({ page }) => {
+test('native Tabs use linked panels and full keyboard navigation', async ({ page }) => {
   await open(page, 'tabs-keyboard')
   const group = page.getByTestId('keyboard-tabs')
   await group.getByRole('tab', { name: 'Alpha', exact: true }).focus()

@@ -1,4 +1,4 @@
-import { createVaporApp, unref } from 'vue'
+import { createVaporApp, unref, vaporInteropPlugin } from 'vue'
 import { createPinia, disposePinia } from 'pinia'
 import { applyPlugin, createNuxtApp } from '#app/nuxt'
 import routerPlugin from '#native-router'
@@ -15,10 +15,12 @@ import '#build/css'
 import 'uno.css'
 import NativeApp from './NativeApp.vue'
 
-// Use the real framework services required by the Nuxt layers. The root has
-// neither a VDOM app nor vaporInteropPlugin; native paths must work directly.
+// Use the real framework services required by the Nuxt layers. The root is a
+// Vapor app; vaporInteropPlugin renders the @ui-sdk/vue (VDOM) parts some UI
+// components are built on, until ui-sdk supports Vapor.
 async function bootstrap() {
   const app = createVaporApp(NativeApp)
+  app.use(vaporInteropPlugin)
   const nuxtApp = createNuxtApp({ vueApp: app })
   const pinia = createPinia()
   app.use(pinia)

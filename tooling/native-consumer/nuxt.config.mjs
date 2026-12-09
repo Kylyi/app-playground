@@ -47,7 +47,7 @@ export default defineNuxtConfig({
           fileName: '_nuxt/native-bundle.json',
           source: JSON.stringify({
             bootstrap: 'createVaporApp',
-            interopInstalled: false,
+            interopInstalled: true,
             retainedVDOM,
             frameworkModules,
             iconRendererModules,
