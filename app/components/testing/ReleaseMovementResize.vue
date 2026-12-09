@@ -114,6 +114,10 @@ onMounted(() => ready.value = true)
 <style scoped>
 /* Borderless so the handle layer's rect equals the model dimensions. */
 .release-resize-box {
-  @apply fixed bg-blue-100 outline outline-1 outline-blue-500;
+  position: fixed;
+  background-color: oklch(93.2% 0.032 255.585);
+  outline-style: solid;
+  outline-width: 1px;
+  outline-color: oklch(62.3% 0.214 259.815);
 }
 </style>

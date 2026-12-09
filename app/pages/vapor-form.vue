@@ -16,11 +16,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <main
+    class="flex flex-col gap-5 p-6 overflow-auto"
     data-testid="vapor-form-page"
     :data-ready="ready"
-    flex="~ col gap-5"
-    p="6"
-    overflow="auto"
   >
     <h1>Vapor · Form a ArkType validace</h1>
     <p>
@@ -52,7 +50,7 @@ onMounted(() => ready.value = true)
     <VaporArkDynamicSchemaForm v-if="isDynamic && dynamicVisible" />
     <div
       v-else-if="!isDynamic"
-      flex="~ col gap-5"
+      class="flex flex-col gap-5"
     >
       <VaporValidationForm
         v-model="primary"

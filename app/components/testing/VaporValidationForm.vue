@@ -35,10 +35,8 @@ function submit() {
 
 <template>
   <section
+    class="flex flex-col gap-4 border-1 border-ca rounded p-4"
     :data-testid="`form-${scope}`"
-    flex="~ col gap-4"
-    border="1 ca rounded"
-    p="4"
   >
     <h2>{{ title }} · scope: {{ scope }}</h2>
     <Form

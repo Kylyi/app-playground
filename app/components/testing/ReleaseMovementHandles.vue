@@ -56,9 +56,8 @@ onMounted(() => ready.value = true)
     >
       <ElementMove v-model:dimensions="dimensions">
         <div
+          class="cursor-move p-4"
           data-testid="release-handles-move"
-          cursor="move"
-          p="4"
         >
           Drag here
         </div>
@@ -82,6 +81,7 @@ onMounted(() => ready.value = true)
 
 <style scoped>
 .release-handles-box {
-  @apply fixed bg-blue-100;
+  position: fixed;
+  background-color: oklch(93.2% 0.032 255.585);
 }
 </style>

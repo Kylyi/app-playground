@@ -17,9 +17,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="release-scrolling-arrows"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <div style="width: 260px">
       <FileInputSimple

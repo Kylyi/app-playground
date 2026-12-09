@@ -7,9 +7,8 @@ const mode = computed(() => route.query.mode ?? 'states')
 
 <template>
   <main
+    class="flex flex-col gap-6 p-6"
     data-testid="release-crud-form-controls"
-    flex="~ col gap-6"
-    p="6"
   >
     <h1>Release · ovládání formuláře</h1>
     <ReleaseCrudFormEnter v-if="mode === 'enter'" />

@@ -31,8 +31,8 @@ function open(legacy = false) {
 
 <template>
   <div
+    class="flex flex-col gap-3"
     data-dialog-controls
-    flex="~ col gap-3"
   >
     <button
       ref="target"

@@ -14,9 +14,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="crud-form-edit"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <div data-testid="form-edit">
       <Form

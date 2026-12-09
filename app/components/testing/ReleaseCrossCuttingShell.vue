@@ -14,10 +14,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="p-4 flex flex-col gap-3"
     data-testid="release-cross-cutting-shell"
     :data-ready="ready"
-    p="4"
-    flex="~ col gap-3"
   >
     <p>Obal aplikace: hostitelé UI vrstvy (tooltip, notifikace) přežijí chybovou stránku.</p>
 

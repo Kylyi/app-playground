@@ -1740,7 +1740,7 @@ Pro další synchronizace s 2.3 platí:
   i když se hodnota nezměnila. Computed, který vrací nový objekt a spouští emit
   (DatePicker `update:period`), musí číst props přes primitivní computed; jinak
   vznikne smyčka přes rodiče. Regrese: `/vdom-date-picker-events`.
-- IconRenderer mapuje kanonická Iconify jména (`lucide:check`) na UnoCSS třídu
+- IconRenderer mapuje kanonická Iconify jména (`lucide:check`) na ikonovou třídu
   `i-lucide:check`. CSS existuje jen pro ikony nalezené ve zdrojích nebo v
   safelistu; jména mimo sestavené CSS se nevykreslí. Plná podpora dynamických
   jmen přes Nuxt Icon zůstává migračním problémem I03 níže.
@@ -1801,6 +1801,28 @@ s DOM (bez `PrimitiveContext`). Změny chování a rozhraní:
   `cover`, `fitWidth`, `matchWidth`, `matchHeightMiddleware`
   z `useFloatingUIUtils`. `fallbackPlacements` zůstává (vrácen v UI ee1e3135). `--anchor-width`, `--available-height` a další
   proměnné nastavuje `position()` přímo na panelu.
+
+### Přechod z UnoCSS na Tailwind 4 (2026-12-09)
+
+UI vrstva běží na Tailwind 4 (`@tailwindcss/vite`), UnoCSS a attributify jsou
+pryč z UI, Utilities i z app-playground. Postup pro aplikace je v
+[Upgrading to 2.3-vapor](../packages/UI/docs/en-US/migration-2.3-vapor.md#unocss-is-replaced-by-tailwind-4).
+
+- Nuxt modul `packages/UI/modules/tailwind` (`configKey: uiTheme`) skládá
+  jeden stylesheet: téma Tailwindu, brand barvy z `uiTheme.colors`
+  (`@theme static inline`, scope přes `--color-<name>-rgb`), `app/css/tailwind.css`
+  každé vrstvy (UI první) a utility; `@source` míří na kořen každé vrstvy.
+  Zapisuje také `colors.json` pro `useColors()`.
+- Ikony (`i-<kolekce>:<jméno>`, `i-custom:<jméno>`) staví stejný modul z jmen ve
+  zdrojích (`modules/icon-assets/generator.ts`, stejné SVG soubory v `/_icons`
+  jako dřív); CSS proměnná je `--icon`.
+- Třídy, které UnoCSS tiše nepostavilo a Tailwind je teď použije tak, jak jsou
+  napsané: `text-(length:--fontSize)` u ovládacího prvku inputu (nahradilo
+  `font-size: var(--fontSize)` v UI d36d47e3), `data-disabled:opacity-50` u kroku
+  Stepperu, stín levého PageDrawer ve světlém režimu, `pointer-coarse:*` u
+  NumberInput kroků. Ostatní rozdíly z pořadí stylů jsou v šablonách opravené.
+- Guardy `guard:attributify` a `guard:spelling` počítají s Tailwindem místo
+  `@unocss/core`.
 
 ## Známá omezení migrace a interopu
 

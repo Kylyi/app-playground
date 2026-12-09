@@ -54,9 +54,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="table-edit"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <p v-if="rowMode">
       Edit row otevře draft celého řádku. Save row zahájí uložení; Resolve save dokončí čekající požadavek.
@@ -70,7 +70,7 @@ onMounted(() => ready.value = true)
       Podle šířky tabulky: pod 560 px jedna karta na řádek, od 560 do 959 px dvě karty vedle sebe,
       od 960 px klasická tabulka. V kartě otevřete editor tužkou u názvu pole.
     </p>
-    <div flex="~ items-center gap-3">
+    <div class="flex items-center gap-3">
       <Btn
         outlined
         label="Obnovit původní data"
@@ -105,7 +105,7 @@ onMounted(() => ready.value = true)
       :split-rows="props.responsive ? [{ breakpoint: 560, count: 2 }, { breakpoint: 960, count: 1 }] : []"
       :auto-fit="{ onInit: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{ base: ['w-full h-420px', props.responsive && route.query.small === 'true' ? 'max-w-390px' : 'max-w-1000px'].join(' ') }"
+      :ui="{ base: ['w-full h-[420px]', props.responsive && route.query.small === 'true' ? 'max-w-[390px]' : 'max-w-[1000px]'].join(' ') }"
     >
       <template
         v-if="rowMode"
@@ -142,8 +142,8 @@ onMounted(() => ready.value = true)
     <details>
       <summary>Aktuální data · prvních 5 řádků</summary>
       <pre
+        class="overflow-auto"
         data-testid="edited-rows"
-        overflow="auto"
       >{{ JSON.stringify(rows.slice(0, 5), null, 2) }}</pre>
     </details>
   </section>

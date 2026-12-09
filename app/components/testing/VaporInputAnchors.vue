@@ -17,9 +17,7 @@ onMounted(() => ready.value = true)
     </button>
     <div
       v-if="mounted"
-      flex="~ col gap-8"
-      w="80"
-      m="l-16 t-12"
+      class="flex flex-col gap-8 w-80 ml-16 mt-12"
     >
       <div data-testid="text-anchor">
         <TextInput

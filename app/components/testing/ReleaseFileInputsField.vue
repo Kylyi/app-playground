@@ -29,11 +29,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="release-file-input-fixture"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
-    <div flex="~ wrap gap-3">
+    <div class="flex flex-wrap gap-3">
       <label>
         <input
           v-model="readonlyMode"

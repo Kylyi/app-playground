@@ -15,9 +15,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="table-focus"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <Table
       v-model:rows="rows"
@@ -29,7 +29,7 @@ onMounted(() => ready.value = true)
       :split-rows="[]"
       :auto-fit="{ onInit: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{ base: 'w-600px min-h-180px' }"
+      :ui="{ base: 'w-[600px] min-h-[180px]' }"
     />
     <Pivot
       :data="rows"

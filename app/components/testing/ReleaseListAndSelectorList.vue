@@ -74,16 +74,15 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-6 p-4"
     data-testid="release-list"
     :data-ready="ready"
-    flex="~ col gap-6"
-    p="4"
   >
     <h1>List: selection, keyboard, groups and paged loading</h1>
 
     <div
+      class="w-[280px]"
       data-testid="list-single"
-      w="280px"
     >
       <p>Single selection with emitKey; a second click unselects (clearable by default).</p>
       <List
@@ -103,8 +102,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="list-preset"
-      w="280px"
     >
       <p>Single List with Two item preselected.</p>
       <List
@@ -119,8 +118,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="list-checkbox"
-      w="280px"
     >
       <p>Multi selection with checkboxes: the checkbox shows the selection instead of a row highlight.</p>
       <List
@@ -135,8 +134,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="list-keyboard"
-      w="280px"
     >
       <p>Forty rows: the arrow and page keys wrap around and the focused row scrolls into view.</p>
       <List
@@ -148,8 +147,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="list-groups"
-      w="280px"
     >
       <p>Grouped rows: the keyboard passes over the group headers.</p>
       <List
@@ -162,8 +161,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="list-load"
-      w="280px"
     >
       <p>loadData: 120 rows in pages of 50, fetched on scroll and on search. The first page waits for the button.</p>
       <button

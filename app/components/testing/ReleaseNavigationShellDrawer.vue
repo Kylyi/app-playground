@@ -29,8 +29,7 @@ onMounted(() => ready.value = true)
     </p>
 
     <div
-      class="release-shell-drawer-controls"
-      flex="~ wrap gap-2 items-center"
+      class="release-shell-drawer-controls flex flex-wrap gap-2 items-center"
     >
       <button
         data-example-control
@@ -62,8 +61,7 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
-      relative
-      overflow="hidden"
+      class="relative overflow-hidden"
       data-testid="release-shell-drawer-host"
       style="height: 360px"
     >
@@ -114,8 +112,7 @@ onMounted(() => ready.value = true)
     </p>
 
     <div
-      relative
-      overflow="hidden"
+      class="relative overflow-hidden"
       data-testid="release-shell-scroll-host"
       style="height: 240px"
     >
@@ -138,12 +135,11 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
-      flex
-      overflow="hidden"
+      class="flex overflow-hidden"
       data-testid="release-shell-relative-host"
       style="height: 200px"
     >
-      <div flex="1">
+      <div class="flex-1">
         Relative main
       </div>
       <Drawer

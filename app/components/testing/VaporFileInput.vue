@@ -13,11 +13,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="file-input-example"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         type="button"
@@ -49,10 +49,9 @@ onMounted(() => ready.value = true)
         #default="{ openFileDialog, removeFile, isOverDropZone }"
       >
         <div
+          class="flex flex-col gap-2 p-4"
           data-testid="file-input-custom"
           :data-dragging="isOverDropZone"
-          flex="~ col gap-2"
-          p="4"
         >
           <button
             data-example-control
@@ -64,7 +63,7 @@ onMounted(() => ready.value = true)
           <div
             v-for="(file, index) in model"
             :key="index"
-            flex="~ gap-2 items-center"
+            class="flex gap-2 items-center"
           >
             <span>{{ file.name }}</span>
             <button

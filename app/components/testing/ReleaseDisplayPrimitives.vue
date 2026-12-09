@@ -11,11 +11,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="release-display-primitives"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         @click="owner = !owner"
@@ -65,15 +65,15 @@ onMounted(() => ready.value = true)
 
     <div
       v-if="owner"
+      class="flex flex-col gap-4"
       data-testid="release-display-primitives-owner"
-      flex="~ col gap-4"
     >
       <!-- Loader: `size` and `color` reach the variant through $attrs -->
-      <div flex="~ wrap gap-4 items-center">
+      <div class="flex flex-wrap gap-4 items-center">
         <Loader
           :variant="loaderVariant"
           size="sm"
-          color="fill-negative"
+          color="fill-danger"
           data-testid="release-loader-attrs"
         />
         <Loader data-testid="release-loader-default" />
@@ -88,7 +88,7 @@ onMounted(() => ready.value = true)
         >
           <circle
             data-testid="release-loader-color-reference"
-            class="fill-negative"
+            class="fill-danger"
             cx="4"
             cy="4"
             r="4"
@@ -98,10 +98,8 @@ onMounted(() => ready.value = true)
 
       <!-- Separator -->
       <div
+        class="flex items-stretch h-16 w-80"
         data-testid="release-separator-host"
-        flex="~ items-stretch"
-        h="16"
-        w="80"
       >
         <Separator
           :vertical="separatorVertical"

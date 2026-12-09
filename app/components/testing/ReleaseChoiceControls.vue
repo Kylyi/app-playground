@@ -27,13 +27,13 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="choice-controls"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <div
+      class="flex flex-wrap items-center gap-3"
       data-testid="choice-toggles"
-      flex="~ wrap items-center gap-3"
     >
       <button
         data-example-control
@@ -86,8 +86,8 @@ onMounted(() => ready.value = true)
     >{{ `${readonlyToggle}:${disabledToggle}:${lockedToggleChanges}` }}</output>
 
     <div
+      class="flex flex-wrap items-center gap-3"
       data-testid="choice-checkboxes"
-      flex="~ wrap items-center gap-3"
     >
       <button
         data-example-control
@@ -150,8 +150,8 @@ onMounted(() => ready.value = true)
     >{{ checkboxItems.join(',') }}</output>
 
     <div
+      class="flex flex-wrap items-center gap-3"
       data-testid="choice-radios"
-      flex="~ wrap items-center gap-3"
     >
       <button
         data-example-control

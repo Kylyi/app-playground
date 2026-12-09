@@ -70,7 +70,7 @@ onScopeDispose(() => releasePendingPage.value?.())
     :data-ready="ready"
     :class="{ 'fullscreen-fixture': fullscreen }"
   >
-    <div flex="~ gap-2 items-center wrap">
+    <div class="flex gap-2 items-center flex-wrap">
       <button
         data-example-control
         @click="blocked = !blocked"
@@ -163,7 +163,7 @@ onScopeDispose(() => releasePendingPage.value?.())
         threshold: 10,
         overscan: { top: 64, bottom: 96 },
       }"
-      :ui="{ base: fullscreen ? 'min-h-0 w-full flex-1' : 'w-600px h-300px' }"
+      :ui="{ base: fullscreen ? 'min-h-0 w-full flex-1' : 'w-[600px] h-[300px]' }"
     >
       <template #name="{ row }">
         <div :style="{ height: expanded && row.id % 5 === 0 ? '96px' : '32px' }">
@@ -176,7 +176,15 @@ onScopeDispose(() => releasePendingPage.value?.())
 
 <style lang="scss" scoped>
 .fullscreen-fixture {
-  @apply fixed inset-0 z-100 flex flex-col bg-white dark:bg-black;
+  position: fixed;
+  inset: 0px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  .dark & {
+    background-color: #000;
+  }
 
   > output[hidden] {
     display: none !important;

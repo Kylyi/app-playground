@@ -22,11 +22,10 @@ onMounted(() => ready.value = true)
     data-testid="release-shell-app-navigation"
   >
     <div
-      flex="~ col"
-      p="x-2"
+      class="flex flex-col px-2"
       data-testid="release-shell-app-navigation-content"
     >
-      <div flex="~ wrap gap-2 items-center">
+      <div class="flex flex-wrap gap-2 items-center">
         <strong>Navigation shell</strong>
         <button
           data-example-control
@@ -99,15 +98,15 @@ onMounted(() => ready.value = true)
     data-testid="release-shell-app-wrapper"
   >
     <section
+      class="px-2"
       data-testid="release-navigation-shell-app"
       :data-ready="ready"
-      p="x-2"
     >
       <p>
         A fixed header hides while the page scrolls down; open drawers make room beside the page.
       </p>
 
-      <div flex="~ wrap gap-2 items-center">
+      <div class="flex flex-wrap gap-2 items-center">
         <button
           data-example-control
           data-testid="release-shell-app-first-control"

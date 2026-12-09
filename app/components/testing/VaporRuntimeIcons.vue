@@ -18,11 +18,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="runtime-icons"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         @click="failed = false; slow = false; alternate = !alternate"
@@ -112,15 +112,28 @@ onMounted(() => ready.value = true)
 
 <style scoped>
 .icon-samples {
-  @apply grid gap-4 grid-cols-[repeat(auto-fit,minmax(200px,1fr))];
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
 }
 .sample {
-  @apply flex items-center justify-between gap-3 p-4 border-1 border-ca rounded-custom;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: var(--radius-custom);
+  border-style: solid;
+  border-width: 1px;
+  border-color: light-dark(rgb(var(--color-border-rgb, 212 212 212)), rgb(var(--color-border-rgb, 82 82 82)));
+  padding: 1rem;
 }
 .sample :deep([data-icon]) {
-  @apply color-primary w-8 h-8;
+  height: 2rem;
+  width: 2rem;
+  color: var(--color-primary);
 }
 :deep(.runtime-icon-size) {
-  @apply w-4 h-4;
+  height: 1rem;
+  width: 1rem;
 }
 </style>

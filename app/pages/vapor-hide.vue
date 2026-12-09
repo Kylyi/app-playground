@@ -39,10 +39,9 @@ async function open() {
 
 <template>
   <main
+    class="flex flex-col gap-1 w-72"
     data-testid="hide-fixture"
     :data-ready="ready"
-    flex="~ col gap-1"
-    w="72"
   >
     <button
       data-example-control

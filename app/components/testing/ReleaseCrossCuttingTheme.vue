@@ -35,19 +35,18 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="p-4 flex flex-col gap-6"
     data-testid="release-cross-cutting-theme"
     :data-ready="ready"
-    p="4"
-    flex="~ col gap-6"
   >
     <p>Tmavý režim při SSR a hydrataci, přepínání mezi záložkami a theme scope přes teleport.</p>
 
     <!-- Dark mode -->
     <div
-      flex="~ col gap-3"
+      class="flex flex-col gap-3"
       data-testid="release-theme-dark"
     >
-      <div flex="~ gap-3 items-center">
+      <div class="flex gap-3 items-center">
         <button
           data-example-control
           type="button"
@@ -91,9 +90,8 @@ onMounted(() => ready.value = true)
       >
         <template #trigger="{ props }">
           <span
+            class="inline-block p-2"
             data-testid="release-theme-menu-trigger"
-            inline-block
-            p="2"
             v-bind="props"
           >
             <button
@@ -115,7 +113,7 @@ onMounted(() => ready.value = true)
       :scope="outerScope"
       data-testid="release-theme-outer-scope"
     >
-      <div flex="~ gap-3 wrap items-center">
+      <div class="flex gap-3 flex-wrap items-center">
         <Menu
           v-model="outerMenuOpen"
           no-overlay

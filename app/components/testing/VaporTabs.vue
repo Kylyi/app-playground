@@ -33,11 +33,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="tabs-example"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         type="button"

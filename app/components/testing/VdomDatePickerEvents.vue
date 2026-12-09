@@ -11,7 +11,7 @@ const ready = ref(false)
 const events = computed(() => {
   return [3, 16].map(day => ({
     date: month.value.with({ day }).toString(),
-    color: 'period-event color-sky-500',
+    color: 'period-event text-sky-500',
   }))
 })
 

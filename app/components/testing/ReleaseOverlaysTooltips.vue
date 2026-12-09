@@ -10,9 +10,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="p-4"
     data-testid="release-overlays-tooltips"
     :data-ready="ready"
-    p="4"
   >
     <p>
       Tooltip: hover režim přežije klik, click režim se přepíná klikem a klávesnice ho neschová; Escape zavře jen
@@ -20,8 +20,7 @@ onMounted(() => ready.value = true)
     </p>
 
     <div
-      flex="~ gap-8 items-center"
-      m="y-8"
+      class="flex gap-8 items-center my-8"
     >
       <!-- Keyboard starting point for a real Tab to the triggers -->
       <input
@@ -72,7 +71,7 @@ onMounted(() => ready.value = true)
     </div>
 
     <!-- Click tooltip inside a dialog: its Escape must not reach the dialog -->
-    <div m="y-8">
+    <div class="my-8">
       <button
         data-example-control
         @click="dialogOpen = true"

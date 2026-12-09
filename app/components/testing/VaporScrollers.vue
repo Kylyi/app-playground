@@ -144,18 +144,23 @@ onMounted(() => ready.value = true)
 
 <style scoped>
 .horizontal-items {
-  @apply flex shrink-0;
+  display: flex;
+  flex-shrink: 0;
 
   span {
-    @apply w-14 shrink-0;
+    width: 3.5rem;
+    flex-shrink: 0;
   }
 }
 
 .vertical-items {
-  @apply flex flex-col shrink-0;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
 
   span {
-    @apply h-8 shrink-0;
+    height: 2rem;
+    flex-shrink: 0;
   }
 }
 </style>

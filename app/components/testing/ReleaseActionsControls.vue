@@ -18,9 +18,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="release-actions-controls"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <p>
       ButtonGroup, KeyboardShortcut, zakázaný UILink a kopírování.
@@ -55,7 +55,7 @@ onMounted(() => ready.value = true)
       data-testid="release-actions-segmented"
     />
 
-    <div flex="~ gap-4 items-center">
+    <div class="flex items-center gap-4">
       <KeyboardShortcut
         char="K"
         with-ctrl
@@ -98,8 +98,7 @@ onMounted(() => ready.value = true)
     </UILink>
 
     <div
-      flex="~ gap-6 items-center"
-      p="x-24"
+      class="flex items-center gap-6 px-24"
     >
       <CopyBtn
         data-testid="release-actions-copy-disabled"
@@ -149,7 +148,7 @@ onMounted(() => ready.value = true)
     </div>
 
     <!-- Own row: more controls in the row above would push it out of the viewport -->
-    <div flex="~ gap-6 items-center">
+    <div class="flex items-center gap-6">
       <CopyBtn
         model-value="Tooltip copy value"
         :tooltip="{ label: 'Copy tooltip name' }"

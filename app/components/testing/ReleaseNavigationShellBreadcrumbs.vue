@@ -44,7 +44,7 @@ onMounted(() => ready.value = true)
       leaves with its page.
     </p>
 
-    <div flex="~ wrap gap-2 items-center">
+    <div class="flex flex-wrap gap-2 items-center">
       <button
         data-example-control
         @click="showCrumbs = !showCrumbs"

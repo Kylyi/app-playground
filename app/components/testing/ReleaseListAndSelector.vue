@@ -72,16 +72,15 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-6 p-4"
     data-testid="release-list-and-selector"
     :data-ready="ready"
-    flex="~ col gap-6"
-    p="4"
   >
     <h1>List and Selector: disabled rows, added rows and Selector props</h1>
 
     <div
+      class="w-[280px]"
       data-testid="list-disabled"
-      w="280px"
     >
       <p>Single List. Alpha and Charlie are disabled: keyboard and hover must pass over them.</p>
       <List
@@ -97,8 +96,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="list-disabled-multi"
-      w="280px"
     >
       <p>Multi List with the disabled Alpha preselected (and so prefocused on mount).</p>
       <List
@@ -114,8 +113,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="list-all-disabled"
-      w="280px"
     >
       <p>Every row is disabled: moving must end without focusing a row.</p>
       <List
@@ -131,8 +130,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="list-all-groups"
-      w="280px"
     >
       <p>Every group is collapsed, so only group headers are left: moving must end without focusing a row.</p>
       <List
@@ -148,8 +147,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="list-transform"
-      w="280px"
     >
       <p>Type a new value and pick the new row: transformAddedItem relabels it through its callback.</p>
       <List
@@ -165,8 +164,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="selector-disabled"
-      w="280px"
     >
       <p>Selector with listProps.disabledFnc (Alpha, Charlie) and listProps.dense.</p>
       <Selector
@@ -180,8 +179,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="selector-no-remove"
-      w="280px"
     >
       <p>Multi Selector with no-items-remove: chips have no remove button.</p>
       <Selector
@@ -195,8 +194,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="selector-removable"
-      w="280px"
     >
       <p>The same multi Selector without no-items-remove.</p>
       <Selector
@@ -209,8 +208,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[220px]"
       data-testid="selector-truncated"
-      w="220px"
     >
       <Selector
         v-model="longValue"
@@ -225,8 +224,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[220px]"
       data-testid="selector-no-truncate"
-      w="220px"
     >
       <p>no-truncate and no-append: the value wraps and the append slot is not rendered.</p>
       <Selector

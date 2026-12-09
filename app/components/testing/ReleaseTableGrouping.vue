@@ -187,7 +187,7 @@ onMounted(() => ready.value = true)
       :auto-fit="{ onInit: false }"
       :pagination-config="{ enabled: flag('paged') }"
       :modifiers="{ useUrl: flag('url'), autoSaveSchema: flag('stored') }"
-      :ui="{ base: 'w-760px h-560px' }"
+      :ui="{ base: 'w-[760px] h-[560px]' }"
     >
       <template
         v-if="flag('detail')"

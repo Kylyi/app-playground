@@ -41,7 +41,7 @@ defineExpose({ refresh })
     >{{ breadcrumbs.length }}</output>
 
     <div
-      relative
+      class="relative"
       data-testid="release-shell-crumbs-page"
     >
       <PageWrapper :page-title-props="{ title: 'Crumbs page' }">

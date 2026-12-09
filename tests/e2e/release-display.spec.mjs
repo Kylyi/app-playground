@@ -24,7 +24,7 @@ test('CircleProgress uses the configured size and colour in SSR without JavaScri
     const page = await context.newPage()
     await page.goto('/cs-CZ/release-display')
     await expectCircle(page.getByTestId('release-display-circle-default'), { size: 48, color: 'stroke-primary' })
-    await expectCircle(page.getByTestId('release-display-circle-sized'), { size: 64, color: 'stroke-red' })
+    await expectCircle(page.getByTestId('release-display-circle-sized'), { size: 64, color: 'stroke-red-400' })
   } finally {
     await context.close()
   }
@@ -35,7 +35,7 @@ test('CircleProgress keeps the configured size and colour after hydration', asyn
   await expect(page.getByTestId('release-display-circle-progress')).toHaveAttribute('data-ready', 'true')
   const circle = page.getByTestId('release-display-circle-default')
   await expectCircle(circle, { size: 48, color: 'stroke-primary' })
-  await expectCircle(page.getByTestId('release-display-circle-sized'), { size: 64, color: 'stroke-red' })
+  await expectCircle(page.getByTestId('release-display-circle-sized'), { size: 64, color: 'stroke-red-400' })
 
   await page.getByRole('button', { name: 'Progress 75' }).click()
   await expect(circle).toContainText('75')

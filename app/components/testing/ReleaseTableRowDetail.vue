@@ -126,7 +126,7 @@ onMounted(() => ready.value = true)
       :auto-fit="{ onInit: false }"
       :pagination-config="{ enabled: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{ base: 'w-700px h-500px' }"
+      :ui="{ base: 'w-[700px] h-[500px]' }"
     >
       <template #row-detail="{ row, data, close, reload }">
         <div data-testid="detail-content">

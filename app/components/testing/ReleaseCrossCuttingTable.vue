@@ -65,10 +65,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="p-4 flex flex-col gap-3"
     data-testid="release-cross-cutting-table"
     :data-ready="ready"
-    p="4"
-    flex="~ col gap-3"
   >
     <p>Tabulka: rozvržení (výchozí, výběr, uložení), lišta nástrojů, nastavení a součty.</p>
 
@@ -93,7 +92,7 @@ onMounted(() => ready.value = true)
       :auto-fit="{ onInit: false }"
       :pagination-config="{ enabled: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{ base: 'w-700px h-400px' }"
+      :ui="{ base: 'w-[700px] h-[400px]' }"
     />
   </section>
 </template>

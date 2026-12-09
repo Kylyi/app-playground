@@ -19,16 +19,15 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="p-4 flex flex-col gap-4"
     data-testid="release-cross-cutting-query-builder"
     :data-ready="ready"
-    p="4"
-    flex="~ col gap-4"
   >
     <p>Dílčí editory QueryBuilderu: relativní datum, ano/ne a ikona datového typu.</p>
 
     <div
+      class="w-120"
       data-testid="release-qb-ago"
-      w="120"
     >
       <QueryBuilderTimeAgoInput
         :item="agoItem"
@@ -59,7 +58,7 @@ onMounted(() => ready.value = true)
     >{{ JSON.stringify({ value: boolean, readonly: readonlyBoolean, removed: booleanRemoved }) }}</output>
 
     <div
-      flex="~ gap-3"
+      class="flex gap-3"
       data-testid="release-qb-shortcuts"
     >
       <span data-testid="release-qb-shortcut-string"><QueryBuilderItemDataTypeShortcut data-type="string" /></span>

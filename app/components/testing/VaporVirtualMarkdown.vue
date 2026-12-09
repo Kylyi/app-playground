@@ -15,12 +15,12 @@ const loadedCount = computed(() => Object.values(documents).filter(Boolean).leng
 </script>
 
 <template>
-  <section flex="~ col gap-4">
+  <section class="flex flex-col gap-4">
     <p>
       200 poznámek s různou délkou. Obsah se načítá při přiblížení do výřezu;
       hotové poznámky zůstávají v paměti. {{ slow ? 'Pomalé načítání: 0,9–3,1 s.' : 'Načítání: 0,3–1 s.' }}
     </p>
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         @click="narrow = !narrow"

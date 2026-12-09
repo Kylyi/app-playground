@@ -4,7 +4,7 @@ const model = defineModel<{ city: string, zip: string }>({ required: true })
 </script>
 
 <template>
-  <fieldset flex="~ col gap-4">
+  <fieldset class="flex flex-col gap-4">
     <legend>Adresa · vnořená Vapor komponenta</legend>
     <div data-testid="city-field">
       <TextInput

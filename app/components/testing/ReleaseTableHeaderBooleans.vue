@@ -34,9 +34,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="release-table-booleans"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <p>
       Boolean columns typed boolean, booleanSimple and bool, with values 1, '1', 'true', 0, '0', 'TRUE' and null.
@@ -55,7 +55,7 @@ onMounted(() => ready.value = true)
       :split-rows="[]"
       :auto-fit="{ onInit: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{ base: 'w-full max-w-1000px h-360px' }"
+      :ui="{ base: 'w-full max-w-[1000px] h-[360px]' }"
     >
       <template
         v-if="rowMode"

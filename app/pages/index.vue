@@ -6,9 +6,9 @@ const val = ref<number>()
 const eventDate = ref<Datetime>()
 const eventMonth = ref(startOf(today(), 'month'))
 const eventCategories = [
-  { label: 'Schůzky', color: 'color-sky-500' },
-  { label: 'Termíny', color: 'color-amber-500' },
-  { label: 'Volno', color: 'color-emerald-500' },
+  { label: 'Schůzky', color: 'text-sky-500' },
+  { label: 'Termíny', color: 'text-amber-500' },
+  { label: 'Volno', color: 'text-emerald-500' },
 ]
 const events = computed(() => {
   return [
@@ -34,9 +34,7 @@ onMounted(() => {
 
 <template>
   <div
-    flex="~ col gap-4"
-    overflow="auto"
-    h="95vh"
+    class="flex flex-col gap-4 overflow-auto h-[95vh]"
   >
     <InputPrependPreview />
     <FileInput />

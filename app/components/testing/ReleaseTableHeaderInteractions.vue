@@ -65,9 +65,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="release-table-interactions"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <p>
       Column menus sort and filter through loadData; row checkboxes drive v-model:selection.
@@ -77,7 +77,7 @@ onMounted(() => ready.value = true)
     </p>
     <div
       v-if="cards"
-      flex="~ gap-2"
+      class="flex gap-2"
     >
       <button
         v-for="width in [1100, 900, 700, 400]"
@@ -116,7 +116,7 @@ onMounted(() => ready.value = true)
         :pagination-config="{ enabled: false }"
         :auto-fit="{ onInit: false }"
         :modifiers="{ useUrl: false, autoSaveSchema: false }"
-        :ui="{ base: 'w-full h-420px' }"
+        :ui="{ base: 'w-full h-[420px]' }"
       />
       <Table
         v-else
@@ -131,7 +131,7 @@ onMounted(() => ready.value = true)
         :split-rows="[]"
         :auto-fit="{ onInit: false }"
         :modifiers="{ useUrl, autoSaveSchema: useUrl }"
-        :ui="{ base: 'w-800px h-360px' }"
+        :ui="{ base: 'w-[800px] h-[360px]' }"
       >
         <template
           v-if="controls"

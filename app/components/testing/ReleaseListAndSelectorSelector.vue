@@ -70,18 +70,17 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-6 p-4"
     data-testid="release-selector"
     :data-ready="ready"
-    flex="~ col gap-6"
-    p="4"
   >
     <h1 data-testid="selector-heading">
       Selector: clearing, multi selection, search, keyboard, states and async options
     </h1>
 
     <div
+      class="w-[280px]"
       data-testid="clearable"
-      w="280px"
     >
       <p>Clearable single Selector with empty-value null: the clear button writes null and emits clear.</p>
       <Selector
@@ -99,8 +98,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="pinned"
-      w="280px"
     >
       <p>Single Selector without clearable: picking the selected option again keeps it and closes the menu.</p>
       <Selector
@@ -114,8 +113,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[320px]"
       data-testid="multi"
-      w="320px"
     >
       <p>Multi Selector: the menu stays open while picking, and every pick becomes a chip.</p>
       <Selector
@@ -131,8 +130,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[280px]"
       data-testid="search"
-      w="280px"
     >
       <p>Searchable Selector, also used for the keyboard, opening and closing.</p>
       <button
@@ -159,9 +158,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="flex flex-col gap-2 w-[280px]"
       data-testid="states"
-      flex="~ col gap-2"
-      w="280px"
     >
       <p>Disabled and readonly Selectors with a value: they never open, and show no dropdown or clear button.</p>
       <Selector
@@ -193,8 +191,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="w-[320px]"
       data-testid="async"
-      w="320px"
     >
       <p>Selector with loadData: requests wait for the buttons below.</p>
       <Selector
@@ -208,8 +206,7 @@ onMounted(() => ready.value = true)
         <!-- Inside the menu, so resolving does not count as a click outside -->
         <template #menu-below>
           <div
-            flex="~ gap-2"
-            p="2"
+            class="flex gap-2 p-2"
           >
             <button
               type="button"

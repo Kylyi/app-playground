@@ -28,10 +28,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4 p-4"
     data-testid="release-list-keys"
     :data-ready="ready"
-    flex="~ col gap-4"
-    p="4"
   >
     <h1>List: itemKey and itemLabel swapped at runtime</h1>
     <button
@@ -42,8 +41,8 @@ onMounted(() => ready.value = true)
       Swap to code / title
     </button>
     <div
+      class="w-[280px]"
       data-testid="list-keys"
-      w="280px"
     >
       <List
         v-model:selection="selection"

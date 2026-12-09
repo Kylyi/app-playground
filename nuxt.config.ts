@@ -152,8 +152,4 @@ export default defineNuxtConfig({
     aliases: { nativeAlias: 'playground:runtime-mark' },
     clientBundle: { scan: false, includeCustomCollections: false },
   },
-
-  unocss: {
-    nuxtLayers: true,
-  },
 })

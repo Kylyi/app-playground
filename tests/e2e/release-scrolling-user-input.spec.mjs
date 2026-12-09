@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
+import { allowDiagnostic, assertRendererDiagnostics, createObservedContext } from './renderer-diagnostics.mjs'
 import { expectContiguousRows } from './virtual-rows.mjs'
 
 assertRendererDiagnostics(test)
@@ -349,6 +349,7 @@ async function resetScroll(area) {
 }
 
 test('ScrollArea scrolls with the mouse wheel, thumb drag and rail click', async ({ page }) => {
+  allowDiagnostic('scroll-linked positioning effect', 'Firefox notes any scroll handler that moves elements, and the ScrollArea moves its thumb from the scroll position by design')
   const area = await openScrollArea(page)
   await expect(page.getByRole('link', { name: 'ScrollArea', exact: true }))
     .toHaveAttribute('href', '/cs-CZ/vapor-scroll-area')

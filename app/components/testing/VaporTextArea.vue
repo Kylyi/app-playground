@@ -19,11 +19,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="text-area-example"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         type="button"
@@ -118,9 +118,9 @@ onMounted(() => ready.value = true)
         #prepend="{ focus }"
       >
         <button
+          class="relative"
           data-example-control
           type="button"
-          position="relative"
           @click="focus()"
         >
           Slot focus
@@ -131,9 +131,9 @@ onMounted(() => ready.value = true)
         #append="{ clear }"
       >
         <button
+          class="relative"
           data-example-control
           type="button"
-          position="relative"
           @click="clear()"
         >
           Slot clear

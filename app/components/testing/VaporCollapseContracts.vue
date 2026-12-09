@@ -30,11 +30,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="collapse-contracts"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
-    <div flex="~ gap-2 wrap">
+    <div class="flex gap-2 flex-wrap">
       <button
         data-example-control
         @click="contentHeight = 180"

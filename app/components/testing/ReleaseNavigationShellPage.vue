@@ -24,8 +24,7 @@ onMounted(() => ready.value = true)
     </p>
 
     <div
-      class="release-shell-page-controls"
-      flex="~ wrap gap-2 items-center"
+      class="release-shell-page-controls flex flex-wrap gap-2 items-center"
     >
       <button
         data-example-control
@@ -47,8 +46,7 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
-      relative
-      overflow="hidden"
+      class="relative overflow-hidden"
       data-testid="release-shell-page-host"
       style="width: 1000px; height: 320px"
     >

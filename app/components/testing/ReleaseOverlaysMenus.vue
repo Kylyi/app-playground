@@ -18,9 +18,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="p-4"
     data-testid="release-overlays-menus"
     :data-ready="ready"
-    p="4"
   >
     <p>
       Menu, MenuConfirmation a Dialog: strážce zavření, persistent, cover, vh výška, no-close a přeposílané props.
@@ -28,8 +28,7 @@ onMounted(() => ready.value = true)
 
     <!-- Guarded menu: the trigger and Escape must go through `beforeHideFnc` -->
     <div
-      flex="~ gap-4 items-center"
-      m="y-4"
+      class="flex gap-4 items-center my-4"
     >
       <Menu
         v-model="guardedOpen"
@@ -72,8 +71,7 @@ onMounted(() => ready.value = true)
 
     <!-- Persistent menu -->
     <div
-      flex="~ gap-4 items-center"
-      m="y-4"
+      class="flex gap-4 items-center my-4"
     >
       <Menu
         v-model="persistentOpen"
@@ -108,7 +106,7 @@ onMounted(() => ready.value = true)
     </div>
 
     <!-- vh max height: 50vh must cap the menu below the available height -->
-    <div m="y-4">
+    <div class="my-4">
       <Menu
         max-height="50vh"
         no-overlay
@@ -126,14 +124,14 @@ onMounted(() => ready.value = true)
           </button>
         </template>
 
-        <div h="[1500px]">
+        <div class="h-[1500px]">
           Tall content
         </div>
       </Menu>
     </div>
 
     <!-- Menu with a title and no-close: no close button in its header -->
-    <div m="y-4">
+    <div class="my-4">
       <Menu
         title="No-close menu"
         no-close
@@ -177,8 +175,7 @@ onMounted(() => ready.value = true)
 
     <!-- MenuConfirmation forwards declared Menu props (trigger, noClose) -->
     <div
-      flex="~ gap-4 items-center"
-      m="y-4"
+      class="flex gap-4 items-center my-4"
     >
       <MenuConfirmation
         trigger="contextmenu"
@@ -207,7 +204,7 @@ onMounted(() => ready.value = true)
     </div>
 
     <!-- Persistent dialog: bouncing must not stack animationend listeners -->
-    <div m="y-4">
+    <div class="my-4">
       <button
         data-example-control
         @click="dialogOpen = true"
@@ -233,8 +230,7 @@ onMounted(() => ready.value = true)
 
     <!-- Cover with an explicit top placement, far from the viewport edges -->
     <div
-      flex="~ justify-center"
-      p="y-60"
+      class="flex justify-center py-60"
     >
       <Menu
         cover
@@ -247,17 +243,16 @@ onMounted(() => ready.value = true)
       >
         <template #trigger="{ props }">
           <button
+            class="h-10 w-40"
             data-example-control
             data-testid="release-cover-trigger"
-            h="10"
-            w="40"
             v-bind="props"
           >
             Cover trigger
           </button>
         </template>
 
-        <div h="20">
+        <div class="h-20">
           Cover content
         </div>
       </Menu>

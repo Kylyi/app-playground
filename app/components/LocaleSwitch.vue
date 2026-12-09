@@ -16,12 +16,11 @@ const _locales = computed(() => locales.value as LocaleObject[])
     <template #trigger="{ props }">
       <Btn
         id="lang-dropdown"
+        class="w-7 h-7"
         :icon="`${localesByCode[locale]?.icon} w-6 h-6`"
         round
         no-hover-effect
         size="auto"
-        w="7"
-        h="7"
         name="locale-switch"
         :aria-label="$t('general.language')"
         v-bind="props"

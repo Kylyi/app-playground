@@ -11,8 +11,8 @@ onUnmounted(() => record?.(props.name, 'unmounted'))
 
 <template>
   <div
+    class="flex flex-col gap-2"
     :data-testid="`panel-${name}`"
-    flex="~ col gap-2"
   >
     <p>{{ message }}</p>
     <button

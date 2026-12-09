@@ -10,9 +10,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="release-color-example"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
     <ColorInput
       v-model="inputModel"

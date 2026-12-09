@@ -31,11 +31,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="presentation-primitives-example"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         type="button"
@@ -123,8 +123,8 @@ onMounted(() => ready.value = true)
 
     <div
       v-if="visible"
+      class="flex flex-col gap-4"
       data-testid="presentation-owner"
-      flex="~ col gap-4"
     >
       <Navigation
         sticky
@@ -145,8 +145,8 @@ onMounted(() => ready.value = true)
         </template>
         <template #title-append>
           <span
+            class="ml-2"
             data-testid="main-bar-title-append"
-            m-l="2"
           >Append</span>
         </template>
         <template #right>
@@ -204,14 +204,14 @@ onMounted(() => ready.value = true)
       >
         <template #prepend>
           <span
+            class="mr-1"
             data-testid="page-title-prepend"
-            m-r="1"
           >Before</span>
         </template>
         <template #append>
           <span
+            class="ml-1"
             data-testid="page-title-append"
-            m-l="1"
           >After</span>
         </template>
         <template #below>
@@ -310,7 +310,7 @@ onMounted(() => ready.value = true)
         data-testid="presentation-skeleton"
       />
 
-      <div flex="~ items-center gap-4">
+      <div class="flex items-center gap-4">
         <Loader
           :variant="loaderVariant"
           data-testid="presentation-loader"
@@ -336,10 +336,8 @@ onMounted(() => ready.value = true)
         data-testid="presentation-circle"
       >
         <span
+          class="absolute left-full ml-2"
           data-testid="circle-slot"
-          absolute
-          left="full"
-          m-l="2"
         >slot</span>
       </CircleProgress>
     </div>

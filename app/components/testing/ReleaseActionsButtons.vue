@@ -20,9 +20,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="release-actions-buttons"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <p>
       Btn ve formuláři: výchozí type="button" neodesílá formulář a loading blokuje
@@ -37,8 +37,8 @@ onMounted(() => ready.value = true)
     </button>
 
     <form
+      class="flex flex-wrap items-center gap-2"
       data-testid="release-actions-form"
-      flex="~ wrap gap-2 items-center"
       @submit.prevent="submits++"
     >
       <input
@@ -76,8 +76,8 @@ onMounted(() => ready.value = true)
     >clicks:{{ clicks }} submits:{{ submits }} plain:{{ plainClicks }} link:{{ linkClicks }}</output>
 
     <form
+      class="flex items-center gap-2"
       data-testid="release-actions-burger-form"
-      flex="~ gap-2 items-center"
       @submit.prevent="burgerSubmits++"
     >
       <Burger
@@ -91,8 +91,7 @@ onMounted(() => ready.value = true)
     >open:{{ burgerOpen }} submits:{{ burgerSubmits }}</output>
 
     <div
-      flex="~ gap-6 items-center"
-      p="x-24"
+      class="flex items-center gap-6 px-24"
     >
       <CopyBtn
         data-testid="release-actions-copy-object"
@@ -107,9 +106,7 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
-      relative
-      flex="~ gap-2 items-center"
-      p="x-24"
+      class="relative flex items-center gap-2 px-24"
     >
       <button
         data-example-control

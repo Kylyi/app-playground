@@ -18,14 +18,13 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3 p-4"
     data-testid="release-cross-cutting-escape"
     :data-ready="ready"
-    p="4"
-    flex="~ col gap-3"
   >
     <p>Globální Escape: notifikace, menu v dialogu a zahození rozepsané hodnoty.</p>
 
-    <div flex="~ gap-2">
+    <div class="flex gap-2">
       <button
         data-example-control
         type="button"
@@ -69,8 +68,7 @@ onMounted(() => ready.value = true)
       data-testid="release-escape-dialog"
     >
       <div
-        flex="~ col gap-3"
-        p="4"
+        class="flex flex-col gap-3 p-4"
       >
         <Menu
           v-model="menuOpen"

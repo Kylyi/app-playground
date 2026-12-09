@@ -73,9 +73,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="p-4"
     data-testid="release-overlays-layers"
     :data-ready="ready"
-    p="4"
   >
     <p>
       Vrstvy overlayů: přechod Menu a jeho hide, Escape a klik mimo ve vnořeném zásobníku, backdrop Dialogu,
@@ -84,18 +84,15 @@ onMounted(() => ready.value = true)
 
     <!-- Inert area for real clicks outside every layer (a click on <body> is ignored on purpose) -->
     <div
+      class="h-10 my-2 border-1 border-dashed border-ca"
       data-testid="release-layers-outside"
-      h="10"
-      m="y-2"
-      border="1 dashed ca"
     >
       Outside area
     </div>
 
     <!-- Default transition, with the overlay -->
     <div
-      flex="~ gap-4 items-center"
-      m="y-4"
+      class="flex gap-4 items-center my-4"
     >
       <Menu
         v-model="transitionOpen"
@@ -133,8 +130,7 @@ onMounted(() => ready.value = true)
 
     <!-- Nested stack -->
     <div
-      flex="~ gap-4 items-center"
-      m="y-4"
+      class="flex gap-4 items-center my-4"
     >
       <button
         data-example-control
@@ -191,8 +187,7 @@ onMounted(() => ready.value = true)
 
     <!-- Manual menu: a click on its reference or inside keeps it open -->
     <div
-      flex="~ gap-4 items-center"
-      m="y-4"
+      class="flex gap-4 items-center my-4"
     >
       <Menu
         v-model="manualOpen"
@@ -227,8 +222,7 @@ onMounted(() => ready.value = true)
 
     <!-- Default backdrop and transition -->
     <div
-      flex="~ gap-4 items-center"
-      m="y-4"
+      class="flex gap-4 items-center my-4"
     >
       <button
         data-example-control
@@ -254,8 +248,7 @@ onMounted(() => ready.value = true)
 
     <!-- Guarded dialog: close button, Escape and backdrop all ask `beforeHideFnc` -->
     <div
-      flex="~ gap-4 items-center"
-      m="y-4"
+      class="flex gap-4 items-center my-4"
     >
       <button
         data-example-control
@@ -287,8 +280,7 @@ onMounted(() => ready.value = true)
 
     <!-- Scroll lock -->
     <div
-      flex="~ gap-4 items-center"
-      m="y-4"
+      class="flex gap-4 items-center my-4"
     >
       <button
         data-example-control
@@ -340,8 +332,7 @@ onMounted(() => ready.value = true)
 
     <!-- Open at the first render (?open=true) -->
     <div
-      flex="~ gap-4 items-center"
-      m="y-4"
+      class="flex gap-4 items-center my-4"
     >
       <Menu
         v-model="initialMenu"

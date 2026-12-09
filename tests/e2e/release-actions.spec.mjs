@@ -106,8 +106,35 @@ test('loading Btn blocks keyboard activation, implicit submit and link navigatio
   await expect(page).toHaveURL(/\/cs-CZ\/release-actions\?visited=true$/)
 })
 
-test('CopyBtn writes the exact value to the clipboard and a disabled one copies nothing', async ({ page, baseURL }) => {
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseURL })
+test('CopyBtn writes the exact value to the clipboard and a disabled one copies nothing', async ({ page, baseURL, browserName }) => {
+  if (browserName === 'chromium') {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseURL })
+  } else {
+    // Firefox and WebKit cannot grant reading the clipboard: an in-memory clipboard stands in for the system one, for
+    // the Clipboard API and for the `execCommand('copy')` fallback `useClipboard` takes without the write permission
+    await page.addInitScript(() => {
+      let text = ''
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          readText: async () => text,
+          writeText: async value => {
+            text = String(value)
+          },
+        },
+      })
+      document.execCommand = command => {
+        if (command !== 'copy') {
+          return false
+        }
+
+        const active = document.activeElement
+        text = active && 'value' in active ? active.value : String(getSelection())
+
+        return true
+      }
+    })
+  }
   await open(page)
   const readClipboard = () => page.evaluate(() => navigator.clipboard.readText())
   await page.evaluate(() => navigator.clipboard.writeText('sentinel'))

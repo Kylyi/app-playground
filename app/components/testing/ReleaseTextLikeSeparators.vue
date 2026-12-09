@@ -19,9 +19,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-2"
     data-testid="separators-example"
     :data-ready="ready"
-    flex="~ col gap-2"
   >
     <output
       v-for="row in rows"

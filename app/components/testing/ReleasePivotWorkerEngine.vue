@@ -52,10 +52,10 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="release-pivot-worker"
     :data-ready="ready"
     :data-revision="revision"
-    flex="~ col gap-3"
   >
     <button
       data-example-control

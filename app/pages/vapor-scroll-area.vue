@@ -13,9 +13,9 @@ onMounted(() => {
 
 <template>
   <main
+    class="p-8"
     data-testid="scroll-area-fixture"
     :data-ready="ready"
-    p="8"
   >
     <button
       data-example-control

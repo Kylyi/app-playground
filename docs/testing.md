@@ -400,7 +400,7 @@ contract and error/disposal regressions to the initial steps 1–4 evidence.
 Each production run uses a frozen output. Fixture layout, type-barrel and nullish
 style cleanup followed the broad sweep; the final follow-ups use rebuilt root
 and native outputs. No full-output rebuild runs while its server's tests are
-active. Class assertions match complete tokens, so arbitrary UnoCSS variants
+active. Class assertions match complete tokens, so arbitrary Tailwind variants
 containing `.is-open` cannot satisfy an open-state check.
 
 Passing-state screenshots retain both viewport and component crops plus actual

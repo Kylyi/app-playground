@@ -14,19 +14,37 @@ defineProps<{ value: string }>()
 
 <style scoped lang="scss">
 .markdown-cell {
-  @apply w-full min-w-0 whitespace-normal break-words leading-6 p-y-2;
+  width: 100%;
+  min-width: 0px;
+  padding-block: 0.5rem;
+  line-height: 1.5rem;
+  overflow-wrap: break-word;
+  white-space: normal;
 
   :deep(p) {
-    @apply my-2;
+    margin-block: 0.5rem;
   }
   :deep(ul) {
-    @apply list-disc pl-5 my-2;
+    margin-block: 0.5rem;
+    list-style-type: disc;
+    padding-left: 1.25rem;
   }
   :deep(blockquote) {
-    @apply border-l-3 border-blue-400 pl-3 my-2;
+    margin-block: 0.5rem;
+    border-left-style: solid;
+    border-left-width: 3px;
+    border-color: oklch(70.7% 0.165 254.624);
+    padding-left: 0.75rem;
   }
   :deep(pre) {
-    @apply bg-slate-100 dark:bg-slate-800 rounded p-2 my-2 overflow-auto;
+    margin-block: 0.5rem;
+    overflow: auto;
+    border-radius: 0.25rem;
+    background-color: oklch(96.8% 0.007 247.896);
+    padding: 0.5rem;
+    .dark & {
+      background-color: oklch(27.9% 0.041 260.031);
+    }
   }
 }
 </style>

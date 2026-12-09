@@ -9,7 +9,7 @@ test('FileChip updates its label, downloads and isolates click events', async ({
   const chip = page.getByTestId('file-chip')
   const download = chip.getByRole('button', { name: 'Stáhnout soubor', exact: true })
   await expect(chip).toContainText('example.txt (4 B)')
-  await chip.locator('span[truncate]').click()
+  await chip.locator('span.truncate').click()
   await expect(page.getByTestId('file-chip-events')).toHaveText('0/0')
   await page.getByRole('button', { name: 'Change file', exact: true }).click()
   await expect(chip).toContainText('changed.txt (2 KB)')

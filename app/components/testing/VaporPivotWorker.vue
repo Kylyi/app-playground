@@ -24,9 +24,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="pivot-worker-example"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
     <button
       data-example-control

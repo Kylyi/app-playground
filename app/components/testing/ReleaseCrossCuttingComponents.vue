@@ -30,16 +30,15 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4 p-4"
     data-testid="release-cross-cutting-components"
     :data-ready="ready"
-    p="4"
-    flex="~ col gap-4"
   >
     <p>Komponenty bez vlastní skupiny: RangeInput, DynamicInput (změna typu za běhu) a MiniCard.</p>
 
     <!-- RangeInput -->
-    <div flex="~ col gap-2">
-      <label flex="~ gap-2 items-center">
+    <div class="flex flex-col gap-2">
+      <label class="flex items-center gap-2">
         <input
           v-model="rangeDisabled"
           type="checkbox"
@@ -63,8 +62,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <!-- DynamicInput -->
-    <div flex="~ col gap-2">
-      <div flex="~ gap-2 wrap">
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-wrap gap-2">
         <button
           data-example-control
           type="button"

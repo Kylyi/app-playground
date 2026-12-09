@@ -30,7 +30,7 @@ onMounted(() => ready.value = true)
       A non-linear Stepper lets any enabled step be picked; next and previous skip disabled steps.
     </p>
 
-    <div flex="~ wrap gap-2 items-center">
+    <div class="flex flex-wrap gap-2 items-center">
       <button
         data-example-control
         @click="stepper?.next()"

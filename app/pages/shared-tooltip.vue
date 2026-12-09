@@ -26,9 +26,9 @@ onMounted(() => {
 
 <template>
   <main
+    class="p-8"
     data-testid="shared-tooltip-page"
     :data-ready="ready"
-    p="8"
   >
     <h1>Shared tooltip</h1>
 
@@ -40,8 +40,7 @@ onMounted(() => {
     </button>
 
     <div
-      flex="~ gap-32"
-      m="y-12"
+      class="flex gap-32 my-12"
     >
       <button
         ref="alpha"
@@ -90,9 +89,9 @@ onMounted(() => {
 
     <button
       ref="alternate"
+      class="ml-100"
       data-example-control
       data-testid="alternate-target"
-      m="l-100"
     >
       Alternate target
     </button>

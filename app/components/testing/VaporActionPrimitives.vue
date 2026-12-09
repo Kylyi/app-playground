@@ -39,11 +39,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="action-primitives-example"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         type="button"
@@ -88,9 +88,8 @@ onMounted(() => ready.value = true)
 
     <div
       v-if="visible"
+      class="flex flex-col gap-4 relative"
       data-testid="action-primitives-owner"
-      flex="~ col gap-4"
-      relative
     >
       <Drawer
         v-model="drawerPanelOpen"
@@ -113,8 +112,7 @@ onMounted(() => ready.value = true)
       </DraggableContainer>
 
       <div
-        relative
-        min-h="60"
+        class="relative min-h-60"
         data-testid="action-page-shell"
       >
         <PageDrawer
@@ -150,7 +148,7 @@ onMounted(() => ready.value = true)
 
       <ChipArchived data-testid="action-archived-chip" />
 
-      <div flex="~ wrap gap-2">
+      <div class="flex flex-wrap gap-2">
         <CrudBtnAdd label="Add record" />
         <CrudBtnSave
           label="Save record"
@@ -180,7 +178,7 @@ onMounted(() => ready.value = true)
       >{{ saves }}:{{ archives }}:{{ deletes }}</output>
 
       <div
-        relative
+        class="relative"
         data-testid="transient-confirmation-owner"
       >
         <button

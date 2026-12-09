@@ -30,7 +30,7 @@ test('native Stepper navigates linearly and renders its icons natively', async (
   await expect(profile).toHaveCount(0)
   await expect(items.nth(0).locator('[data-slot="description"]')).toHaveText('Sign-in details')
 
-  // Step icon given as a UnoCSS class renders through the native IconRenderer
+  // Step icon given as an icon class renders through the native IconRenderer
   const accountIcon = items.nth(0).locator('[data-slot="indicator"] > span.i-lucide\\:user')
   await expect(accountIcon).toHaveCount(1)
   expect(await iconImage(accountIcon)).toContain('url(')
@@ -43,7 +43,7 @@ test('native Stepper navigates linearly and renders its icons natively', async (
   await expect(items.nth(0)).toHaveAttribute('data-state', 'completed')
   await expect(items.nth(0).locator('[data-slot="separator"]')).toHaveAttribute('data-state', 'completed')
 
-  // The canonical default `lucide:check` maps to its UnoCSS icon class
+  // The canonical default `lucide:check` maps to its icon class
   const completedIcon = items.nth(0).locator('[data-slot="indicator"] > span.i-lucide\\:check')
   await expect(completedIcon).toHaveCount(1)
   expect(await iconImage(completedIcon)).toContain('url(')

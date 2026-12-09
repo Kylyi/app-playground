@@ -25,7 +25,7 @@ onMounted(() => ready.value = true)
     <CircleProgress
       :progress
       :size="64"
-      color="stroke-red"
+      color="stroke-red-400"
       data-testid="release-display-circle-sized"
     />
   </section>

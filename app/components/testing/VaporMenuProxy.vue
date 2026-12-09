@@ -12,13 +12,13 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="menu-proxy-example"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
     <div
+      class="flex flex-wrap gap-2"
       data-proxy-controls
-      flex="~ wrap gap-2"
     >
       <button
         ref="anchor"
@@ -65,13 +65,13 @@ onMounted(() => ready.value = true)
     <MenuProxy
       ref="menu"
       v-model="opened"
+      class="w-80"
       :target="anchor"
       title="Fallback title"
       :ignore-click-outside="['[data-proxy-controls]']"
       manual
       no-transition
       no-overlay
-      w="80"
     >
       <template
         v-if="customTitle"
@@ -115,8 +115,8 @@ onMounted(() => ready.value = true)
     </MenuProxy>
 
     <Menu
+      class="w-70"
       title="x"
-      w="70"
       persistent
     >
       <template #trigger="{ props }">

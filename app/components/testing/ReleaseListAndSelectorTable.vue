@@ -20,10 +20,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4 p-4"
     data-testid="release-list-and-selector-table"
     :data-ready="ready"
-    flex="~ col gap-4"
-    p="4"
   >
     <p>Table column selection: "Code" is always visible, so neither a click nor the keyboard can turn it off.</p>
     <Table
@@ -35,7 +34,7 @@ onMounted(() => ready.value = true)
       :split-rows="[]"
       :auto-fit="{ onInit: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
-      :ui="{ base: 'w-full max-w-600px h-240px' }"
+      :ui="{ base: 'w-full max-w-[600px] h-[240px]' }"
       @select:columns="handleColumns"
     />
     <output data-testid="table-columns-visible">{{ visible || 'none' }}</output>

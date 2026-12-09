@@ -39,10 +39,10 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="release-date-time-commit"
     :data-ready="ready"
     :data-variant="variant ?? 'emit-on-blur'"
-    flex="~ col gap-3"
   >
     <button
       data-example-control

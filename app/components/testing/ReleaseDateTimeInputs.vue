@@ -64,13 +64,13 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="release-date-time-example"
     :data-ready="ready"
     :data-runtime-utc="String(runtimeConfig.public.useUtc)"
     :data-server-time-zone="serverTimeZone"
-    flex="~ col gap-3"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         type="button"

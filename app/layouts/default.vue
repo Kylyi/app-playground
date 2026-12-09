@@ -548,76 +548,156 @@ watch(() => route.fullPath, () => navigationOpen.value = false)
 
 <style scoped lang="scss">
 .playground-layout {
-  @apply min-h-screen bg-white color-slate-900 dark:(bg-dark-900 color-slate-100);
+  min-height: 100vh;
+  background-color: #fff;
+  color: oklch(20.8% 0.042 265.755);
+  .dark & {
+    background-color: #0f0f0f;
+    color: oklch(96.8% 0.007 247.896);
+  }
 }
 
 .playground-header {
-  @apply flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-2 dark:border-slate-700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom-style: solid;
+  border-bottom-width: 1px;
+  border-color: oklch(92.9% 0.013 255.508);
+  padding-inline: 1rem;
+  padding-block: 0.5rem;
+  .dark & {
+    border-color: oklch(37.2% 0.044 257.287);
+  }
 }
 
 .playground-brand {
-  @apply flex items-baseline gap-2 font-bold no-underline;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-weight: 700;
+  text-decoration-line: none;
 
   span {
-    @apply text-sm font-normal color-slate-500 dark:color-slate-400;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    color: oklch(55.4% 0.046 257.417);
+    .dark & {
+      color: oklch(70.4% 0.04 256.788);
+    }
   }
 }
 
 .playground-actions {
-  @apply flex items-center gap-2;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .playground-menu-button {
-  @apply hidden;
+  display: none;
 }
 
 .playground-body {
-  @apply grid;
+  display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
 }
 
 .playground-sidebar {
-  @apply sticky top-0 self-start overflow-y-auto border-r border-slate-200 p-3 dark:border-slate-700;
+  position: sticky;
+  top: 0px;
+  align-self: flex-start;
+  overflow-y: auto;
+  border-right-style: solid;
+  border-right-width: 1px;
+  border-color: oklch(92.9% 0.013 255.508);
+  padding: 0.75rem;
+  .dark & {
+    border-color: oklch(37.2% 0.044 257.287);
+  }
   max-height: 100dvh;
 }
 
 .playground-group {
-  @apply mb-4;
+  margin-bottom: 1rem;
 
   h2 {
-    @apply mb-2 px-2 text-xs font-semibold uppercase tracking-wide color-slate-500 dark:color-slate-400;
+    margin-bottom: 0.5rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: oklch(55.4% 0.046 257.417);
+    text-transform: uppercase;
+    .dark & {
+      color: oklch(70.4% 0.04 256.788);
+    }
   }
 }
 
 :deep(.playground-link) {
-  @apply flex w-full justify-start rounded-md px-2 py-1.5 text-left text-sm normal-case no-underline whitespace-normal;
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 0.375rem;
+  padding-inline: 0.5rem;
+  padding-block: 0.375rem;
+  text-align: left;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  white-space: normal;
+  text-transform: none;
+  text-decoration-line: none;
 
   &:hover {
     background-color: var(--example-hover);
   }
 
   &.is-current {
-    @apply font-semibold;
+    font-weight: 600;
     background-color: var(--example-active-background);
     color: var(--example-accent);
   }
 
   &:focus-visible {
-    @apply outline-2 outline-primary outline-offset-2;
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--color-primary);
   }
 }
 
 .playground-content {
-  @apply min-w-0 p-6 bg-slate-50 dark:bg-dark-950;
+  min-width: 0px;
+  background-color: oklch(98.4% 0.003 247.858);
+  padding: 1.5rem;
+  .dark & {
+    background-color: #080808;
+  }
 }
 
 .playground-content > :deep(main),
 .playground-content > :deep(section) {
-  @apply rounded-xl border border-slate-200 bg-white p-5 dark:(border-slate-700 bg-dark-900);
+  border-radius: 0.75rem;
+  border-style: solid;
+  border-width: 1px;
+  border-color: oklch(92.9% 0.013 255.508);
+  background-color: #fff;
+  padding: 1.25rem;
+  .dark & {
+    border-color: oklch(37.2% 0.044 257.287);
+    background-color: #0f0f0f;
+  }
 }
 
 .playground-page-title {
-  @apply mb-5 text-xl font-semibold;
+  margin-bottom: 1.25rem;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
 }
 
 @media (max-width: 767px) {

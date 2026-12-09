@@ -31,9 +31,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="field-shell-required-example"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <div data-testid="field-shell-required-name">
       <TextInput

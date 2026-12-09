@@ -13,11 +13,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <main
+    class="flex flex-col gap-5 p-6 overflow-auto"
     data-testid="vapor-form-page"
     :data-ready="ready"
-    flex="~ col gap-5"
-    p="6"
-    overflow="auto"
   >
     <h1>Vapor · Form a Zod validace</h1>
     <p>
@@ -38,7 +36,7 @@ onMounted(() => ready.value = true)
         data-testid="registrations"
       >{{ ready ? registrations : 'pending' }}</output>
     </p>
-    <div flex="~ col gap-5">
+    <div class="flex flex-col gap-5">
       <VaporZodValidationForm
         v-model="primary"
         scope="base"

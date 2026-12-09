@@ -14,7 +14,7 @@ const date = ref('2026-05-20')
 </script>
 
 <template>
-  <section flex="~ col gap-3">
+  <section class="flex flex-col gap-3">
     <VaporMaskedInput
       v-if="visible"
       v-model="model"
@@ -32,7 +32,7 @@ const date = ref('2026-05-20')
       aria-label="Mask model"
       data-testid="mask-model"
     >{{ model ?? 'empty' }}</output>
-    <div flex="~ gap-3 wrap">
+    <div class="flex gap-3 flex-wrap">
       <button
         data-example-control
         @click="model = 0"
@@ -81,7 +81,7 @@ const date = ref('2026-05-20')
         aria-label="Value"
       >{{ currency ?? 'empty' }}</output>
     </div>
-    <div flex="~ gap-3 wrap">
+    <div class="flex gap-3 flex-wrap">
       <output
         data-example-output
         aria-label="Currency updates"

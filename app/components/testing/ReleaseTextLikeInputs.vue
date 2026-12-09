@@ -18,9 +18,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="text-like-example"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
     <DateInput
       v-model="dateConfirmValue"
@@ -66,9 +66,9 @@ onMounted(() => ready.value = true)
       >
         <template #append="{ clear }">
           <button
+            class="relative"
             data-example-control
             type="button"
-            position="relative"
             @click="clear()"
           >
             Slot clear

@@ -9,8 +9,8 @@ const counts = reactive({
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="crud-form-main-bar"
-    flex="~ col gap-4"
   >
     <MainBar
       title="Record actions"

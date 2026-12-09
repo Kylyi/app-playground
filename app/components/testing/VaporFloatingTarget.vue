@@ -32,6 +32,6 @@ defineExpose({ element })
 
 <style scoped>
 .floating-test-target--alternate {
-  @apply m-l-60;
+  margin-left: 15rem;
 }
 </style>

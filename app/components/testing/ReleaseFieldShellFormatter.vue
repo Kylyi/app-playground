@@ -26,12 +26,12 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="field-shell-formatter-example"
     :data-ready="ready"
     :data-locale="currentLocaleCode"
-    flex="~ col gap-3"
   >
-    <div flex="~ gap-2">
+    <div class="flex gap-2">
       <button
         data-example-control
         type="button"

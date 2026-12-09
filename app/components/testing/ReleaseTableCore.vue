@@ -159,7 +159,7 @@ onMounted(() => {
     data-testid="table-core"
     :data-ready="ready"
   >
-    <div flex="~ gap-2 items-center wrap">
+    <div class="flex gap-2 items-center flex-wrap">
       <button
         data-example-control
         @click="holdNext = true"
@@ -276,7 +276,7 @@ onMounted(() => {
       :pagination-config
       :modifiers
       :scroller-config="{ rowHeight: 32 }"
-      :ui="{ base: 'w-600px h-300px' }"
+      :ui="{ base: 'w-[600px] h-[300px]' }"
     >
       <template
         v-if="isEmpty"

@@ -6,7 +6,7 @@ const { width, height, viewportWidthCookie, viewportHeightCookie } = storeToRefs
 </script>
 
 <template>
-  <section flex="~ col gap-2">
+  <section class="flex flex-col gap-2">
     <p>
       Hydration viewport: <output
         data-example-output

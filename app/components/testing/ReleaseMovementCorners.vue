@@ -74,6 +74,14 @@ onMounted(() => ready.value = true)
 
 <style scoped>
 .release-corner-preview {
-  @apply relative w-80 h-40 m-8 p-8 bg-blue-100 border border-blue-500;
+  position: relative;
+  margin: 2rem;
+  height: 10rem;
+  width: 20rem;
+  border-style: solid;
+  border-width: 1px;
+  border-color: oklch(62.3% 0.214 259.815);
+  background-color: oklch(93.2% 0.032 255.585);
+  padding: 2rem;
 }
 </style>

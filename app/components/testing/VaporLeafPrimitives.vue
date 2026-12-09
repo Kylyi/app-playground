@@ -22,11 +22,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="leaf-primitives-example"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         type="button"
@@ -52,10 +52,10 @@ onMounted(() => ready.value = true)
 
     <div
       v-if="visible"
+      class="flex flex-col gap-4"
       data-testid="leaf-primitives-owner"
-      flex="~ col gap-4"
     >
-      <div flex="~ items-center gap-4">
+      <div class="flex items-center gap-4">
         <Badge
           :counter="count"
           inline
@@ -130,7 +130,7 @@ onMounted(() => ready.value = true)
         data-testid="leaf-shortcut"
       />
 
-      <div flex="~ items-center gap-3">
+      <div class="flex items-center gap-3">
         <Checkmark
           :delay="10"
           data-testid="leaf-checkmark"
@@ -153,7 +153,7 @@ onMounted(() => ready.value = true)
         </MovementElement>
       </div>
 
-      <div flex="~ items-center gap-3">
+      <div class="flex items-center gap-3">
         <Radio
           v-model="radioValue"
           val="first"

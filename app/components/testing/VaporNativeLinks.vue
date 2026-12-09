@@ -27,11 +27,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="native-links"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         @click="mounted = !mounted"
@@ -53,8 +53,8 @@ onMounted(() => ready.value = true)
     </div>
     <div
       v-if="mounted"
+      class="flex flex-col gap-4"
       data-testid="link-owner"
-      flex="~ col gap-4"
     >
       <UILink
         ref="linkRef"

@@ -87,9 +87,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="release-pivot-interactions"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
     <Pivot
       :items

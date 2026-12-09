@@ -32,13 +32,11 @@ function submit() {
 
 <template>
   <section
+    class="flex flex-col gap-4 border-1 border-ca rounded p-4"
     data-testid="form-dynamic"
-    flex="~ col gap-4"
-    border="1 ca rounded"
-    p="4"
   >
     <h2>Měnitelné schéma · scope: base</h2>
-    <div flex="~ gap-2 wrap">
+    <div class="flex gap-2 flex-wrap">
       <Btn
         outlined
         label="Povinné jméno"

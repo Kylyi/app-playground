@@ -20,11 +20,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="file-preview-fixture"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
-    <div flex="~ gap-2">
+    <div class="flex gap-2">
       <button
         data-example-control
         @click="replace('image')"

@@ -11,8 +11,10 @@ import pageSizePlugin from '../../packages/UI/app/plugins/page-size.client'
 import { useUIStore } from '#imports'
 import '#build/fetch'
 import '#build/css'
-// Nuxt normally injects this through its generated plugin entry.
-import 'uno.css'
+// The UI layer's icon and Tailwind stylesheets, which Nuxt normally imports through the generated plugin entry
+// (the `tailwind` module's `gentl-ui-styles` plugin)
+import 'virtual:gentl-ui-icons.css'
+import '#build/gentl-ui/tailwind.css'
 import NativeApp from './NativeApp.vue'
 
 // Use the real framework services required by the Nuxt layers. The root is a

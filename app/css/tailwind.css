@@ -1,0 +1,4 @@
+/* The playground's own Tailwind tokens, after UI's (the UI layer's `tailwind` module imports this file) */
+@theme {
+  --font-sans: Poppins;
+}

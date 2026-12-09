@@ -18,9 +18,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <main
+    class="p-8"
     data-testid="overlay-anchors"
     :data-ready="ready"
-    p="8"
   >
     <div data-testid="menu-host">
       <button

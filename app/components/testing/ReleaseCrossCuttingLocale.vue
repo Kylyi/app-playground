@@ -40,15 +40,14 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3 p-4"
     data-testid="release-cross-cutting-locale"
     :data-ready="ready"
     :data-locale="currentLocaleCode"
-    p="4"
-    flex="~ col gap-3"
   >
     <p>Přepnutí jazyka na živé stránce: masky, měna, dny v týdnu a překlady UI vrstvy.</p>
 
-    <div flex="~ gap-2">
+    <div class="flex gap-2">
       <button
         data-example-control
         type="button"
@@ -105,7 +104,7 @@ onMounted(() => ready.value = true)
       />
     </div>
 
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         type="button"

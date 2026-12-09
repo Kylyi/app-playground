@@ -30,9 +30,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="release-file-preview-fixture"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <label>
       <input
@@ -57,8 +57,8 @@ onMounted(() => ready.value = true)
     />
 
     <div
+      class="grid grid-cols-4 gap-2"
       data-testid="release-file-icons-by-type"
-      grid="~ cols-4 gap-2"
     >
       <FilePreview
         v-for="file in iconFiles"
@@ -70,8 +70,8 @@ onMounted(() => ready.value = true)
     </div>
 
     <div
+      class="grid grid-cols-4 gap-2"
       data-testid="release-file-icons-by-extension"
-      grid="~ cols-4 gap-2"
     >
       <FileStringPreview
         v-for="file in iconFiles"

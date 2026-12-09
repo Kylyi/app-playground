@@ -48,7 +48,7 @@ onMounted(() => ready.value = true)
     <p>
       DraggableContainer: myší přesuň položku v seznamu nebo mezi seznamy; model a DOM musí souhlasit.
     </p>
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         @click="append('todo')"
@@ -173,26 +173,49 @@ onMounted(() => ready.value = true)
 /* No height cap: a container that cannot scroll keeps item rects stable while
    the drag's auto-scroll runs near its edges. */
 .release-dnd-lists {
-  @apply flex gap-8 items-start my-4;
+  margin-block: 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
 }
 
 .release-dnd-list {
-  @apply w-56 min-h-10 outline outline-1 outline-blue-500;
+  min-height: 2.5rem;
+  width: 14rem;
+  outline-style: solid;
+  outline-width: 1px;
+  outline-color: oklch(62.3% 0.214 259.815);
 }
 
 .release-dnd-rows {
-  @apply flex flex-col gap-4 my-4;
+  margin-block: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .release-dnd-row {
-  @apply w-120 min-h-10 outline outline-1 outline-blue-500;
+  min-height: 2.5rem;
+  width: 30rem;
+  outline-style: solid;
+  outline-width: 1px;
+  outline-color: oklch(62.3% 0.214 259.815);
 }
 
 .release-dnd-card {
-  @apply block h-10 leading-10 px-3 bg-blue-100;
+  display: block;
+  height: 2.5rem;
+  background-color: oklch(93.2% 0.032 255.585);
+  padding-inline: 0.75rem;
+  line-height: 2.5rem;
 }
 
 .release-dnd-chip {
-  @apply block h-10 w-28 leading-10 px-3 bg-blue-100;
+  display: block;
+  height: 2.5rem;
+  width: 7rem;
+  background-color: oklch(93.2% 0.032 255.585);
+  padding-inline: 0.75rem;
+  line-height: 2.5rem;
 }
 </style>

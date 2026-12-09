@@ -23,11 +23,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="control-primitives-example"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         type="button"
@@ -53,10 +53,10 @@ onMounted(() => ready.value = true)
 
     <div
       v-if="visible"
+      class="flex flex-col gap-4"
       data-testid="control-primitives-owner"
-      flex="~ col gap-4"
     >
-      <div flex="~ wrap gap-2">
+      <div class="flex flex-wrap gap-2">
         <Checkbox
           ref="checkbox"
           v-model="checkboxModel"
@@ -104,7 +104,7 @@ onMounted(() => ready.value = true)
         data-testid="readonly-checkbox-model"
       >{{ readonlyCheckbox }}</output>
 
-      <div flex="~ wrap gap-2">
+      <div class="flex flex-wrap gap-2">
         <Toggle
           ref="toggle"
           v-model="toggleModel"
@@ -123,7 +123,7 @@ onMounted(() => ready.value = true)
               data-testid="toggle-bullet"
               role="img"
               aria-label="Custom toggle bullet"
-              class="h-3 w-3 color-slate-900"
+              class="h-3 w-3 text-slate-900"
               :class="{
                 'i-heroicons-check-16-solid': toggleModel === true,
                 'i-heroicons-x-mark-16-solid': toggleModel === false,
@@ -190,9 +190,8 @@ onMounted(() => ready.value = true)
       </button>
 
       <div
+        class="relative min-h-40"
         data-testid="confirmation-host"
-        relative
-        min-h="40"
       >
         <button
           data-example-control
@@ -220,7 +219,7 @@ onMounted(() => ready.value = true)
         data-testid="confirmation-state"
       >{{ confirmationVisible }}:{{ confirmationCloses }}</output>
 
-      <div flex="~ wrap gap-2">
+      <div class="flex flex-wrap gap-2">
         <button
           data-example-control
           type="button"

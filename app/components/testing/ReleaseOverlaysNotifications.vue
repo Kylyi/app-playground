@@ -31,9 +31,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="p-4"
     data-testid="release-overlays-notifications"
     :data-ready="ready"
-    p="4"
   >
     <p>
       Notifikace: titulek jako text, slučování podle hodnoty, timeout 0, automatické zavření a šířka u okraje

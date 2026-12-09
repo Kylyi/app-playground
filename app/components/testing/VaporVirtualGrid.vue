@@ -56,7 +56,7 @@ onMounted(() => ready.value = true)
         initialRowsRenderCount: 8,
         overscan: { top: 64, bottom: 96 },
       }"
-      :ui="{ base: 'w-900px h-420px' }"
+      :ui="{ base: 'w-[900px] h-[420px]' }"
     />
   </section>
 </template>

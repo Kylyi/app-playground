@@ -25,9 +25,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="grid grid-cols-2 gap-3"
     data-testid="text-like-number-example"
     :data-ready="ready"
-    grid="~ cols-2 gap-3"
   >
     <NumberInput
       v-model="numberMin"

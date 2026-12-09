@@ -51,7 +51,7 @@ onScopeDispose(() => controller?.abort())
     :data-loaded="!!document"
     :aria-busy="pending"
   >
-    <header flex="~ items-center justify-between gap-3">
+    <header class="flex items-center justify-between gap-3">
       <strong>Poznámka {{ id + 1 }}</strong>
       <button
         v-if="document"
@@ -88,33 +88,62 @@ onScopeDispose(() => controller?.abort())
 
 <style scoped lang="scss">
 .markdown-row {
-  @apply w-full min-w-0 p-5 border-b border-slate-200;
+  width: 100%;
+  min-width: 0px;
+  border-bottom-style: solid;
+  border-bottom-width: 1px;
+  border-color: oklch(92.9% 0.013 255.508);
+  padding: 1.25rem;
 }
 
 .markdown-body {
-  @apply leading-7 break-words;
+  line-height: 1.75rem;
+  overflow-wrap: break-word;
 
   :deep(h2) {
-    @apply text-xl font-semibold my-3;
+    margin-block: 0.75rem;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
   }
   :deep(p) {
-    @apply my-3;
+    margin-block: 0.75rem;
   }
   :deep(ul) {
-    @apply list-disc pl-6 my-3;
+    margin-block: 0.75rem;
+    list-style-type: disc;
+    padding-left: 1.5rem;
   }
   :deep(blockquote) {
-    @apply border-l-3 border-blue-400 pl-4 my-3 text-slate-500;
+    margin-block: 0.75rem;
+    border-left-style: solid;
+    border-left-width: 3px;
+    border-color: oklch(70.7% 0.165 254.624);
+    padding-left: 1rem;
+    color: oklch(55.4% 0.046 257.417);
   }
   :deep(pre) {
-    @apply bg-slate-100 dark:bg-slate-800 p-3 rounded my-3 overflow-auto;
+    margin-block: 0.75rem;
+    overflow: auto;
+    border-radius: 0.25rem;
+    background-color: oklch(96.8% 0.007 247.896);
+    padding: 0.75rem;
+    .dark & {
+      background-color: oklch(27.9% 0.041 260.031);
+    }
   }
   :deep(table) {
-    @apply w-full my-3 border-collapse;
+    margin-block: 0.75rem;
+    width: 100%;
+    border-collapse: collapse;
   }
   :deep(th),
   :deep(td) {
-    @apply border border-slate-300 p-2 text-left;
+    border-style: solid;
+    border-width: 1px;
+    border-color: oklch(86.9% 0.022 252.894);
+    padding: 0.5rem;
+    text-align: left;
   }
 }
 </style>

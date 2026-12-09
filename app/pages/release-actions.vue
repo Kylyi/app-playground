@@ -1,6 +1,6 @@
 <template>
   <div
-    flex="~ col gap-8"
+    class="flex flex-col gap-8"
   >
     <ReleaseActionsButtons />
     <ReleaseActionsControls />

@@ -23,8 +23,8 @@ const nativeDialogEl = useTemplateRef<HTMLDialogElement>('nativeDialogEl')
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="crud-form-shortcut-owners"
-    flex="~ col gap-4"
   >
     <div data-testid="form-no-controls">
       <Form
@@ -61,7 +61,7 @@ const nativeDialogEl = useTemplateRef<HTMLDialogElement>('nativeDialogEl')
       </button>
     </div>
 
-    <div flex="~ gap-2 wrap">
+    <div class="flex gap-2 flex-wrap">
       <button
         data-example-control
         type="button"
@@ -152,8 +152,7 @@ const nativeDialogEl = useTemplateRef<HTMLDialogElement>('nativeDialogEl')
       data-testid="shortcut-dialog"
     >
       <div
-        flex="~ col gap-3"
-        p="4"
+        class="flex flex-col gap-3 p-4"
       >
         <button
           data-example-control

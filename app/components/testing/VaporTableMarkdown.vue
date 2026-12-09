@@ -27,7 +27,7 @@ const columns = [
 
 <template>
   <section
-    flex="~ col gap-4"
+    class="flex flex-col gap-4"
     data-testid="table-markdown"
     :data-ready="ready"
   >
@@ -35,7 +35,7 @@ const columns = [
       200 záznamů. Pouze sloupec Popis vykresluje hodnotu přes Comark, bez zpoždění a bez HTTP načítání.
       Šířku sloupce lze změnit tažením hlavičky.
     </p>
-    <div flex="~ wrap gap-3">
+    <div class="flex flex-wrap gap-3">
       <button
         data-example-control
         @click="expanded = !expanded"
@@ -66,7 +66,7 @@ const columns = [
       :auto-fit="{ onInit: false }"
       :modifiers="{ useUrl: false, autoSaveSchema: false }"
       :scroller-config="{ rowHeight: 48, initialRowsRenderCount: 6, overscan: { top: 160, bottom: 240 } }"
-      :ui="{ base: 'w-full max-w-1000px h-600px' }"
+      :ui="{ base: 'w-full max-w-[1000px] h-[600px]' }"
     >
       <template #description="{ value }">
         <ComarkTableCell :value="String(value ?? '')" />

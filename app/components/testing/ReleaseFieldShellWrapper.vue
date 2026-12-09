@@ -26,11 +26,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="field-shell-wrapper-example"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <select
         v-model="layout"
         data-example-control
@@ -99,7 +99,7 @@ onMounted(() => ready.value = true)
     <!-- Reference for the negative token colour -->
     <span
       data-testid="shell-negative-reference"
-      class="border-solid border-1 border-negative"
+      class="border-solid border-1 border-danger"
     >Negative reference</span>
   </section>
 </template>

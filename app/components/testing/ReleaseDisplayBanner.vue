@@ -27,11 +27,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-2"
     data-testid="release-display-banner"
     :data-ready="ready"
-    flex="~ col gap-2"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         @click="restoreErrors"

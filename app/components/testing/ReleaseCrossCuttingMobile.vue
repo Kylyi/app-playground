@@ -19,10 +19,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3 p-4"
     data-testid="release-cross-cutting-mobile"
     :data-ready="ready"
-    p="4"
-    flex="~ col gap-3"
   >
     <p>Mobilní a iOS cesty: držák fokusu klávesnice, zámek scrollu pod dialogem a visual viewport.</p>
 
@@ -49,9 +48,8 @@ onMounted(() => ready.value = true)
 
     <!-- The page must be scrollable for the background lock to matter -->
     <div
+      class="h-[2400px] bg-gray-100 dark:bg-gray-800"
       data-testid="release-mobile-background"
-      h="[2400px]"
-      bg="gray-100 dark:gray-800"
     >
       Background
     </div>
@@ -64,8 +62,7 @@ onMounted(() => ready.value = true)
       data-testid="release-mobile-dialog"
     >
       <div
-        flex="~ col gap-3"
-        p="4"
+        class="flex flex-col gap-3 p-4"
       >
         <Selector
           v-model="choice"
@@ -97,9 +94,8 @@ onMounted(() => ready.value = true)
           Close mobile dialog
         </button>
         <div
+          class="h-40 overflow-auto"
           data-testid="release-mobile-dialog-scroller"
-          h="40"
-          overflow="auto"
         >
           <p
             v-for="row in rows"

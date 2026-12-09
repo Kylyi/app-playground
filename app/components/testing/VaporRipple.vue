@@ -88,6 +88,9 @@ onMounted(() => ready.value = true)
 
 <style scoped>
 .ripple-example-control {
-  @apply relative border-2 p-4;
+  position: relative;
+  border-style: solid;
+  border-width: 2px;
+  padding: 1rem;
 }
 </style>

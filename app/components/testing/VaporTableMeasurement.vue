@@ -83,13 +83,13 @@ async function fit(remove = false, mode: 'fit-with-header' | 'stretch' = 'fit-wi
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="table-measurement"
     :data-ready="ready"
     :data-active="active"
     :data-measurement-active="measurementActive"
-    flex="~ col gap-4"
   >
-    <div flex="~ gap-2 wrap">
+    <div class="flex gap-2 flex-wrap">
       <button
         data-example-control
         type="button"
@@ -176,8 +176,8 @@ async function fit(remove = false, mode: 'fit-with-header' | 'stretch' = 'fit-wi
       </template>
     </TableMeasurement>
     <div
+      class="h-100"
       data-testid="measured-table"
-      h="100"
     >
       <Table
         v-if="tableMounted"

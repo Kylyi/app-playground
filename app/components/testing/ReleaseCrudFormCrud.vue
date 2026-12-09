@@ -9,9 +9,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="crud-form-crud"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <CrudBtns
       data-testid="crud-add-group"

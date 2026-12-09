@@ -67,14 +67,13 @@ onMounted(() => ready.value = true)
         >
           <ElementMove v-model:dimensions="dimensions">
             <div
+              class="cursor-move p-4"
               data-testid="move-handle"
-              cursor="move"
-              p="4"
             >
               Drag here
             </div>
           </ElementMove>
-          <p p="4">
+          <p class="p-4">
             Resize using the edges.
           </p>
           <ElementResize
@@ -104,6 +103,10 @@ onMounted(() => ready.value = true)
 
 <style scoped>
 .moving-box {
-  @apply fixed bg-blue-100 border border-blue-500;
+  position: fixed;
+  border-style: solid;
+  border-width: 1px;
+  border-color: oklch(62.3% 0.214 259.815);
+  background-color: oklch(93.2% 0.032 255.585);
 }
 </style>

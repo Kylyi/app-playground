@@ -33,11 +33,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="choice-collapse"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
-    <div flex="~ gap-2 wrap">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         @click="instantHeight = 150"
@@ -159,7 +159,7 @@ onMounted(() => ready.value = true)
       </div>
     </Collapse>
 
-    <div flex="~ gap-2 wrap">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         @click="settleGuardedOpening(undefined)"

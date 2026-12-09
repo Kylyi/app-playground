@@ -76,11 +76,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="consumer-contracts"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
-    <div flex="~ gap-2 wrap">
+    <div class="flex gap-2 flex-wrap">
       <button
         data-example-control
         @click="toggleConsumer"
@@ -114,7 +114,7 @@ onMounted(() => ready.value = true)
     </div>
     <div
       v-if="asynchronous"
-      flex="~ wrap gap-2"
+      class="flex flex-wrap gap-2"
     >
       <button
         data-example-control

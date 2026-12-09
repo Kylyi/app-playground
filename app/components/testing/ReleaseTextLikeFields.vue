@@ -43,11 +43,11 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="text-like-fields-example"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <button
         data-example-control
         type="button"
@@ -91,7 +91,7 @@ onMounted(() => ready.value = true)
         Toggle error
       </button>
     </div>
-    <div grid="~ cols-2 gap-3">
+    <div class="grid grid-cols-2 gap-3">
       <TextInput
         :model-value="syncValue"
         data-testid="caret-sync-field"
@@ -157,8 +157,8 @@ onMounted(() => ready.value = true)
     </div>
     <div
       v-if="appClearMode"
+      class="flex gap-2 items-center"
       data-testid="app-clear-example"
-      flex="~ gap-2 items-center"
     >
       <InputClearBtn
         aria-label="Smazat filtr"

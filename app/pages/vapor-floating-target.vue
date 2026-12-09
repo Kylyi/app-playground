@@ -31,9 +31,9 @@ onMounted(() => {
 
 <template>
   <main
+    class="p-8"
     data-testid="floating-target-page"
     :data-ready="ready"
-    p="8"
   >
     <VaporFloatingTarget
       v-if="mounted"

@@ -7,9 +7,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-4"
     data-testid="status-primitives-example"
     :data-ready="ready"
-    flex="~ col gap-4"
   >
     <button
       data-example-control
@@ -21,13 +21,12 @@ onMounted(() => ready.value = true)
 
     <div
       v-if="visible"
+      class="flex flex-col gap-4"
       data-testid="status-primitives-owner"
-      flex="~ col gap-4"
     >
       <PageWrapperLoading data-testid="status-page-loading" />
       <div
-        relative
-        h-24
+        class="relative h-24"
       >
         <TableLoading data-testid="status-table-loading" />
       </div>

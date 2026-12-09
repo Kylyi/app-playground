@@ -9,14 +9,13 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-5 p-4"
     data-testid="prepend-preview"
     :data-ready="ready"
-    flex="~ col gap-5"
-    p="4"
   >
     <h2>Kontrola labelu s prependem</h2>
     <p>Klikni do polí, napiš text a zkus změnit šířku nebo skrýt prepend.</p>
-    <div flex="~ wrap gap-2">
+    <div class="flex flex-wrap gap-2">
       <Btn
         outlined
         :label="wide ? 'Úzký prepend' : 'Široký prepend'"
@@ -38,8 +37,8 @@ onMounted(() => ready.value = true)
       <template #prepend>
         <span
           v-if="visible"
+          class="text-center"
           :style="{ width: wide ? '150px' : '64px' }"
-          text="center"
         >{{ wide ? 'Česká republika +420' : '+420' }}</span>
       </template>
     </TextInput>
@@ -53,8 +52,8 @@ onMounted(() => ready.value = true)
       <template #prepend>
         <span
           v-if="visible"
+          class="text-center"
           :style="{ width: wide ? '150px' : '64px' }"
-          text="center"
         >{{ wide ? 'Česká republika +420' : '+420' }}</span>
       </template>
     </TextInput>

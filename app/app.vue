@@ -24,7 +24,7 @@ function examplePageKey(route: RouteLocationNormalizedLoaded) {
 
 useHead({
   htmlAttrs: {
-    // class: 'bg-black color-white',
+    // class: 'bg-black text-white',
   },
 })
 

@@ -10,9 +10,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <main
+    class="p-8"
     :data-ready="ready"
     data-testid="selector-fixture"
-    p="8"
   >
     <h1>Selector model contract</h1>
     <button

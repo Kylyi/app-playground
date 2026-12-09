@@ -15,9 +15,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     data-testid="legacy-consumer-contracts"
     :data-ready="ready"
-    flex="~ col gap-3"
   >
     <button
       data-example-control

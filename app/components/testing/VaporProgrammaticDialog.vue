@@ -7,9 +7,9 @@ onMounted(() => ready.value = true)
 
 <template>
   <section
+    class="flex flex-col gap-3"
     :data-ready="ready"
     data-testid="programmatic-dialog"
-    flex="~ col gap-3"
   >
     <button
       data-example-control
