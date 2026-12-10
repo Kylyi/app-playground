@@ -3,9 +3,9 @@ import type { PlaygroundControl, PlaygroundPreset } from '~/types/playground.typ
 import { PLAYGROUND_COMPONENTS } from '~/constants/playground-registry.constant'
 
 type ScrollAreaState = {
-  immediate: boolean
-  suppressScrollX: boolean
-  wheelPropagation: boolean
+  orientation: 'vertical' | 'horizontal' | 'both'
+  type: 'hover' | 'scroll' | 'auto' | 'always'
+  stickToEnd: boolean
   itemCount: number
 }
 
@@ -21,9 +21,9 @@ useHead({ title: meta.name })
 const scrollAreaRef = ref<ScrollAreaInstance | null>(null)
 
 const defaults: ScrollAreaState = {
-  immediate: true,
-  suppressScrollX: true,
-  wheelPropagation: false,
+  orientation: 'vertical',
+  type: 'hover',
+  stickToEnd: false,
   itemCount: 16,
 }
 
@@ -31,25 +31,52 @@ const presets: PlaygroundPreset<ScrollAreaState>[] = [
   {
     id: 'vertical',
     label: 'Vertical list',
-    props: { immediate: true, suppressScrollX: true, wheelPropagation: false, itemCount: 16 },
+    props: { orientation: 'vertical', type: 'hover', stickToEnd: false, itemCount: 16 },
   },
   {
     id: 'both-axes',
     label: 'Both axes',
-    props: { immediate: true, suppressScrollX: false, wheelPropagation: false, itemCount: 16 },
+    props: { orientation: 'both', type: 'hover', stickToEnd: false, itemCount: 16 },
+  },
+  {
+    id: 'always',
+    label: 'Always visible',
+    props: { orientation: 'vertical', type: 'always', stickToEnd: false, itemCount: 16 },
+  },
+  {
+    id: 'stick-to-end',
+    label: 'Stick to end',
+    props: { orientation: 'vertical', type: 'hover', stickToEnd: true, itemCount: 16 },
   },
   {
     id: 'compact',
     label: 'Compact (no overflow)',
-    props: { immediate: true, suppressScrollX: true, wheelPropagation: false, itemCount: 3 },
+    props: { orientation: 'vertical', type: 'hover', stickToEnd: false, itemCount: 3 },
   },
 ]
 
 const controls: PlaygroundControl<ScrollAreaState>[] = [
   { key: 'itemCount', type: 'number', min: 2, max: 40, step: 2 },
-  { key: 'immediate', type: 'boolean' },
-  { key: 'suppressScrollX', type: 'boolean' },
-  { key: 'wheelPropagation', type: 'boolean' },
+  {
+    key: 'orientation',
+    type: 'select',
+    options: [
+      { label: 'vertical', value: 'vertical' },
+      { label: 'horizontal', value: 'horizontal' },
+      { label: 'both', value: 'both' },
+    ],
+  },
+  {
+    key: 'type',
+    type: 'select',
+    options: [
+      { label: 'hover', value: 'hover' },
+      { label: 'scroll', value: 'scroll' },
+      { label: 'auto', value: 'auto' },
+      { label: 'always', value: 'always' },
+    ],
+  },
+  { key: 'stickToEnd', type: 'boolean' },
 ]
 
 const {
@@ -81,11 +108,6 @@ const items = computed(() => {
     detail: `Synchronized workspace snapshot revision r${1040 + idx}`,
   }))
 })
-
-const scrollOptions = computed(() => ({
-  suppressScrollX: state.suppressScrollX,
-  wheelPropagation: state.wheelPropagation,
-}))
 
 function handleScrollToBottom() {
   scrollAreaRef.value?.scrollToBottom()
@@ -157,12 +179,13 @@ function scrollDynamicToBottom() {
         ref="scrollAreaRef"
         data-testid="demo-scroll-area"
         class="scroll-area-viewport"
-        :immediate="state.immediate"
-        :options="scrollOptions"
+        :orientation="state.orientation"
+        :type="state.type"
+        :stick-to-end="state.stickToEnd"
       >
         <div
           class="scroll-area-content"
-          :class="{ 'is-wide': !state.suppressScrollX }"
+          :class="{ 'is-wide': state.orientation !== 'vertical' }"
         >
           <div
             v-for="item in items"
@@ -205,7 +228,7 @@ function scrollDynamicToBottom() {
       <PlaygroundSection
         id="dynamic-and-wide"
         title="Dynamic content & wide horizontal grid"
-        description="ScrollArea observes content mutations via ResizeObserver to keep scrollbars synced as rows are added or removed, and supports two-axis scrolling."
+        description="ScrollArea measures its content as rows are added or removed, keeping the scrollbars in sync, and scrolls on both axes."
       >
         <div class="section-grid">
           <div class="demo-pane">
@@ -245,8 +268,7 @@ function scrollDynamicToBottom() {
             <ScrollArea
               ref="dynamicScrollRef"
               class="scroll-area-viewport"
-              immediate
-              :options="{ suppressScrollX: true }"
+              orientation="vertical"
             >
               <div class="scroll-area-content">
                 <div
@@ -269,8 +291,6 @@ function scrollDynamicToBottom() {
 
             <ScrollArea
               class="scroll-area-viewport"
-              immediate
-              :options="{ suppressScrollX: false }"
             >
               <div class="wide-grid">
                 <div class="wide-grid-row wide-grid-row--head">

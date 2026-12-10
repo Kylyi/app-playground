@@ -78,9 +78,9 @@ export const LAYOUT_COMPONENTS: PlaygroundComponentMeta[] = [
     category: 'layout',
     categoryLabel: 'Layout & Navigation',
     path: '/components/scroll-area',
-    description: 'Custom scrollbar container powered by PerfectScrollbar with ResizeObserver updates and scrollToBottom().',
+    description: 'Native scrolling with thin overlay scrollbars (ui-sdk), stickToEnd and scrollToBottom().',
     icon: 'i-lucide:scroll-text',
-    keywords: ['scroll', 'scroll-area', 'perfect-scrollbar', 'overflow'],
+    keywords: ['scroll', 'scroll-area', 'scrollbar', 'overflow'],
     related: ['horizontal-scroller', 'vertical-scroller'],
   },
   {

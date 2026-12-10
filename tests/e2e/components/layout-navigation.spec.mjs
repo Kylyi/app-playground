@@ -371,56 +371,104 @@ test.describe('Gentl UI Layout & Navigation Components', () => {
     }
   })
 
-  test('ScrollArea: vertical scroll, reactive Both axes preset, dynamic ResizeObserver sync, scrollToBottom', async ({ page }) => {
+  test('ScrollArea: vertical scroll, overlay scrollbars, Both axes preset, stickToEnd, dynamic content sync, scrollToBottom', async ({ page }) => {
     const guard = attachRuntimeGuards(page)
 
     try {
       await gotoHydrated(page, '/components/scroll-area')
 
       const demoScrollArea = page.getByTestId('demo-scroll-area')
-      await expect(demoScrollArea).toHaveClass(/ps--active-y/)
+      const viewport = demoScrollArea.locator('[data-slot="scroll-area-viewport"]')
+      const scrollbar = axis => demoScrollArea.locator(`[data-slot="scroll-area-scrollbar"][data-orientation="${axis}"]`)
+      await expect(demoScrollArea).toHaveAttribute('data-overflow-y', '')
+      await expect(demoScrollArea).not.toHaveAttribute('data-overflow-x', '')
+      await expect(scrollbar('horizontal')).toHaveCount(0)
+
+      // The scrollbar overlays the content (no layout width) and shows while hovering
+      await expect.poll(() => viewport.evaluate(el => el.offsetWidth - el.clientWidth)).toBe(0)
+      await expect(scrollbar('vertical')).not.toHaveAttribute('data-visible', '')
+      await viewport.hover()
+      await expect(scrollbar('vertical')).toHaveAttribute('data-visible', '')
 
       // scrollToBottom() scrolls cleanly
       await page.getByTestId('scroll-to-bottom-btn').click()
-      await expect.poll(() => demoScrollArea.evaluate(el => el.scrollTop)).toBeGreaterThan(200)
+      await expect.poll(() => viewport.evaluate(el => el.scrollTop)).toBeGreaterThan(200)
+      await expect(demoScrollArea).toHaveAttribute('data-at-end', '')
 
-      // Switching to Both axes reactively activates X-axis scrollbar
+      // The thumb follows the scroll position: at the bottom it touches the track's end
+      await expect.poll(() => scrollbar('vertical').evaluate(bar => {
+        const track = bar.getBoundingClientRect()
+        const thumb = bar.querySelector('[data-slot="scroll-area-thumb"]').getBoundingClientRect()
+
+        return Math.round(track.bottom - thumb.bottom)
+      })).toBeLessThanOrEqual(3)
+
+      // Switching to Both axes adds the horizontal scrollbar
       await page.getByTestId('preset-both-axes').click()
-      await expect(demoScrollArea).toHaveClass(/ps--active-x/)
-      await expect(demoScrollArea).toHaveClass(/ps--active-y/)
-      await expect.poll(() => demoScrollArea.evaluate(el => {
-        const thumb = el.querySelector('.ps__thumb-x')
-
-        return thumb ? Number.parseFloat(getComputedStyle(thumb).width) : 0
+      await expect(demoScrollArea).toHaveAttribute('data-overflow-x', '')
+      await expect(demoScrollArea).toHaveAttribute('data-overflow-y', '')
+      await expect.poll(() => scrollbar('horizontal').evaluate(bar => {
+        return bar.querySelector('[data-slot="scroll-area-thumb"]').getBoundingClientRect().width
       })).toBeGreaterThan(20)
+
+      // Always visible preset shows the scrollbar without hovering
+      await page.getByTestId('preset-always').click()
+      await page.mouse.move(0, 0)
+      await expect(scrollbar('vertical')).toHaveAttribute('data-visible', '')
 
       // Compact preset removes vertical overflow
       await page.getByTestId('preset-compact').click()
-      await expect(demoScrollArea).not.toHaveClass(/ps--active-y/)
+      await expect(demoScrollArea).not.toHaveAttribute('data-overflow-y', '')
 
-      // Dynamic ResizeObserver sync & wide grid section
+      // Dynamic content sync & wide grid section
       const dynSection = page.locator('#dynamic-and-wide')
       await dynSection.scrollIntoViewIfNeeded()
 
       const liveArea = dynSection.locator('[data-slot="scroll-area"]').first()
+      const liveViewport = liveArea.locator('[data-slot="scroll-area-viewport"]')
       const wideArea = dynSection.locator('[data-slot="scroll-area"]').nth(1)
 
-      const initialScrollHeight = await liveArea.evaluate(el => el.scrollHeight)
+      const initialScrollHeight = await liveViewport.evaluate(el => el.scrollHeight)
       await dynSection.getByRole('button', { name: 'Add 5' }).click()
-      await expect.poll(() => liveArea.evaluate(el => el.scrollHeight)).toBeGreaterThan(initialScrollHeight)
-      await expect(liveArea).toHaveClass(/ps--active-y/)
+      await expect.poll(() => liveViewport.evaluate(el => el.scrollHeight)).toBeGreaterThan(initialScrollHeight)
+      await expect(liveArea).toHaveAttribute('data-overflow-y', '')
 
       await dynSection.getByRole('button', { name: 'Scroll to bottom' }).click()
-      await expect.poll(() => liveArea.evaluate(el => el.scrollTop)).toBeGreaterThan(100)
+      await expect.poll(() => liveViewport.evaluate(el => el.scrollTop)).toBeGreaterThan(100)
 
-      // Remove rows until content fits -> ps--active-y deactivates
+      // Remove rows until content fits: the overflow (and its scrollbar) goes away
       await dynSection.getByRole('button', { name: 'Remove 5' }).click()
       await dynSection.getByRole('button', { name: 'Remove 5' }).click()
-      await expect(liveArea).not.toHaveClass(/ps--active-y/)
+      await expect(liveArea).not.toHaveAttribute('data-overflow-y', '')
+      await expect(liveArea.locator('[data-slot="scroll-area-scrollbar"]')).toBeHidden()
 
-      // Wide grid has both axes active
-      await expect(wideArea).toHaveClass(/ps--active-x/)
-      await expect(wideArea).toHaveClass(/ps--active-y/)
+      // Wide grid overflows on both axes
+      await expect(wideArea).toHaveAttribute('data-overflow-x', '')
+      await expect(wideArea).toHaveAttribute('data-overflow-y', '')
+
+      guard.assertClean()
+    } finally {
+      guard.dispose()
+    }
+  })
+
+  test('ScrollArea: stickToEnd keeps the end in view as content grows', async ({ page }) => {
+    const guard = attachRuntimeGuards(page)
+
+    try {
+      await gotoHydrated(page, '/components/scroll-area?preset=stick-to-end')
+
+      const demoScrollArea = page.getByTestId('demo-scroll-area')
+      const viewport = demoScrollArea.locator('[data-slot="scroll-area-viewport"]')
+      await expect(demoScrollArea).toHaveAttribute('data-sticking', '')
+      await expect.poll(() => viewport.evaluate(el => Math.round(el.scrollHeight - el.clientHeight - el.scrollTop))).toBeLessThanOrEqual(1)
+
+      // More rows: still at the end
+      const itemCount = page.getByTestId('control-itemCount').locator('input')
+      await itemCount.fill('30')
+      await itemCount.press('Enter')
+      await expect(page.getByTestId('model-value')).toContainText('items: 30')
+      await expect.poll(() => viewport.evaluate(el => Math.round(el.scrollHeight - el.clientHeight - el.scrollTop))).toBeLessThanOrEqual(1)
 
       guard.assertClean()
     } finally {

@@ -74,7 +74,6 @@ export default defineNuxtConfig({
         'nostics',
         'nostics/formatters/ansi',
         'nostics/reporters/dev',
-        'perfect-scrollbar',
         'valibot',
         'vite-plugin-vue-tracer/client/overlay',
         'write-excel-file/browser',

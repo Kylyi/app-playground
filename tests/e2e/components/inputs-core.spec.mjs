@@ -1050,6 +1050,9 @@ test.describe('Core Inputs & Form Components', () => {
           const themeBtn = page.getByTestId('theme-toggle')
           if (await themeBtn.isVisible().catch(() => false)) {
             await themeBtn.click()
+            // The toggle swaps its icon, which may load from /api/runtime-icon: let that finish before the next page,
+            // or WebKit reports the fetch the navigation cancels as a page error
+            await page.waitForLoadState('networkidle')
             const hasOverflowDark = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
             expect(hasOverflowDark, `Horizontal overflow on mobile dark /components/${slug}`).toBe(false)
           }
