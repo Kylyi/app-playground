@@ -526,7 +526,7 @@ test.describe('Pivot Component E2E', () => {
     collector.assertClean()
   })
 
-  test('configuration drawer (search, icon type filters, inline aggregator, remove + undo, valuesOnRows, tabs, Apply) & row resizer bounds regression', async ({ page }) => {
+  test('configuration drawer (search, icon type filters, inline aggregator, remove, valuesOnRows, tabs, Apply) & row resizer bounds regression', async ({ page }) => {
     const collector = attachErrorCollector(page)
     await page.setViewportSize({ width: 1440, height: 900 })
     await gotoHydrated(page, '/components/pivot')
@@ -551,7 +551,8 @@ test.describe('Pivot Component E2E', () => {
     await pivot.locator('[data-slot="title"] button').first().click()
     const cfgDrawer = pivot.locator('[data-slot="pivot-configuration-drawer"]')
     await expect(cfgDrawer).toBeVisible()
-    await expect(cfgDrawer.locator('[data-slot="draft-status"]')).toContainText('Up to date')
+    // No draft status while nothing changed
+    await expect(cfgDrawer.locator('[data-slot="draft-status"]')).toHaveCount(0)
 
     // Icon data-type filter strip sits on a single row and filters fields cleanly
     const typeFilters = cfgDrawer.locator('[data-slot="data-type-filters"]')
@@ -576,14 +577,9 @@ test.describe('Pivot Component E2E', () => {
     await expect(cfgDrawer.locator('[data-role="all"] mark')).toHaveText('Rev')
     await fieldSearch.fill('')
 
-    // Remove Units measure -> inline Undo toast appears and restores it -> remove again to proceed
+    // Remove Units measure -> the draft counts one change
     await cfgDrawer.locator('button[aria-label="Remove measure Units"]').click()
-    const undoToast = cfgDrawer.locator('[data-slot="configuration-undo"]')
-    await expect(undoToast).toBeVisible()
-    await undoToast.getByRole('button', { name: 'Undo' }).click()
-    await expect(cfgDrawer.locator('button[aria-label="Remove measure Units"]')).toBeVisible()
-
-    await cfgDrawer.locator('button[aria-label="Remove measure Units"]').click()
+    await expect(cfgDrawer.locator('button[aria-label="Remove measure Units"]')).toHaveCount(0)
     await expect(cfgDrawer.locator('[data-slot="draft-status"]')).toContainText('1 unsaved')
 
     // Change Revenue aggregator via inline segmented control (no nested popover)

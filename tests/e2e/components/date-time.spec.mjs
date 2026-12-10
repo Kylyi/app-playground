@@ -504,7 +504,8 @@ test.describe('Date, Time & Calendar Components', () => {
         const input = page.getByTestId('demo-time-input').locator('input')
         await input.tap()
 
-        const dialog = page.locator('[role="dialog"]:visible, .dialog:visible').first()
+        // (the UI's own dialog layer: Nuxt's dev onboarding panel is a role="dialog" too)
+        const dialog = page.locator('dialog.dialog-layer[open]').first()
         await assertFitsViewport(dialog, 'Mobile TimeInput dialog')
         await expect(input).not.toBeFocused()
 
