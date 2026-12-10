@@ -1,0 +1,253 @@
+import { expect, test } from '@playwright/test'
+
+test.use({
+  trace: 'off',
+  video: 'off',
+  screenshot: 'off',
+})
+
+const PATH = '/components/event-calendar'
+// The demo shows 8:00-18:00 at 56px an hour in Europe/Prague, the week of 2026-03-09, weekends left out
+const HOUR = 56
+
+async function gotoHydrated(page, path = PATH) {
+  await page.goto(path)
+  await page.locator('[data-hydrated="true"]').waitFor()
+}
+
+function attachRuntimeGuards(page) {
+  const problems = []
+
+  page.on('pageerror', err => problems.push(`pageerror: ${err.message}`))
+  page.on('console', msg => {
+    const text = msg.text()
+
+    if (msg.type() === 'error' || (msg.type() === 'warning' && /hydrat|\[Vue warn\]/i.test(text))) {
+      problems.push(`${msg.type()}: ${text}`)
+    }
+  })
+
+  return problems
+}
+
+function demo(page) {
+  return page.getByTestId('demo-event-calendar')
+}
+
+function event(scope, id) {
+  return scope.locator(`[data-slot="event"][data-event-id="${id}"]`)
+}
+
+async function lastChange(page) {
+  return page.getByTestId('last-change')
+}
+
+test.describe('EventCalendar', () => {
+  test('renders the work week with labelled day groups and events, and hydrates cleanly', async ({ page }) => {
+    const problems = attachRuntimeGuards(page)
+
+    await gotoHydrated(page)
+
+    const calendar = demo(page)
+
+    await expect(calendar).toHaveAttribute('data-slot', 'event-calendar')
+    await expect(calendar.locator('[data-slot="title"]')).toHaveText('March 9 – March 13, 2026')
+
+    const days = calendar.locator('[data-slot="day"]')
+
+    await expect(days).toHaveCount(5)
+    await expect(days.first()).toHaveAttribute('role', 'group')
+    await expect(days.first()).toHaveAttribute('aria-label', 'Monday, March 9')
+    await expect(days.first()).toHaveAttribute('data-day', '2026-03-09')
+
+    await expect(event(calendar, 'standup')).toHaveAttribute('role', 'button')
+    await expect(event(calendar, 'standup')).toHaveAttribute('aria-label', 'Standup, Monday, March 9, 09:00–09:30')
+    await expect(event(calendar, 'standup')).toHaveAttribute('data-compact', '')
+    await expect(event(calendar, 'focus')).toHaveAttribute('data-variant', 'solid')
+    await expect(event(calendar, 'focus')).toContainText('09:30–11:30')
+
+    // The locked flight can be focused but not changed
+    await expect(event(calendar, 'flight')).toHaveAttribute('aria-disabled', 'true')
+    await expect(event(calendar, 'flight').locator('[data-span-edge]')).toHaveCount(0)
+    await expect(event(calendar, 'focus').locator('[data-span-edge]')).toHaveCount(2)
+
+    // Overlapping events share their day: Review and Design sync sit in two lanes
+    const review = await event(calendar, 'review').boundingBox()
+    const design = await event(calendar, 'design').boundingBox()
+
+    expect(design.x).toBeGreaterThan(review.x + review.width - 2)
+
+    await expect(page.getByTestId('booked-hours')).toHaveText('15.5 h booked')
+    expect(problems).toEqual([])
+  })
+
+  test('moves, resizes, moves across days and deletes an event from the keyboard', async ({ page }) => {
+    await gotoHydrated(page)
+
+    const calendar = demo(page)
+    const standup = event(calendar, 'standup')
+
+    await standup.focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(await lastChange(page)).toHaveText('last change: move (move-key): Standup 2026-03-09 09:15-09:45')
+    await expect(standup).toBeFocused()
+
+    await page.keyboard.press('Shift+ArrowDown')
+    await expect(await lastChange(page)).toHaveText('last change: resize (move-key): Standup 2026-03-09 09:15-10:00')
+
+    await page.keyboard.press('ArrowRight')
+    await expect(await lastChange(page)).toHaveText('last change: move (move-key): Standup 2026-03-10 09:15-10:00')
+    await expect(calendar.locator('[data-day="2026-03-10"] [data-event-id="standup"]')).toHaveCount(1)
+    await expect(standup).toBeFocused()
+
+    await page.keyboard.press('Enter')
+    await expect(page.getByTestId('playground-events')).toContainText('eventClick')
+
+    await page.keyboard.press('Delete')
+    await expect(page.getByTestId('event-count')).toHaveText('events: 8')
+    await expect(standup).toHaveCount(0)
+
+    // A locked event stays where it is
+    const flight = event(calendar, 'flight')
+
+    await flight.focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(flight).toHaveAttribute('aria-label', 'Flight to Berlin, Friday, March 13, 14:00–17:00')
+  })
+
+  test('drags an event, pulls its end and draws a new one with the pointer', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1100 })
+    await gotoHydrated(page)
+
+    const calendar = demo(page)
+    const lunch = event(calendar, 'lunch')
+
+    await lunch.scrollIntoViewIfNeeded()
+
+    // Move Lunch an hour later; it lands on the 15-minute grid
+    let box = await lunch.boundingBox()
+
+    await page.mouse.move(box.x + box.width / 2, box.y + 8)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2, box.y + 8 + HOUR / 2, { steps: 5 })
+    await page.mouse.move(box.x + box.width / 2, box.y + 8 + HOUR, { steps: 5 })
+    await page.mouse.up()
+    await expect(await lastChange(page)).toHaveText('last change: move (drag): Lunch 2026-03-10 12:45-13:45')
+
+    // A drag is not a click
+    await expect(page.getByTestId('playground-events')).not.toContainText('eventClick')
+
+    // Pull its end half an hour further
+    const end = lunch.locator('[data-span-edge="end"]')
+
+    box = await end.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + HOUR / 4, { steps: 5 })
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + HOUR / 2, { steps: 5 })
+    await page.mouse.up()
+    await expect(await lastChange(page)).toHaveText('last change: resize (drag): Lunch 2026-03-10 12:45-14:15')
+
+    // A plain click opens it
+    await event(calendar, 'pricing').click()
+    await expect(page.getByTestId('playground-events')).toContainText('eventClick')
+
+    // Draw on Wednesday afternoon, 15:00 to 16:30
+    const wednesday = calendar.locator('[data-day="2026-03-11"]')
+    const track = await wednesday.boundingBox()
+    const at = hour => track.y + (hour - 8) * HOUR
+
+    await page.mouse.move(track.x + track.width / 2, at(15) + 2)
+    await page.mouse.down()
+    await page.mouse.move(track.x + track.width / 2, at(15.75), { steps: 5 })
+    await page.mouse.move(track.x + track.width / 2, at(16.5) - 2, { steps: 5 })
+    await page.mouse.up()
+    await expect(await lastChange(page)).toHaveText('last change: draw (drag): New event 1 2026-03-11 15:00-16:30')
+    await expect(page.getByTestId('event-count')).toHaveText('events: 10')
+    await expect(wednesday.locator('[data-slot="event"]', { hasText: 'New event 1' })).toBeVisible()
+
+    // A click on empty time draws one an hour long
+    await page.mouse.click(track.x + track.width / 2, at(8) + 4)
+    await expect(await lastChange(page)).toHaveText('last change: draw (drag): New event 2 2026-03-11 08:00-09:00')
+  })
+
+  test('navigates between weeks and changes the shown days and hour format from the props', async ({ page }) => {
+    await gotoHydrated(page)
+
+    const calendar = demo(page)
+
+    await calendar.locator('[data-event-calendar-next]').click()
+    await expect(calendar.locator('[data-slot="day"]').first()).toHaveAttribute('data-day', '2026-03-16')
+    await expect(calendar.locator('[data-slot="event"]')).toHaveCount(0)
+    await expect(page.getByTestId('booked-hours')).toHaveText('0.0 h booked')
+
+    await calendar.locator('[data-event-calendar-previous]').click()
+    await expect(calendar.locator('[data-slot="day"]').first()).toHaveAttribute('data-day', '2026-03-09')
+
+    // Three days, weekends included, 12h from midnight
+    await gotoHydrated(page, `${PATH}?preset=twelve-hour`)
+    await expect(event(demo(page), 'standup')).toHaveAttribute('aria-label', 'Standup, Monday, March 9, 9:00 AM–9:30 AM')
+    await expect(demo(page).locator('[data-slot="time"]')).toHaveCount(24)
+
+    await gotoHydrated(page, `${PATH}?preset=three-days`)
+    await expect(demo(page).locator('[data-slot="day"]')).toHaveCount(3)
+    await expect(demo(page).locator('[data-slot="title"]')).toHaveText('March 9 – March 11, 2026')
+    await demo(page).locator('[data-event-calendar-next]').click()
+    await expect(demo(page).locator('[data-slot="day"]').first()).toHaveAttribute('data-day', '2026-03-12')
+  })
+
+  test('read-only locks every event against the pointer and the keyboard', async ({ page }) => {
+    await gotoHydrated(page, `${PATH}?preset=readonly`)
+
+    const calendar = demo(page)
+
+    await expect(calendar).toHaveAttribute('data-readonly', '')
+    await expect(calendar.locator('[data-span-edge]')).toHaveCount(0)
+    await expect(calendar.locator('[data-slot="day"][data-editable]')).toHaveCount(0)
+
+    const focus = event(calendar, 'focus')
+
+    await expect(focus).toHaveAttribute('aria-disabled', 'true')
+    await focus.focus()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Delete')
+    await expect(await lastChange(page)).toHaveText('last change: none')
+    await expect(page.getByTestId('event-count')).toHaveText('events: 9')
+  })
+
+  test('the custom header shows booked hours and switches the hour format', async ({ page }) => {
+    await gotoHydrated(page)
+
+    const summary = page.getByTestId('summary-calendar')
+
+    await summary.scrollIntoViewIfNeeded()
+    await expect(page.getByTestId('summary-hours')).toHaveText('10.8')
+    await expect(summary.locator('[data-slot="header"]')).toHaveCount(0)
+    await expect(summary.locator('[data-slot="event"]', { hasText: 'Ship pricing' })).toContainText('13:00–16:00')
+
+    await page.getByTestId('summary-format').getByText('12h').click()
+    await expect(summary.locator('[data-slot="event"]', { hasText: 'Ship pricing' })).toContainText('1:00 PM–4:00 PM')
+  })
+
+  test('bookings without overlaps refuse a move into a neighbour', async ({ page }) => {
+    await gotoHydrated(page)
+
+    const bookings = page.getByTestId('bookings-calendar')
+    const interview = event(bookings, 'b-interview')
+
+    await interview.scrollIntoViewIfNeeded()
+    await interview.focus()
+
+    // To Monday 9:00-10:00, free
+    await page.keyboard.press('ArrowLeft')
+    await expect(interview).toHaveAttribute('aria-label', 'Interview, Monday, March 9, 09:00–10:00')
+
+    // The board meeting starts at 10:00, so it can't move down into it
+    await page.keyboard.press('ArrowDown')
+    await expect(interview).toHaveAttribute('aria-label', 'Interview, Monday, March 9, 09:00–10:00')
+
+    // Up is free
+    await page.keyboard.press('Shift+ArrowUp')
+    await expect(interview).toHaveAttribute('aria-label', 'Interview, Monday, March 9, 09:00–09:30')
+  })
+})

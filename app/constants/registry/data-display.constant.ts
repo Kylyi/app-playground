@@ -165,4 +165,16 @@ export const DATA_DISPLAY_COMPONENTS: PlaygroundComponentMeta[] = [
     keywords: ['item', 'surface', 'interactive', 'row', 'hover'],
     related: ['List'],
   },
+  {
+    id: 'event-calendar',
+    name: 'EventCalendar',
+    tag: '<EventCalendar />',
+    category: 'data-display',
+    categoryLabel: 'Data Display',
+    path: '/components/event-calendar',
+    description: 'Week time grid of Temporal events: draw, drag and resize with the pointer or keyboard, overlap lanes, 12h/24h, now line.',
+    icon: 'i-lucide:calendar-range',
+    keywords: ['calendar', 'week', 'schedule', 'events', 'agenda', 'time grid', 'drag', 'resize', 'temporal'],
+    related: ['date-picker'],
+  },
 ]
