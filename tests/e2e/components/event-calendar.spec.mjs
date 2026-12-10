@@ -218,11 +218,29 @@ test.describe('EventCalendar', () => {
     await expect(await lastChange(page)).toHaveText('last change: move (move-key): Night deploy 2026-03-11 23:00-2026-03-12 01:00')
     await expect(deploy).toBeFocused()
 
+    // A timed bar keeps its length: no edges, and Shift does not stretch it by days
+    await expect(deploy.locator('[data-span-edge]')).toHaveCount(0)
+    await page.keyboard.press('Shift+ArrowLeft')
+    await expect(deploy).toHaveAttribute('aria-label', 'Night deploy, Wednesday, March 11 11:00 PM – Thursday, March 12 1:00 AM')
+
     await gotoHydrated(page, `${PATH}?preset=three-days`)
     await expect(demo(page).locator('[data-slot="day"]')).toHaveCount(3)
     await expect(demo(page).locator('[data-slot="title"]')).toHaveText('March 9 – March 11, 2026')
     await demo(page).locator('[data-event-calendar-next]').click()
     await expect(demo(page).locator('[data-slot="day"]').first()).toHaveAttribute('data-day', '2026-03-12')
+
+    // One day at a time with weekends left out: a weekend day still shows rather than nothing
+    const problems = attachRuntimeGuards(page)
+
+    await gotoHydrated(page, `${PATH}?view=days&days=1`)
+
+    for (let index = 0; index < 5; index++) {
+      await demo(page).locator('[data-event-calendar-next]').click()
+    }
+
+    await expect(demo(page).locator('[data-slot="day"]')).toHaveCount(1)
+    await expect(demo(page).locator('[data-slot="day"]')).toHaveAttribute('data-day', '2026-03-14')
+    expect(problems).toEqual([])
   })
 
   test('the all-day lane moves, stretches and draws whole-day events', async ({ page }) => {
@@ -320,6 +338,8 @@ test.describe('EventCalendar', () => {
   })
 
   test('the timeline plans on resources: rows, moves between rows and draws', async ({ page }) => {
+    const problems = attachRuntimeGuards(page)
+
     await page.setViewportSize({ width: 1600, height: 1100 })
     await gotoHydrated(page, `${PATH}?preset=timeline`)
 
@@ -349,6 +369,25 @@ test.describe('EventCalendar', () => {
 
     await page.mouse.click(ben.x + hourWidth * 7 + 2, ben.y + ben.height / 2)
     await expect(await lastChange(page)).toHaveText('last change: draw (drag): New event 1 2026-03-09 15:00-16:00 @ben')
+
+    // With the pointer, Planning goes from Room A up to Ben; its start lands on the 15-minute grid
+    const planning = event(calendar, 'planning')
+    const box = await planning.boundingBox()
+
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 20, { steps: 5 })
+    await page.mouse.move(box.x + box.width / 2, ben.y + ben.height / 2, { steps: 5 })
+    await page.mouse.up()
+    await expect(await lastChange(page)).toHaveText('last change: move (drag): Planning 2026-03-09 13:15-14:45 @ben')
+    await expect(calendar.locator('[data-resource="ben"] [data-event-id="planning"]')).toHaveCount(1)
+
+    // Three days: every hour, a day label where each day starts
+    await gotoHydrated(page, `${PATH}?preset=timeline&timelineDays=3`)
+    await expect(demo(page).locator('[data-slot="title"]')).toHaveText('March 9 – March 11, 2026')
+    await expect(demo(page).locator('[data-slot="timeline-hour"]')).toHaveCount(72)
+    await expect(demo(page).locator('[data-slot="timeline-hour"][data-day-start]')).toHaveCount(3)
+    expect(problems).toEqual([])
   })
 
   test('read-only locks every event against the pointer and the keyboard', async ({ page }) => {
