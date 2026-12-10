@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import type { PlaygroundControl, PlaygroundPreset } from '~/types/playground.type'
 import type {
+  EventCalendarView,
   IEventCalendarChange,
   IEventCalendarEvent,
   IEventCalendarRange,
+  IEventCalendarResource,
 } from '#layers/ui/app/components/EventCalendar/types/event-calendar-event.type'
 import { PLAYGROUND_COMPONENTS } from '~/constants/playground-registry.constant'
 
 type EventCalendarState = {
+  view: EventCalendarView
   days: number
+  timelineDays: number
   weekends: boolean
   startHour: number
   endHour: number
@@ -29,7 +33,9 @@ const TIME_ZONE = 'Europe/Prague'
 const WEEK = '2026-03-09'
 
 const defaults: EventCalendarState = {
-  days: 7,
+  view: 'week',
+  days: 3,
+  timelineDays: 1,
   weekends: false,
   startHour: 8,
   endHour: 18,
@@ -43,21 +49,28 @@ const defaults: EventCalendarState = {
 
 const presets: PlaygroundPreset<EventCalendarState>[] = [
   { id: 'default', label: 'Work week', props: { ...defaults } },
+  { id: 'day', label: 'Day', props: { ...defaults, view: 'day' } },
+  { id: 'month', label: 'Month', props: { ...defaults, view: 'month' } },
+  { id: 'timeline', label: 'Timeline', props: { ...defaults, view: 'timeline' } },
   { id: 'readonly', label: 'Read-only', props: { ...defaults, readonly: true } },
   { id: 'twelve-hour', label: '12h, full day', props: { ...defaults, hourFormat: '12h', startHour: 0, endHour: 24 } },
-  { id: 'three-days', label: 'Three days', props: { ...defaults, days: 3, weekends: true } },
+  { id: 'three-days', label: 'Three days', props: { ...defaults, view: 'days', days: 3, weekends: true } },
 ]
 
 const controls: PlaygroundControl<EventCalendarState>[] = [
   {
-    key: 'days',
+    key: 'view',
     type: 'select',
     options: [
-      { label: '7', value: 7 },
-      { label: '3', value: 3 },
-      { label: '1', value: 1 },
+      { label: 'day', value: 'day' },
+      { label: 'week', value: 'week' },
+      { label: 'days', value: 'days' },
+      { label: 'month', value: 'month' },
+      { label: 'timeline', value: 'timeline' },
     ],
   },
+  { key: 'days', type: 'number', min: 1, max: 14 },
+  { key: 'timelineDays', type: 'number', min: 1, max: 7 },
   { key: 'weekends', type: 'boolean' },
   { key: 'startHour', type: 'number', min: 0, max: 23 },
   { key: 'endHour', type: 'number', min: 1, max: 24 },
@@ -114,30 +127,46 @@ function week(events: Array<Omit<IEventCalendarEvent, 'start' | 'end'> & { day: 
   })
 }
 
-const calendarEvents = ref<IEventCalendarEvent[]>(week([
-  { id: 'standup', title: 'Standup', day: 0, from: '09:00', to: '09:30', variant: 'outline' },
-  { id: 'focus', title: 'Focus time', day: 0, from: '09:30', to: '11:30', variant: 'solid' },
-  { id: 'planning', title: 'Planning', day: 0, from: '13:10', to: '14:40', variant: 'outline' },
-  { id: 'lunch', title: 'Lunch', day: 1, from: '11:50', to: '12:50', color: 'positive' },
-  { id: 'review', title: 'Review', day: 1, from: '12:50', to: '15:00', variant: 'outline' },
-  { id: 'design', title: 'Design sync', day: 1, from: '13:30', to: '14:30', color: 'secondary' },
-  { id: 'sam', title: '1:1 Sam', day: 2, from: '10:20', to: '11:40', variant: 'outline' },
-  { id: 'pricing', title: 'Ship pricing', day: 3, from: '10:30', to: '13:30', variant: 'solid' },
-  { id: 'flight', title: 'Flight to Berlin', day: 4, from: '14:00', to: '17:00', variant: 'striped', color: 'neutral', disabled: true },
-]).concat([
-  // Runs past midnight: only its first part shows, locked (see the 12h, full day preset)
+const resources: IEventCalendarResource[] = [
+  { id: 'ana', label: 'Ana' },
+  { id: 'ben', label: 'Ben', color: 'secondary' },
+  { id: 'room-a', label: 'Room A', color: 'positive' },
+]
+
+const calendarEvents = ref<IEventCalendarEvent[]>([
+  ...week([
+    { id: 'standup', title: 'Standup', day: 0, from: '09:00', to: '09:30', variant: 'outline', resourceId: 'ana' },
+    { id: 'focus', title: 'Focus time', day: 0, from: '09:30', to: '11:30', variant: 'solid', resourceId: 'ana' },
+    { id: 'planning', title: 'Planning', day: 0, from: '13:10', to: '14:40', variant: 'outline', resourceId: 'room-a' },
+    { id: 'lunch', title: 'Lunch', day: 1, from: '11:50', to: '12:50', color: 'positive' },
+    { id: 'review', title: 'Review', day: 1, from: '12:50', to: '15:00', variant: 'outline' },
+    { id: 'design', title: 'Design sync', day: 1, from: '13:30', to: '14:30', color: 'secondary' },
+    { id: 'sam', title: '1:1 Sam', day: 2, from: '10:20', to: '11:40', variant: 'outline' },
+    { id: 'pricing', title: 'Ship pricing', day: 3, from: '10:30', to: '13:30', variant: 'solid' },
+    { id: 'flight', title: 'Flight to Berlin', day: 4, from: '14:00', to: '17:00', variant: 'striped', color: 'neutral', disabled: true },
+  ]),
+  { id: 'interview', title: 'Interview', start: '2026-03-09T10:00', end: '2026-03-09T12:00', resourceId: 'ben' },
+  // Whole days, and an event past midnight: both show as bars in the all-day lane and the month
+  { id: 'offsite', title: 'Team offsite', allDay: true, start: '2026-03-11', end: '2026-03-13', color: 'info' },
+  { id: 'vacation', title: 'Vacation', allDay: true, start: '2026-03-13', end: '2026-03-18', variant: 'striped', color: 'neutral' },
   { id: 'deploy', title: 'Night deploy', start: '2026-03-12T23:00', end: '2026-03-13T01:00', color: 'warning' },
-]))
+])
 
 const calendarDate = ref<Datetime>(WEEK)
 const lastChange = ref('none')
 
 function describe(event: IEventCalendarEvent) {
+  if (event.allDay) {
+    return `${event.title} ${toPlainDate(event.start)!.toString()}..${toPlainDate(event.end)!.toString()} all-day`
+  }
+
   const start = toZonedDateTime(event.start, { timeZone: TIME_ZONE })!
   const end = toZonedDateTime(event.end, { timeZone: TIME_ZONE })!
   const time = (date: Temporal.ZonedDateTime) => date.toPlainTime().toString({ smallestUnit: 'minute' })
+  const endDay = end.toPlainDate().equals(start.toPlainDate()) ? '' : `${end.toPlainDate().toString()} `
+  const resource = event.resourceId ? ` @${event.resourceId}` : ''
 
-  return `${event.title} ${start.toPlainDate().toString()} ${time(start)}-${time(end)}`
+  return `${event.title} ${start.toPlainDate().toString()} ${time(start)}-${endDay}${time(end)}${resource}`
 }
 
 function handleChange(change: IEventCalendarChange) {
@@ -154,12 +183,25 @@ function handleDateUpdate(value: Datetime) {
   logEvent('update:date', isTemporalDate(value) ? value.toString() : String(value))
 }
 
+function handleViewUpdate(value: EventCalendarView) {
+  setProp('view', value)
+  logEvent('update:view', value)
+}
+
 let created = 0
 
 function createEvent(range: IEventCalendarRange): IEventCalendarEvent {
   created += 1
 
-  return { id: range.id, title: `New event ${created}`, start: range.start, end: range.end, color: 'info' }
+  const event: IEventCalendarEvent = range.allDay
+    ? { id: range.id, title: `New event ${created}`, allDay: true, start: range.start.toPlainDate(), end: range.end.toPlainDate() }
+    : { id: range.id, title: `New event ${created}`, start: range.start, end: range.end, color: 'info' }
+
+  if (!isNil(range.resourceId)) {
+    event.resourceId = range.resourceId
+  }
+
+  return event
 }
 
 function hoursLabel(minutes: number) {
@@ -207,8 +249,11 @@ const bookings = ref<IEventCalendarEvent[]>(week([
         v-model="calendarEvents"
         data-testid="demo-event-calendar"
         :date="calendarDate"
+        :view="state.view"
+        :resources
         :time-zone="TIME_ZONE"
         :days="Number(state.days)"
+        :timeline-days="Number(state.timelineDays)"
         :excluded-days="state.weekends ? [] : [0, 6]"
         :start-hour="Number(state.startHour)"
         :end-hour="Number(state.endHour)"
@@ -221,6 +266,7 @@ const bookings = ref<IEventCalendarEvent[]>(week([
         :create-event="createEvent"
         no-now-indicator
         @update:date="handleDateUpdate"
+        @update:view="handleViewUpdate"
         @change="handleChange"
         @event-click="handleEventClick"
       >
@@ -305,6 +351,8 @@ const bookings = ref<IEventCalendarEvent[]>(week([
           data-testid="bookings-calendar"
           :date="WEEK"
           :time-zone="TIME_ZONE"
+          view="days"
+          :views="[]"
           :days="3"
           :start-hour="9"
           :end-hour="17"
