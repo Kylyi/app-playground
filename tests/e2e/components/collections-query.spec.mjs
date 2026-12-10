@@ -127,6 +127,37 @@ test.describe('Collections & Query Components (Batch 2)', () => {
       }
     })
 
+    test('a pressed option closes the single menu at once, without waiting for the rows\' colour transitions', async ({ page }) => {
+      await gotoHydrated(page, '/components/selector')
+
+      const control = page.getByTestId('demo-selector').locator('[data-slot="control"]').first()
+      const menu = page.locator('[data-cy="drop-down-list"]').first()
+
+      await control.click()
+      await expect(menu).toBeVisible()
+
+      const option = menu.locator('[data-cy="item-selectable"]').filter({ hasText: 'Pinia' })
+      await option.hover()
+
+      // From the press to the popup leaving the DOM (the rows' transitions held it ~170ms before)
+      await page.evaluate(() => {
+        window.__selectorClose = new Promise(resolve => {
+          document.addEventListener('pointerdown', () => {
+            const start = performance.now()
+            const check = () => document.querySelector('[data-cy="drop-down-list"]')
+              ? requestAnimationFrame(check)
+              : resolve(performance.now() - start)
+
+            requestAnimationFrame(check)
+          }, { capture: true, once: true })
+        })
+      })
+
+      await option.click()
+      await expect(page.getByTestId('model-value')).toContainText('"pinia"')
+      expect(await page.evaluate(() => window.__selectorClose)).toBeLessThan(100)
+    })
+
     test('handles maxChipsRows without 2-row clipping, useScroller, async loadData paging, creatable options, and grouped options', async ({ page }) => {
       const tracker = trackErrors(page)
 
