@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { isNil } from 'lodash-es'
 import type { PlaygroundComponentMeta } from '~/types/playground.type'
 import {
   getPlaygroundComponentByPath,
