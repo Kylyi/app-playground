@@ -181,9 +181,9 @@ export const INPUTS_COMPONENTS: PlaygroundComponentMeta[] = [
     category: 'inputs',
     categoryLabel: 'Inputs & Forms',
     path: '/components/range-input',
-    description: 'Lightweight numeric slider wrapping native range input with fallthrough bounds, step, and disabled attributes.',
+    description: 'Slider for a number or an interval: styled track and thumbs, value bubble, marks, vertical axis, formatting and a commit event.',
     icon: 'i-lucide:sliders-horizontal',
-    keywords: ['range', 'slider', 'number', 'bounds', 'input'],
+    keywords: ['range', 'slider', 'interval', 'number', 'bounds', 'marks', 'input'],
     related: ['number-input', 'color-picker'],
   },
   {

@@ -634,41 +634,112 @@ test.describe('Core Inputs & Form Components', () => {
     }
   })
 
-  test('RangeInput: keyboard updates, presets, disabled state, and RGBA mixer section', async ({ page }) => {
+  test('RangeInput: keyboard, commit, presets, interval, vertical, disabled, and RGBA mixer section', async ({ page }) => {
     const guards = attachRuntimeGuards(page)
 
     try {
       await gotoHydrated(page, '/components/range-input')
 
+      const stage = page.locator('.input-stage')
       const slider = page.getByTestId('demo-range-input')
       const readout = page.getByTestId('model-value')
+      const committed = page.getByTestId('committed-value')
+
+      // `id`, the test id and the label reach the thumb's range input
+      await expect(slider).toHaveRole('slider')
+      await expect(slider).toHaveAttribute('id', 'demo-range-input')
+      await expect(stage.getByRole('slider', { name: 'Opacity' })).toHaveCount(1)
+      await expect(stage.locator('[data-slot="range-input"]')).toHaveAttribute('data-orientation', 'horizontal')
+      await expect(stage.locator('[data-slot="value"]')).toHaveText('40')
 
       await expect(readout).toContainText('40')
       await slider.focus()
       await page.keyboard.press('ArrowRight')
       await expect(readout).toContainText('41')
+      await expect(committed).toContainText('41')
       await page.keyboard.press('ArrowLeft')
       await expect(readout).toContainText('40')
+      await page.keyboard.press('End')
+      await expect(readout).toContainText('100')
+      await page.keyboard.press('Home')
+      await expect(readout).toContainText('0')
 
-      // Signed preset (-50..50 step 5)
+      // A press on the track moves the thumb there and commits it
+      const track = stage.locator('[data-slot="track"]')
+      const box = await track.boundingBox()
+      await page.mouse.click(box.x + box.width * 0.75, box.y + box.height / 2)
+      await expect(readout).toContainText('75')
+      await expect(committed).toContainText('75')
+
+      // Signed preset (-50..50 step 5): the range input carries the bounds and steps by 5
       await page.getByTestId('preset-signed').click()
       await expect(slider).toHaveAttribute('min', '-50')
       await expect(slider).toHaveAttribute('max', '50')
       await expect(slider).toHaveAttribute('step', '5')
+      await expect(readout).toContainText('-10')
+      await slider.press('ArrowRight')
+      await expect(readout).toContainText('-5')
+
+      // Steps of 10 with marks: one tick per step
+      await page.getByTestId('preset-coarse').click()
+      await expect(stage.locator('[data-slot="mark"]')).toHaveCount(11)
+
+      // Fractions read as percent in the header and for screen readers
+      await page.getByTestId('preset-fine').click()
+      const mix = stage.getByRole('slider', { name: 'Mix' })
+      await mix.press('ArrowLeft')
+      await expect(readout).toContainText('0.39')
+      await expect(mix).toHaveAttribute('aria-valuetext', '39%')
+      await expect(stage.locator('[data-slot="value"]')).toHaveText('39%')
+
+      // Interval: a thumb per value, each named, and they never pass each other
+      await page.getByTestId('preset-interval').click()
+      await expect(readout).toContainText('[200,700]')
+      await expect(stage.getByRole('group', { name: 'Price' })).toHaveCount(1)
+      await stage.getByRole('slider', { name: 'Minimum' }).press('End')
+      await expect(readout).toContainText('[700,700]')
+      await stage.getByRole('slider', { name: 'Maximum' }).press('ArrowRight')
+      await expect(readout).toContainText('[700,710]')
+      await expect(stage.locator('[data-slot="value"]')).toHaveText('700 – 710')
+
+      // Vertical: ArrowUp increases, the root says its orientation
+      await page.getByTestId('preset-vertical').click()
+      const bass = stage.getByRole('slider', { name: 'Bass' })
+      await expect(bass).toHaveAttribute('aria-orientation', 'vertical')
+      await expect(stage.locator('[data-slot="range-input"]')).toHaveAttribute('data-orientation', 'vertical')
+      await bass.press('ArrowUp')
+      await expect(readout).toContainText('41')
+
+      // Read-only: focusable, but keys don't move it
+      // (the value carries over from the vertical preset: same bounds)
+      await page.getByTestId('preset-readonly').click()
+      await slider.press('ArrowRight')
+      await expect(readout).toContainText('41')
+      await expect(stage.locator('[data-slot="value"]')).toHaveText('41')
+      await expect(slider).toHaveAttribute('aria-readonly', 'true')
 
       // Disabled preset
       await page.getByTestId('preset-disabled').click()
       await expect(slider).toBeDisabled()
+      await expect(stage.locator('[data-slot="range-input"]')).toHaveAttribute('data-disabled', '')
 
       // RGBA mixer section
       const mixer = page.locator('#rgba-mixer')
       await mixer.scrollIntoViewIfNeeded()
-      const redSlider = mixer.locator('#range-r')
+      const redSlider = mixer.getByRole('slider', { name: 'Red' })
+      await expect(redSlider).toHaveAttribute('id', 'range-r')
       await redSlider.focus()
       await page.keyboard.press('ArrowRight')
       await expect(mixer).toContainText('rgba(60, 130, 246, 0.85)')
       await mixer.getByRole('button', { name: 'Reset color' }).click()
       await expect(mixer).toContainText('rgba(59, 130, 246, 0.85)')
+
+      // Price filter keeps five steps between its thumbs
+      const priceFilter = page.locator('#price-filter')
+      await priceFilter.scrollIntoViewIfNeeded()
+      await priceFilter.getByRole('slider', { name: 'Minimum price' }).press('End')
+      await expect(priceFilter.locator('[data-slot="value"]')).toHaveText('$700 – $750')
+      await expect(priceFilter.locator('[data-slot="mark-label"]')).toHaveText(['$0', '$250', '$500', '$750', '$1k'])
 
       guards.assertClean()
     } finally {
