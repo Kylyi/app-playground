@@ -1,3 +1,0 @@
-<template>
-  <ReleaseMovementHandles />
-</template>

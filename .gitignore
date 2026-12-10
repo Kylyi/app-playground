@@ -28,6 +28,7 @@ errors
 # Browser test artifacts
 playwright-report/
 test-results/
+.eval/
 
 # Local env files
 .env

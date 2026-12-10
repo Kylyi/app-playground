@@ -1,3 +1,0 @@
-<template>
-  <VaporTableEdit responsive />
-</template>

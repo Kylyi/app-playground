@@ -1,3 +1,0 @@
-<template>
-  <ReleaseDateTimeInputs />
-</template>
