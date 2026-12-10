@@ -398,6 +398,33 @@ test.describe('EventCalendar', () => {
     expect(problems).toEqual([])
   })
 
+  test('a drag past the calendar\'s edge never makes it overflow sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 1000 })
+
+    for (const [query, id] of [['view=day', 'planning'], ['view=timeline', 'planning']]) {
+      await gotoHydrated(page, `${PATH}?${query}`)
+
+      const calendar = demo(page)
+      const body = calendar.locator('[data-slot="body"]')
+      const overflow = () => body.evaluate(el => el.scrollWidth - el.clientWidth)
+      const before = await overflow()
+      const box = await event(calendar, id).boundingBox()
+      let worst = 0
+
+      await page.mouse.move(box.x + 30, box.y + 12)
+      await page.mouse.down()
+
+      for (const dx of [300, 900, 1400]) {
+        await page.mouse.move(box.x + 30 + dx, box.y + 12, { steps: 6 })
+        worst = Math.max(worst, await overflow())
+      }
+
+      await page.keyboard.press('Escape')
+      await page.mouse.up()
+      expect(worst, query).toBe(before)
+    }
+  })
+
   test('read-only locks every event against the pointer and the keyboard', async ({ page }) => {
     await gotoHydrated(page, `${PATH}?preset=readonly`)
 
