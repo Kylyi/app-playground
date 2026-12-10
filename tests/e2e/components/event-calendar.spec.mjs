@@ -130,8 +130,16 @@ test.describe('EventCalendar', () => {
     await page.mouse.move(box.x + box.width / 2, box.y + 8)
     await page.mouse.down()
     await page.mouse.move(box.x + box.width / 2, box.y + 8 + HOUR / 2, { steps: 5 })
-    await page.mouse.move(box.x + box.width / 2, box.y + 8 + HOUR, { steps: 5 })
+    await page.mouse.move(box.x + box.width / 2, box.y + 8 + HOUR - 5, { steps: 5 })
+
+    // While dragged it follows the pointer pixel by pixel, and a ghost shows the snapped place it lands on
+    await expect.poll(async () => Math.round((await lunch.boundingBox()).y - box.y)).toBe(HOUR - 5)
+    await expect(calendar.locator('[data-span-id="lunch"] [data-slot="ghost"]')).toBeVisible()
+    await expect(lunch).toContainText('12:45–13:45')
+
+    await page.mouse.move(box.x + box.width / 2, box.y + 8 + HOUR, { steps: 2 })
     await page.mouse.up()
+    await expect(calendar.locator('[data-span-id="lunch"] [data-slot="ghost"]')).toBeHidden()
     await expect(await lastChange(page)).toHaveText('last change: move (drag): Lunch 2026-03-10 12:45-13:45')
 
     // A drag is not a click
