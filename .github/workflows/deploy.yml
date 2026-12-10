@@ -1,0 +1,56 @@
+name: Build & Deploy Playground
+
+on:
+  push:
+    branches: ['3.0']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    # Built natively on ARM because coolify-dev is linux/arm64.
+    runs-on: blacksmith-4vcpu-ubuntu-2404-arm
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Blacksmith keeps Docker layers on a sticky disk, so no cache-from/cache-to is needed.
+      - uses: useblacksmith/setup-docker-builder@v2.4.0
+        with:
+          cache-key: Dockerfile
+
+      - uses: useblacksmith/build-push-action@v2.3.0
+        with:
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ghcr.io/kylyi/app-playground:latest
+            ghcr.io/kylyi/app-playground:${{ github.sha }}
+
+  deploy-coolify:
+    needs: image
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    steps:
+      # COOLIFY_DEPLOY_URL: https://coolify-dev.gentl.tech/api/v1/deploy?uuid=<app-uuid>
+      - name: Trigger Coolify deploy
+        run: |
+          curl --fail-with-body -sS -X POST -H "Authorization: Bearer $COOLIFY_TOKEN" "$COOLIFY_DEPLOY_URL"
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_DEPLOY_URL: ${{ secrets.COOLIFY_DEPLOY_URL }}
