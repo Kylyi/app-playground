@@ -397,11 +397,16 @@ test.describe('Table Component E2E', () => {
     await section.getByText('Card view', { exact: true }).click()
     await expect(table.locator('.tr[data-view="row"]').first()).toBeVisible()
 
-    // Manual loading overlay toggle
+    // Loading after the first load: a slim bar on top, no overlay, the rows stay visible
+    const progress = table.locator('[data-slot="progress"]')
+    await expect(progress).toHaveAttribute('data-state', 'idle')
     await section.getByText('Loading state', { exact: true }).click()
-    await expect(table.locator('.table-loading')).toBeVisible()
+    await expect(progress).toHaveAttribute('data-state', 'loading')
+    await expect(progress).toBeVisible()
+    await expect(table.locator('.table-loading')).toHaveCount(0)
+    await expect(table.locator('.tr[data-view="row"]').first()).toBeVisible()
     await section.getByText('Loading state', { exact: true }).click()
-    await expect(table.locator('.table-loading')).toBeHidden()
+    await expect(progress).toHaveAttribute('data-state', 'idle')
 
     // Empty state & restore
     await section.getByRole('button', { name: 'Empty state' }).click()

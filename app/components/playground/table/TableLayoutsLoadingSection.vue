@@ -263,7 +263,6 @@ function getHealthColor(health: string) {
         :storage-key="null"
         bordered
       >
-        <TableLoading v-if="manualLoading" />
         <template #health="{ value }">
           <Badge
             :label="String(value)"
