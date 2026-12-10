@@ -75,6 +75,17 @@ test.describe('Gentl UI Layout & Navigation Components', () => {
       await expect(demoTabs.getByRole('tablist')).toHaveCount(0)
       await page.getByTestId('preset-default').click()
       await expect(demoTabs.getByRole('tablist')).toBeVisible()
+      await expect(demoTabs).toHaveAttribute('data-variant', 'underline')
+
+      // Variants keep the same tablist semantics
+      for (const variant of ['segmented', 'pills']) {
+        await page.getByTestId(`preset-${variant}`).click()
+        await expect(demoTabs).toHaveAttribute('data-variant', variant)
+        await demoTabs.getByRole('tab', { name: 'Members' }).click()
+        await expect(demoTabs.getByRole('tab', { name: 'Members' })).toHaveAttribute('aria-selected', 'true')
+        await expect(demoTabs.getByRole('tab', { name: 'Members' })).toHaveAttribute('data-state', 'active')
+      }
+      await page.getByTestId('preset-default').click()
 
       // Dynamic & disabled tabs section
       const dynamicSection = page.locator('#dynamic-tabs')

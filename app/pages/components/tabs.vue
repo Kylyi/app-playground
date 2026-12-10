@@ -3,6 +3,8 @@ import type { PlaygroundControl, PlaygroundPreset } from '~/types/playground.typ
 import { PLAYGROUND_COMPONENTS } from '~/constants/playground-registry.constant'
 
 type TabsState = {
+  variant: 'underline' | 'segmented' | 'pills'
+  size: 'sm' | 'md'
   noNav: boolean
 }
 
@@ -13,15 +15,36 @@ useHead({ title: meta.name })
 const activeTab = ref<string>('overview')
 
 const defaults: TabsState = {
+  variant: 'underline',
+  size: 'md',
   noNav: false,
 }
 
 const presets: PlaygroundPreset<TabsState>[] = [
-  { id: 'default', label: 'Default', props: { noNav: false } },
+  { id: 'default', label: 'Underline', props: { variant: 'underline', size: 'md', noNav: false } },
+  { id: 'segmented', label: 'Segmented', props: { variant: 'segmented', size: 'sm', noNav: false } },
+  { id: 'pills', label: 'Pills', props: { variant: 'pills', size: 'md', noNav: false } },
   { id: 'no-nav', label: 'Hidden nav', props: { noNav: true } },
 ]
 
 const controls: PlaygroundControl<TabsState>[] = [
+  {
+    key: 'variant',
+    type: 'select',
+    options: [
+      { label: 'underline', value: 'underline' },
+      { label: 'segmented', value: 'segmented' },
+      { label: 'pills', value: 'pills' },
+    ],
+  },
+  {
+    key: 'size',
+    type: 'select',
+    options: [
+      { label: 'md', value: 'md' },
+      { label: 'sm', value: 'sm' },
+    ],
+  },
   { key: 'noNav', type: 'boolean' },
 ]
 
@@ -187,6 +210,8 @@ function handleUpdate(val: string | number | undefined) {
       <Tabs
         data-testid="demo-tabs"
         :model-value="activeTab"
+        :variant="state.variant"
+        :size="state.size"
         :no-nav="state.noNav"
         @update:model-value="handleUpdate"
       >
@@ -252,7 +277,11 @@ function handleUpdate(val: string | number | undefined) {
             </span>
           </div>
 
-          <Tabs v-model="dynamicActive">
+          <Tabs
+            v-model="dynamicActive"
+            :variant="state.variant"
+            :size="state.size"
+          >
             <template #navigation="{ ui, tabs }">
               <TabsNavigation
                 v-model="dynamicActive"
@@ -343,7 +372,11 @@ function handleUpdate(val: string | number | undefined) {
           </div>
 
           <div class="overflow-frame">
-            <Tabs v-model="overflowActive">
+            <Tabs
+              v-model="overflowActive"
+              :variant="state.variant"
+              :size="state.size"
+            >
               <Tab
                 v-for="item in overflowTabs"
                 :key="item.name"
@@ -396,11 +429,8 @@ function handleUpdate(val: string | number | undefined) {
 }
 
 .tab-panel {
-  border-radius: 0.5rem;
-  border: 1px solid var(--color-line-soft);
-  background-color: var(--color-surface);
-  padding: 1rem;
   font-size: 0.875rem;
+  line-height: 1.5;
   color: var(--color-muted);
 }
 
