@@ -33,7 +33,6 @@
     "fuse.js": "7.5.0",
     "imask": "7.6.1",
     "klona": "2.0.6",
-    "nitropack": "2.14.0",
     "nuxt": "4.7.0",
     "pathe": "2.0.3",
     "perfect-scrollbar": "1.5.6",
@@ -41,6 +40,7 @@
     "tailwind-merge": "3.7.1",
     "tailwind-variants": "4.0.2",
     "temporal-polyfill": "1.0.9",
+    "tinyglobby": "0.2.17",
     "vue": "3.6.0-rc.17",
     "write-excel-file": "4.1.1",
     "zod": "4.6.7"
@@ -73,7 +73,6 @@
     "typescript": "npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2",
     "utility-types": "3.11.0",
     "vitest": "5.1.2",
-    "vue-component-type-helpers": "3.3.14",
     "vue-eslint-parser": "10.4.2",
     "vue-tsc": "3.3.11"
   },
