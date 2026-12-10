@@ -12,10 +12,6 @@ export default defineNuxtConfig({
     ? ['./packages/UI', './packages/Utilities']
     : ['github:gentlsro/UI#0dafd5d8abe58e1c3880d563d14806839e51a3c7'],
 
-  modules: [
-    '@nuxt/image',
-  ],
-
   ssr: true,
 
   components: {
@@ -62,7 +58,6 @@ export default defineNuxtConfig({
       // Nuxt autoimports and lazy components expose these after the initial scan.
       // Pre-bundle the observed imports so cold navigation keeps one client graph.
       include: [
-        '@comark/vue',
         '@floating-ui/dom',
         '@floating-ui/vue',
         '@iconify/utils/lib/css/icon',
@@ -73,23 +68,9 @@ export default defineNuxtConfig({
         'arktype',
         'axios',
         'change-case',
-        'dayjs/esm',
-        'dayjs/esm/locale/cs',
-        'dayjs/esm/locale/en-gb',
-        'dayjs/esm/plugin/customParseFormat',
-        'dayjs/esm/plugin/dayOfYear',
-        'dayjs/esm/plugin/duration',
-        'dayjs/esm/plugin/isBetween',
-        'dayjs/esm/plugin/isSameOrAfter',
-        'dayjs/esm/plugin/isSameOrBefore',
-        'dayjs/esm/plugin/isoWeek',
-        'dayjs/esm/plugin/quarterOfYear',
-        'dayjs/esm/plugin/timezone',
-        'dayjs/esm/plugin/utc',
         'error-stack-parser-es',
         'errx',
         'fuse.js',
-        'image-meta',
         'nostics',
         'nostics/formatters/ansi',
         'nostics/reporters/dev',
