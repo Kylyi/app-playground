@@ -719,7 +719,8 @@ test.describe('Date, Time & Calendar Components', () => {
 
         // Shortcuts preset
         await gotoHydrated(page, '/components/date-picker?preset=shortcuts')
-        await dp.getByRole('button', { name: 'Jun 30' }).click()
+        // (the shortcuts sit in the bottom panel, before `Today`)
+        await dp.locator('[data-slot="controls"] [data-slot="shortcuts"]').getByRole('button', { name: 'Jun 30' }).click()
         await expect(readout).toContainText('2026-06-30')
 
         // noControls preset hides Today button

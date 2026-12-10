@@ -238,7 +238,7 @@ function applyPlannerPreset(dates: string[]) {
                 v-for="item in shortcutDates"
                 :key="item.value"
                 :label="item.label"
-                size="xs"
+                size="sm"
                 outlined
                 no-uppercase
                 @click="pickShortcut(item.value)"
@@ -288,21 +288,21 @@ function applyPlannerPreset(dates: string[]) {
                 <div class="shortcuts-bar">
                   <Btn
                     label="Release days"
-                    size="xs"
+                    size="sm"
                     outlined
                     no-uppercase
                     @click="applyPlannerPreset(['2026-06-15', '2026-06-19'])"
                   />
                   <Btn
                     label="All event days"
-                    size="xs"
+                    size="sm"
                     outlined
                     no-uppercase
                     @click="applyPlannerPreset(['2026-06-08', '2026-06-12', '2026-06-15', '2026-06-19', '2026-06-24'])"
                   />
                   <Btn
                     label="Clear"
-                    size="xs"
+                    size="sm"
                     outlined
                     no-uppercase
                     @click="applyPlannerPreset([])"
@@ -373,8 +373,7 @@ function applyPlannerPreset(dates: string[]) {
 .shortcuts-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem;
-  padding: 0.5rem 0.5rem 0;
+  gap: 0.25rem;
 }
 
 .planner-layout {
