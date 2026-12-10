@@ -651,6 +651,9 @@ test.describe('Core Inputs & Form Components', () => {
       await expect(stage.getByRole('slider', { name: 'Opacity' })).toHaveCount(1)
       await expect(stage.locator('[data-slot="range-input"]')).toHaveAttribute('data-orientation', 'horizontal')
       await expect(stage.locator('[data-slot="value"]')).toHaveText('40')
+      // The built-in label focuses the thumb on click
+      await stage.locator('label[data-slot="label"]').click()
+      await expect(slider).toBeFocused()
 
       await expect(readout).toContainText('40')
       await slider.focus()
