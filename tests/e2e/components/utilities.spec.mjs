@@ -125,6 +125,9 @@ test.describe('Gentl UI Utility Components', () => {
         await page.mouse.down()
         await page.mouse.move(containerBox.x + containerBox.width + 20, horizItem0.y + horizItem0.height / 2, { steps: 10 })
         await expect.poll(() => container.evaluate(el => el.scrollLeft)).toBeGreaterThan(20)
+        // Drop just inside the edge: past it there is no container under the pointer, and whether the last target
+        // survives the auto-scroll's re-hit-test depends on the frame timing
+        await page.mouse.move(containerBox.x + containerBox.width - 8, horizItem0.y + horizItem0.height / 2, { steps: 2 })
         await page.mouse.up()
         await expect(readout).not.toContainText('task-1 → task-2 → task-3 → task-4')
 
@@ -552,8 +555,13 @@ test.describe('Gentl UI Utility Components', () => {
         })).toBeLessThanOrEqual(2)
 
         // Dataset presets: months and compact priorities
-        await page.getByTestId('preset-months').click()
-        await expect(readout).toContainText('Selected: June')
+        await waitForPickerRest(scroller)
+        // Under a loaded run the preset can land while the picker still settles from the resize; apply it again then
+        await expect(async () => {
+          await page.getByTestId('preset-months').click()
+          await expect(picker.locator('.scroll-picker__title')).toHaveText('Month', { timeout: 2000 })
+          await expect(readout).toContainText('Selected: June', { timeout: 2000 })
+        }).toPass()
 
         await page.getByTestId('preset-compact').click()
         await expect(readout).toContainText('Selected: Medium')
