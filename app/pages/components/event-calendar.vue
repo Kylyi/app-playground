@@ -124,6 +124,9 @@ const calendarEvents = ref<IEventCalendarEvent[]>(week([
   { id: 'sam', title: '1:1 Sam', day: 2, from: '10:20', to: '11:40', variant: 'outline' },
   { id: 'pricing', title: 'Ship pricing', day: 3, from: '10:30', to: '13:30', variant: 'solid' },
   { id: 'flight', title: 'Flight to Berlin', day: 4, from: '14:00', to: '17:00', variant: 'striped', color: 'neutral', disabled: true },
+]).concat([
+  // Runs past midnight: only its first part shows, locked (see the 12h, full day preset)
+  { id: 'deploy', title: 'Night deploy', start: '2026-03-12T23:00', end: '2026-03-13T01:00', color: 'warning' },
 ]))
 
 const calendarDate = ref<Datetime>(WEEK)
