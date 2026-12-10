@@ -34,7 +34,7 @@ export default defineVitestConfig({
     server: {
       deps: { inline: [/\/(?:vue|vue-demi|pinia|@vue|@vueuse)\//] },
     },
-    exclude: [...configDefaults.exclude, '.cache/**', 'tests/e2e/**', 'tests/native-e2e/**', 'tests/visual/**', 'tooling/**'],
+    exclude: [...configDefaults.exclude, '.cache/**', 'tests/e2e/**', 'tooling/**'],
     environment: 'nuxt',
     environmentOptions: {
       nuxt: {

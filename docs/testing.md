@@ -193,15 +193,17 @@ tooling is required.
 | ----------------------------------------------------- | --------------------------------------------------------------- |
 | `bun run test:e2e`                                    | Starts a Nuxt dev server, runs browser tests, stops it          |
 | `bun run test:e2e:prod`                               | Builds Nuxt, starts production SSR, runs the same tests         |
-| `bun run test:e2e:native`                             | Builds and tests the standalone Vapor consumer in all three engines |
-| `bun run test:e2e:visual`                             | Production captures across three engines, desktop/mobile and light/dark |
 | `bun run typecheck`                                  | Checks the playground and its imported library source          |
-| `bun run typecheck:native`                           | Checks the standalone consumer and library production source   |
 | `E2E_BASE_URL=http://127.0.0.1:3011 bun run test:e2e` | Tests an already running server; caller owns its lifecycle      |
 | `bun run test:e2e:report`                             | Opens the last HTML report                                      |
 | `bun run test:tooling`                                | Tests the local ESLint rule, including generated import aliases |
 | `bun run test:run`                                    | Runs existing Vitest tests once                                 |
 | `bun run lint`                                        | Reports repository lint findings without changing files         |
+
+The standalone native consumer (`tooling/native-consumer`, `tests/native-e2e`) and the visual capture suite
+(`tests/visual`) were retired on 2026-12-10: they ran against the `vapor-*` harness pages and
+`app/components/testing` that the 3.0 playground rebuild removed. The sections below that cite them are history;
+`tests/e2e/components` covers the components against the playground pages.
 
 Nuxt allows one dev process per checkout. If one is already running, pass its URL
 using `E2E_BASE_URL` or stop it before using the managed dev command. Run managed
