@@ -452,4 +452,32 @@ test.describe('EventCalendar', () => {
     await page.keyboard.press('Shift+ArrowUp')
     await expect(interview).toHaveAttribute('aria-label', 'Interview, Monday, March 9, 09:00–09:30')
   })
+
+  test('bookings without overlaps drop a dragged event in the free place nearest the pointer', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1100 })
+    await gotoHydrated(page)
+
+    const bookings = page.getByTestId('bookings-calendar')
+    const retro = event(bookings, 'b-retro')
+
+    await retro.scrollIntoViewIfNeeded()
+
+    // Tuesday shows 9:00-17:00; the interview takes 9:00-10:00
+    const tuesday = await bookings.locator('[data-day="2026-03-10"]').boundingBox()
+    const hour = tuesday.height / 8
+    const box = await retro.boundingBox()
+
+    // Over the interview, Retro (90 minutes) already shows the free place below it, not the last one it passed
+    // (grabbed below its top edge, which would resize it)
+    await page.mouse.move(box.x + 20, box.y + 16)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 40, box.y + 16, { steps: 4 })
+    await page.mouse.move(tuesday.x + 20, tuesday.y + hour * 0.25 + 16, { steps: 10 })
+    await expect(retro).toHaveAttribute('aria-label', 'Retro, Tuesday, March 10, 10:00–11:30')
+    await expect(bookings.locator('[data-span-id="b-retro"] [data-slot="ghost"]')).toBeVisible()
+
+    await page.mouse.up()
+    await expect(retro).toHaveAttribute('aria-label', 'Retro, Tuesday, March 10, 10:00–11:30')
+    await expect(bookings.locator('[data-day="2026-03-10"] [data-event-id="b-retro"]')).toHaveCount(1)
+  })
 })
