@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { tabKey } from '../keyboard.mjs'
 
 test.use({
   trace: 'off',
@@ -52,7 +53,7 @@ test.describe('Gentl UI Actions, Feedback & Display Components', () => {
   // 1. Btn (+ BtnConfirmation & CopyBtn)
   // =========================================================================
   test.describe('Btn', () => {
-    test('handles click, keyboard Enter/Space, focus visibility, loading guard, and disabled state', async ({ page }) => {
+    test('handles click, keyboard Enter/Space, focus visibility, loading guard, and disabled state', async ({ page, browserName }) => {
       const guard = attachRuntimeGuards(page)
 
       try {
@@ -80,7 +81,7 @@ test.describe('Gentl UI Actions, Feedback & Display Components', () => {
 
         // Focus-visible indicator on keyboard Tab
         await gotoHydrated(page, '/components/btn?isolated=true')
-        await page.keyboard.press('Tab')
+        await page.keyboard.press(tabKey(browserName))
         const focusInfo = await page.getByTestId('demo-btn').evaluate(el => {
           const cs = getComputedStyle(el)
 

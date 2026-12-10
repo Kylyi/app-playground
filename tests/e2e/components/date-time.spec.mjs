@@ -185,7 +185,7 @@ test.describe('Date, Time & Calendar Components', () => {
 
         // 2. Manual typed date entry & clearing
         await input.click()
-        await page.keyboard.press('Control+a')
+        await page.keyboard.press('ControlOrMeta+a')
         await page.keyboard.type('07252026')
         await expect(readout).toContainText('2026-07-25')
 
@@ -430,7 +430,7 @@ test.describe('Date, Time & Calendar Components', () => {
 
         // Manual typing with immediate 'a' and 'p' period switching (regression test)
         await input.click()
-        await page.keyboard.press('Control+a')
+        await page.keyboard.press('ControlOrMeta+a')
         await page.keyboard.type('1045a')
         await expect(readout).toContainText('"10:45"')
 
@@ -570,7 +570,7 @@ test.describe('Date, Time & Calendar Components', () => {
 
         // Manual typed datetime entry
         await input.click()
-        await page.keyboard.press('Control+a')
+        await page.keyboard.press('ControlOrMeta+a')
         await page.keyboard.type('081520260930a')
         await expect(readout).toContainText('2026-08-15T09:30')
 

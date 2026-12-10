@@ -597,6 +597,12 @@ test.describe('Core Inputs & Form Components', () => {
       const roReadout = page.getByTestId('model-value')
       await expect(roWrapper.locator('[data-slot="chips"] button')).toHaveCount(0)
       await roInput.focus()
+      // WebKit goes back in history on a Backspace that edits nothing: stop only that default, after the page's handlers
+      await page.evaluate(() => window.addEventListener('keydown', event => {
+        if (event.key === 'Backspace') {
+          event.preventDefault()
+        }
+      }, { once: true }))
       await roInput.press('Backspace')
       await expect(roReadout).toContainText('["vue","nuxt","vapor"]')
 

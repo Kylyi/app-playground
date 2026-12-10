@@ -697,6 +697,9 @@ test.describe('Collections & Query Components (Batch 2)', () => {
         const rootControls = demoQb.locator('[data-slot="group"]').first().locator('[data-slot="controls"]').first()
         await rootControls.locator('button').nth(0).click()
         await expect(demoQb.locator('[data-slot="item"]')).toHaveCount(4)
+        // The new condition focuses its field, whose menu can open over the group controls: close it first
+        await page.keyboard.press('Escape')
+        await expect(page.locator('[data-cy="drop-down-list"]:visible')).toHaveCount(0)
 
         await rootControls.locator('button').nth(1).click()
         await expect(demoQb.locator('[data-slot="group"]')).toHaveCount(3)

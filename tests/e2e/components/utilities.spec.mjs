@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test'
 
+/** Waits until the scroll picker's list has stopped scrolling (a smooth scroll or a settle can still be running) */
+async function waitForPickerRest(scroller) {
+  let last
+  await expect.poll(async () => {
+    const top = await scroller.evaluate(el => new Promise(resolve => setTimeout(() => resolve(el.scrollTop), 150)))
+    const rested = top === last
+    last = top
+
+    return rested
+  }).toBe(true)
+}
+
 test.use({
   trace: 'off',
   video: 'off',
@@ -511,6 +523,7 @@ test.describe('Gentl UI Utility Components', () => {
           return s ? Math.abs(Math.round((s.top + s.height / 2) - (f.top + f.height / 2))) : 999
         })).toBeLessThanOrEqual(2)
 
+        await waitForPickerRest(scroller)
         const sBox = await scroller.boundingBox()
         expect(sBox).not.toBeNull()
         await page.mouse.move(sBox.x + sBox.width / 2, sBox.y + sBox.height / 2)
@@ -518,11 +531,13 @@ test.describe('Gentl UI Utility Components', () => {
         await expect.poll(async () => Number((await readout.textContent()).replace(/\D/g, ''))).toBeGreaterThan(9)
 
         // Pointer drag upwards scrolls further down the list
+        await waitForPickerRest(scroller)
         const afterWheelNum = Number((await readout.textContent()).replace(/\D/g, ''))
         await dragBy(page, scroller, 0, -120)
         await expect.poll(async () => Number((await readout.textContent()).replace(/\D/g, ''))).toBeGreaterThan(afterWheelNum)
 
         // Regression: dynamically changing itemHeight and maxVisible preserves selected value and keeps it centered
+        await waitForPickerRest(scroller)
         const valueBeforeResize = (await readout.textContent()).trim()
         const itemHeightInput = page.getByTestId('control-itemHeight').locator('input')
         await itemHeightInput.fill('56')
