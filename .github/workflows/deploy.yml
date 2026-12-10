@@ -40,8 +40,8 @@ jobs:
           platforms: linux/arm64
           push: true
           tags: |
-            ghcr.io/kylyi/app-playground:latest
-            ghcr.io/kylyi/app-playground:${{ github.sha }}
+            ghcr.io/gentlsro/app-playground:latest
+            ghcr.io/gentlsro/app-playground:${{ github.sha }}
 
   deploy-coolify:
     needs: image
