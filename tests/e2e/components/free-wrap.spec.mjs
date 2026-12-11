@@ -86,6 +86,37 @@ test('moves the grabbed point continuously between text lines', async ({ page })
   await page.mouse.up()
 })
 
+test('moving down past an earlier image keeps the gap under the pointer', async ({ page }) => {
+  await page.evaluate(() => {
+    const { view } = window.editor
+    view.dispatch(view.state.tr.insertText('one two three four five '.repeat(24), 2))
+  })
+  const photo = page.locator('.photo').last()
+  const box = await photo.boundingBox()
+  await page.mouse.move(box.x + 10, box.y + 10)
+  await page.mouse.down()
+
+  const ghost = page.locator('.wysiwyg-drag-ghost')
+  const gaps = page.locator('.wysiwyg-free-gap')
+  for (const top of [62, 102, 162, 222, 282]) {
+    await page.mouse.move(350, top + 10)
+    await expect.poll(async () => (await ghost.boundingBox()).y).toBe(top)
+
+    // The first image sits on the left. Only the moving image needs gaps
+    // spanning the middle of the column.
+    const rows = await gaps.evaluateAll(els => els.map(el => el.getBoundingClientRect())
+      .filter(rect => rect.left < 440 && rect.right > 440)
+      .map(rect => rect.top))
+    expect(rows.length).toBeGreaterThan(0)
+    expect(rows[0]).toBeGreaterThanOrEqual(top - 10)
+    expect(rows[0]).toBeLessThan(top + 20)
+  }
+
+  await page.mouse.up()
+  await expect(photo).toBeVisible()
+  expect(Math.abs((await photo.boundingBox()).y - 282)).toBeLessThan(10)
+})
+
 test('keeps wrapped lines in place on drop in a centered editor', async ({ page }) => {
   await page.addStyleTag({ content: `
     .tiptap { position: absolute; top: 50%; transform: translateY(-50%) }
