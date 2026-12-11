@@ -35,11 +35,12 @@ function parseControlValue<T extends Record<string, unknown>>(
     return Number.isNaN(parsed) ? undefined : parsed
   }
 
+  // A value that is not one of the options is left out: the `preset` query key names a playground preset, and on a
+  // page whose component has a `preset` prop it is read here too
   if (control.type === 'select' && control.options) {
     const matched = control.options.find(opt => String(opt.value ?? '') === raw)
-    if (matched) {
-      return matched.value
-    }
+
+    return matched?.value
   }
 
   if (control.type === 'text') {
@@ -83,8 +84,12 @@ export function usePlaygroundState<T extends Record<string, unknown>>(
     let hasManualOverride = false
     for (const control of options.controls) {
       const raw = getQueryString(query[control.key])
-      if (!isNil(raw)) {
-        nextState[control.key] = parseControlValue(raw, control)
+      const value = isNil(raw)
+        ? undefined
+        : parseControlValue(raw, control)
+
+      if (value !== undefined) {
+        nextState[control.key] = value
         hasManualOverride = true
       }
     }

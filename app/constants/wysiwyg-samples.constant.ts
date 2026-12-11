@@ -153,3 +153,75 @@ export const WYSIWYG_SAMPLE_JSON = {
     paragraph([text('Shipped with care, December 2026', [{ type: 'italic' }])], { textAlign: 'center' }),
   ],
 }
+
+// Text on both sides of an image: an image set to "Anywhere in the text" (`float="free"`) sits over the text at
+// `data-free-x` across it (0 left, 1 right), from the line it is on, and the text runs on both sides of it
+const BOARD_IMAGE_SRC = '/api/files/samples/sprint-board.png'
+
+function freeImage(options: { src: string, alt: string, width: number, height: number, freeX: number }) {
+  const { src, alt, width, height, freeX } = options
+
+  return `<img src="${src}" alt="${alt}" width="${width}" height="${height}" style="border-radius:4px;" `
+    + `float="free" data-free-x="${freeX}">`
+}
+
+const ARTICLE_PARAGRAPHS = [
+  'The release started as a small clean-up and grew into a new home for the editor. Every part of it was moved '
+  + 'out of the old monorepo, and the parts that only worked there were rewritten so that any Nuxt app can use them.',
+  'The biggest change is how images sit in the text. An image can still wrap on the left or on the right, as it '
+  + 'always could, but it can now also go anywhere in the column, and the text runs on both of its sides, the way a '
+  + 'magazine page does. Drag it across the text: an outline shows where it will land, '
+  + 'and the text opens around it when you let go. The text is still ordinary text: the caret, the selection, formatting and mentions all work '
+  + 'as they do anywhere else, because the editor only adds an invisible gap where a line meets the image.',
+  'The board on the left is a second image, nearer the edge of the column. When one side of an image is too narrow '
+  + 'for words, that side stays empty, as it does in a word processor, and the text only runs on the wider side. '
+  + 'Make the editor narrower and the gaps are worked out again, line by line, from the top.',
+  'Blocks that cannot wrap, such as a code block or the details box, start below an image instead of running '
+  + 'under it. Everything else wraps: paragraphs, headings, lists and quotes.',
+  'Saved content keeps the image\'s place in the text and its place across the column. Anything that reads the '
+  + 'markdown or the HTML without the editor shows the image wrapped on the side it is closer to.',
+]
+
+/** An article with two images the text runs around on both sides */
+export const WYSIWYG_ARTICLE_MARKDOWN = [
+  '## Text around images',
+  '',
+  ARTICLE_PARAGRAPHS[0],
+  '',
+  `${freeImage({ src: SAMPLE_IMAGE_SRC, alt: 'Release dashboard', width: 256, height: 144, freeX: 0.5 })}${
+    ARTICLE_PARAGRAPHS[1]}`,
+  '',
+  `${freeImage({ src: BOARD_IMAGE_SRC, alt: 'Sprint board', width: 150, height: 177, freeX: 0.12 })}${
+    ARTICLE_PARAGRAPHS[2]}`,
+  '',
+  ARTICLE_PARAGRAPHS[3],
+  '',
+  '```ts',
+  'const model = ref(\'## Hello\')',
+  '```',
+  '',
+  ARTICLE_PARAGRAPHS[4],
+].join('\n')
+
+/**
+ * A long document (3000 paragraphs) with free images at its start, middle and end: typing far from an image does no
+ * layout, and typing next to one lays out only the lines beside it
+ */
+export function wysiwygBigDocumentMarkdown(paragraphs = 3000) {
+  const images = new Map([
+    [3, { src: SAMPLE_IMAGE_SRC, alt: 'Release dashboard', width: 256, height: 144, freeX: 0.5 }],
+    [Math.floor(paragraphs / 2), { src: BOARD_IMAGE_SRC, alt: 'Sprint board', width: 150, height: 177, freeX: 0.85 }],
+    [paragraphs - 4, { src: SAMPLE_IMAGE_SRC, alt: 'Release dashboard', width: 256, height: 144, freeX: 0.3 }],
+  ])
+
+  const lines = ['## A long document', '']
+
+  for (let index = 0; index < paragraphs; index++) {
+    const image = images.get(index)
+    const text = `Paragraph ${index + 1}: ${ARTICLE_PARAGRAPHS[index % ARTICLE_PARAGRAPHS.length]}`
+
+    lines.push(image ? freeImage(image) + text : text, '')
+  }
+
+  return lines.join('\n')
+}

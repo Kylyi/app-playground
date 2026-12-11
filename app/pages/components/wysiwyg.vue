@@ -4,15 +4,18 @@ import { WYSIWYG_INLINE_SCOPE_CLASS } from '#layers/extended-ui/app/constants/wy
 import type { PlaygroundControl, PlaygroundPreset } from '~/types/playground.type'
 import { PLAYGROUND_COMPONENTS } from '~/constants/playground-registry.constant'
 import {
+  WYSIWYG_ARTICLE_MARKDOWN,
   WYSIWYG_SAMPLE_FILE,
   WYSIWYG_SAMPLE_HTML,
   WYSIWYG_SAMPLE_JSON,
   WYSIWYG_SAMPLE_MARKDOWN,
+  wysiwygBigDocumentMarkdown,
 } from '~/constants/wysiwyg-samples.constant'
 
 type WysiwygState = {
   preset: 'full' | 'inline' | 'inlineRich'
   contentType: 'markdown' | 'html' | 'json' | 'text'
+  sample: 'release' | 'article' | 'big'
   mentions: 'all' | 'people' | 'grouped' | 'template' | 'off'
   placeholder: string
   readonly: boolean
@@ -34,6 +37,7 @@ useHead({ title: meta.name })
 const defaults: WysiwygState = {
   preset: 'full',
   contentType: 'markdown',
+  sample: 'release',
   mentions: 'all',
   placeholder: 'Write something, type @ or # to mention…',
   readonly: false,
@@ -79,6 +83,8 @@ const presets: PlaygroundPreset<WysiwygState>[] = [
     props: { ...defaults, preset: 'inlineRich', contentType: 'text', mentions: 'off', singleLine: true },
   },
   { id: 'readonly', label: 'Read-only', props: { ...defaults, readonly: true } },
+  { id: 'text-around-images', label: 'Text around images', props: { ...defaults, sample: 'article' } },
+  { id: 'big-document', label: 'Big document', props: { ...defaults, sample: 'big' } },
 ]
 
 const controls: PlaygroundControl<WysiwygState>[] = [
@@ -99,6 +105,15 @@ const controls: PlaygroundControl<WysiwygState>[] = [
       { label: 'html', value: 'html' },
       { label: 'json', value: 'json' },
       { label: 'text', value: 'text' },
+    ],
+  },
+  {
+    key: 'sample',
+    type: 'select',
+    options: [
+      { label: 'release notes', value: 'release' },
+      { label: 'text around images (markdown)', value: 'article' },
+      { label: '3000 paragraphs (markdown)', value: 'big' },
     ],
   },
   {
@@ -283,19 +298,34 @@ const SAMPLES: Record<WysiwygState['contentType'], () => any> = {
       : 'Plain text, with line breaks kept as they are.',
 }
 
-const model = ref<any>(SAMPLES[state.contentType]())
+// The other samples show one thing (text on both sides of an image, a long document) and are markdown only
+function sampleContent() {
+  if (state.preset === 'full' && state.contentType === 'markdown') {
+    if (state.sample === 'article') {
+      return WYSIWYG_ARTICLE_MARKDOWN
+    }
+
+    if (state.sample === 'big') {
+      return wysiwygBigDocumentMarkdown()
+    }
+  }
+
+  return SAMPLES[state.contentType]()
+}
+
+const model = ref<any>(sampleContent())
 
 // The sample's attached file, so its chip shows its size
 const sampleFiles = () => [{ ...WYSIWYG_SAMPLE_FILE }]
 const files = ref<Array<File | IFile | FileModel>>(sampleFiles())
 
 // A new content type or mention style starts from its own sample
-watch(() => [state.contentType, state.mentions, state.preset], () => {
-  model.value = SAMPLES[state.contentType]()
+watch(() => [state.contentType, state.mentions, state.preset, state.sample], () => {
+  model.value = sampleContent()
 })
 
 function resetContent() {
-  model.value = SAMPLES[state.contentType]()
+  model.value = sampleContent()
   files.value = sampleFiles()
 }
 
