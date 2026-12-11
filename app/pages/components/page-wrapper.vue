@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { uiConfig } from '$uiConfig'
+import { klona } from 'klona'
 import { useLayoutStore } from '#layers/ui/app/stores/layout.store'
 import type { PlaygroundControl, PlaygroundPreset } from '~/types/playground.type'
 import { PLAYGROUND_COMPONENTS } from '~/constants/playground-registry.constant'
@@ -116,16 +116,17 @@ function toggleSiblingDrawer() {
   logEvent('siblingDrawer', siblingDrawerOpen.value)
 }
 
+// The playground layout keeps its own PageDrawer in the same store, so the
+// demo restores what it found instead of resetting to the config defaults
+const layoutSnapshot = klona({
+  navigationHeight: layoutStore.navigationHeight,
+  isDrawerOpen: layoutStore.isDrawerOpen,
+  isDrawerMini: layoutStore.isDrawerMini,
+  drawerWidth: layoutStore.drawerWidth,
+})
+
 onBeforeUnmount(() => {
-  layoutStore.navigationHeight = uiConfig.navigation.defaultNavigationHeight
-  layoutStore.isDrawerOpen = { left: false, right: false }
-  layoutStore.isDrawerMini = { left: false, right: false }
-  layoutStore.drawerWidth = {
-    left: uiConfig.pageDrawer.props.width,
-    right: uiConfig.pageDrawer.props.width,
-    leftMini: uiConfig.pageDrawer.props.miniWidth,
-    rightMini: uiConfig.pageDrawer.props.miniWidth,
-  }
+  layoutStore.$patch(klona(layoutSnapshot))
 })
 </script>
 
@@ -165,27 +166,31 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="page-wrapper-frame">
-        <PageDrawer
-          v-model="siblingDrawerOpen"
-          :width="200"
-          absolute-breakpoint="xs"
-          absolute-full-width-breakpoint="xs"
-          full-height
-          no-bottom
-          :ignore-click-outside="['[data-testid=demo-page-wrapper-drawer-toggle]']"
-        >
-          <div class="drawer-nav-list">
-            <div class="drawer-nav-item">
-              Overview
+        <!-- Client only: during SSR it would write the layout store after the
+             playground's PageWrapper has already rendered from it -->
+        <ClientOnly>
+          <PageDrawer
+            v-model="siblingDrawerOpen"
+            :width="200"
+            absolute-breakpoint="xs"
+            absolute-full-width-breakpoint="xs"
+            full-height
+            no-bottom
+            :ignore-click-outside="['[data-testid=demo-page-wrapper-drawer-toggle]']"
+          >
+            <div class="drawer-nav-list">
+              <div class="drawer-nav-item">
+                Overview
+              </div>
+              <div class="drawer-nav-item">
+                Contacts
+              </div>
+              <div class="drawer-nav-item">
+                Invoices
+              </div>
             </div>
-            <div class="drawer-nav-item">
-              Contacts
-            </div>
-            <div class="drawer-nav-item">
-              Invoices
-            </div>
-          </div>
-        </PageDrawer>
+          </PageDrawer>
+        </ClientOnly>
 
         <PageWrapper
           data-testid="demo-page-wrapper"

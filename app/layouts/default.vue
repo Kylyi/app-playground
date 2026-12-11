@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PlaygroundComponentMeta } from '~/types/playground.type'
+import { useLayoutStore } from '#layers/ui/app/stores/layout.store'
 import {
   getPlaygroundComponentByPath,
   PLAYGROUND_COMPONENTS,
@@ -11,6 +12,9 @@ const route = useRoute()
 
 const navigationOpen = ref(false)
 const changelogOpen = ref(false)
+
+// PageDrawer starts below the navigation by this height (the header is 3.25rem)
+useLayoutStore().navigationHeight = 52
 const search = ref('')
 const isHydrated = ref(false)
 
@@ -155,14 +159,22 @@ watch(() => route.fullPath, () => {
         </List>
       </aside>
 
-      <main class="playground-content">
+      <!-- The drawer precedes the PageWrapper: an open one pushes the page aside -->
+      <ChangelogDrawer v-model="changelogOpen" />
+
+      <!-- The document scrolls, as before, so the wrapper and its content do not -->
+      <PageWrapper
+        class="playground-content"
+        :pad="false"
+        :ui="{ base: 'overflow-visible', content: 'overflow-visible' }"
+      >
+        <template #pageTitle />
+
         <div class="playground-content-inner">
           <slot />
         </div>
-      </main>
+      </PageWrapper>
     </div>
-
-    <ChangelogDrawer v-model="changelogOpen" />
   </div>
 </template>
 

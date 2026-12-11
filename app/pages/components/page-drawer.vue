@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { uiConfig } from '$uiConfig'
+import { klona } from 'klona'
 import { useLayoutStore } from '#layers/ui/app/stores/layout.store'
 import type { PlaygroundControl, PlaygroundPreset } from '~/types/playground.type'
 import { PLAYGROUND_COMPONENTS } from '~/constants/playground-registry.constant'
@@ -150,15 +150,17 @@ function toggleMini() {
   logEvent('update:mini', isMini.value)
 }
 
+// The playground layout keeps its own PageDrawer in the same store, so the
+// demo restores what it found instead of resetting to the config defaults
+const layoutSnapshot = klona({
+  navigationHeight: layoutStore.navigationHeight,
+  isDrawerOpen: layoutStore.isDrawerOpen,
+  isDrawerMini: layoutStore.isDrawerMini,
+  drawerWidth: layoutStore.drawerWidth,
+})
+
 onBeforeUnmount(() => {
-  layoutStore.isDrawerOpen = { left: false, right: false }
-  layoutStore.isDrawerMini = { left: false, right: false }
-  layoutStore.drawerWidth = {
-    left: uiConfig.pageDrawer.props.width,
-    right: uiConfig.pageDrawer.props.width,
-    leftMini: uiConfig.pageDrawer.props.miniWidth,
-    rightMini: uiConfig.pageDrawer.props.miniWidth,
-  }
+  layoutStore.$patch(klona(layoutSnapshot))
 })
 </script>
 
@@ -208,41 +210,45 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="page-drawer-frame">
-        <PageDrawer
-          v-model="isOpen"
-          v-model:mini="isMini"
-          v-model:width="drawerWidth"
-          data-testid="demo-page-drawer"
-          :mini-width="state.miniWidth"
-          :side="state.side"
-          :full-height="state.fullHeight"
-          :no-bottom="state.noBottom"
-          :resizable-config="{ enabled: state.resizable }"
-          :close-on-click-outside="state.closeOnClickOutside"
-          absolute-breakpoint="xs"
-          absolute-full-width-breakpoint="xs"
-          :ignore-click-outside="[
-            '[data-testid=demo-page-drawer-toggle]',
-            '[data-testid=demo-page-drawer-mini-toggle]',
-          ]"
-        >
-          <template #default="{ mini }">
-            <nav class="drawer-menu">
-              <div
-                v-for="item in navItems"
-                :key="item.label"
-                class="drawer-menu-item"
-                :class="{ 'is-mini': mini }"
-              >
-                <span
-                  class="drawer-menu-icon"
-                  :class="item.icon"
-                />
-                <span v-if="!mini">{{ item.label }}</span>
-              </div>
-            </nav>
-          </template>
-        </PageDrawer>
+        <!-- Client only: during SSR it would write the layout store after the
+             playground's PageWrapper has already rendered from it -->
+        <ClientOnly>
+          <PageDrawer
+            v-model="isOpen"
+            v-model:mini="isMini"
+            v-model:width="drawerWidth"
+            data-testid="demo-page-drawer"
+            :mini-width="state.miniWidth"
+            :side="state.side"
+            :full-height="state.fullHeight"
+            :no-bottom="state.noBottom"
+            :resizable-config="{ enabled: state.resizable }"
+            :close-on-click-outside="state.closeOnClickOutside"
+            absolute-breakpoint="xs"
+            absolute-full-width-breakpoint="xs"
+            :ignore-click-outside="[
+              '[data-testid=demo-page-drawer-toggle]',
+              '[data-testid=demo-page-drawer-mini-toggle]',
+            ]"
+          >
+            <template #default="{ mini }">
+              <nav class="drawer-menu">
+                <div
+                  v-for="item in navItems"
+                  :key="item.label"
+                  class="drawer-menu-item"
+                  :class="{ 'is-mini': mini }"
+                >
+                  <span
+                    class="drawer-menu-icon"
+                    :class="item.icon"
+                  />
+                  <span v-if="!mini">{{ item.label }}</span>
+                </div>
+              </nav>
+            </template>
+          </PageDrawer>
+        </ClientOnly>
 
         <div class="drawer-preview-body">
           <p class="drawer-preview-hint">

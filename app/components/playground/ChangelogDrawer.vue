@@ -5,8 +5,12 @@ type ChangelogDocId = 'changes' | 'upgrade'
 const model = defineModel<boolean>({ default: false })
 
 const activeDoc = ref<ChangelogDocId>('changes')
-const width = ref(720)
+const width = ref(520)
 const contentEl = useTemplateRef<HTMLElement>('contentEl')
+
+// Replaces PageDrawer's content classes (fixed white / black background,
+// border on the left drawer only) with the theme surface and a left border
+const contentClass = 'flex flex-col grow overflow-auto pointer-events-auto bg-elevated border-l border-line-soft shadow-popover'
 
 // The docs are rendered on the server and fetched the first time the drawer opens
 const { data, status, execute } = useFetch('/api/playground/changelog', {
@@ -44,17 +48,27 @@ async function handleContentClick(ev: MouseEvent) {
 </script>
 
 <template>
-  <Drawer
+  <PageDrawer
     v-model="model"
     v-model:width="width"
     data-testid="changelog-drawer"
     side="right"
-    title="Changelog"
-    full-height
-    close-on-click-outside
-    :ignore-click-outside="['[data-testid=changelog-trigger]']"
+    no-bottom
     :resizable-config="{ enabled: true }"
+    :ui="{ contentClass: () => contentClass }"
   >
+    <div class="changelog-header">
+      <span class="changelog-title">Changelog</span>
+      <Btn
+        data-testid="changelog-close"
+        icon="i-material-symbols:close-rounded"
+        size="sm"
+        round
+        aria-label="Close the changelog"
+        @click="model = false"
+      />
+    </div>
+
     <Tabs
       v-model="activeDoc"
       variant="underline"
@@ -96,10 +110,24 @@ async function handleContentClick(ev: MouseEvent) {
         v-html="data?.[activeDoc]"
       />
     </div>
-  </Drawer>
+  </PageDrawer>
 </template>
 
 <style scoped lang="scss">
+.changelog-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.25rem 1rem;
+}
+
+.changelog-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
 .changelog-tabs {
   position: sticky;
   top: 0;
