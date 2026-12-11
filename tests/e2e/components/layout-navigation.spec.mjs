@@ -263,6 +263,30 @@ test.describe('Gentl UI Layout & Navigation Components', () => {
       await innerHeader.click()
       await expect(innerCollapse).toHaveAttribute('data-state', 'closed')
 
+      // A content change animates the outer panel to the new height, clipped (no scrollbar) until it ends
+      await expect(innerCollapse.locator('[data-slot="content"]')).toHaveAttribute('hidden', 'until-found')
+      await expect(innerCollapse.locator('[data-slot="content"]')).not.toHaveAttribute('data-ending-style')
+      const resizeOverflow = await outerContent.evaluate(outer => new Promise(resolve => {
+        const seen = new Set()
+        const added = document.createElement('div')
+        added.style.blockSize = '120px'
+        outer.querySelector('.nested-body').append(added)
+        const start = performance.now()
+        const frame = () => {
+          if (outer.style.getPropertyValue('--collapse-height') !== 'auto') {
+            seen.add(getComputedStyle(outer).overflowY)
+          }
+          if (performance.now() - start < 500) {
+            requestAnimationFrame(frame)
+          } else {
+            added.remove()
+            resolve([...seen])
+          }
+        }
+        requestAnimationFrame(frame)
+      }))
+      expect(resizeOverflow).toEqual(['clip'])
+
       guard.assertClean()
     } finally {
       guard.dispose()
@@ -977,11 +1001,13 @@ test.describe('Gentl UI Layout & Navigation Components', () => {
       await expect(page.getByTestId('model-value')).toContainText('open: false')
 
       // Route leave check: navigating to home keeps playground shell intact with no stray drawer
+      // (the layout's own changelog PageDrawer stays, closed)
       await page.getByTestId('playground-brand').click()
       await expect(page).toHaveURL(/\/$/)
       await expect(page.getByTestId('playground-sidebar')).toBeVisible()
       await expect(page.getByTestId('playground-home')).toBeVisible()
-      await expect(page.locator('.page-drawer')).toHaveCount(0)
+      await expect(page.locator('.page-drawer:not([data-testid="changelog-drawer"])')).toHaveCount(0)
+      await expect(page.getByTestId('changelog-drawer')).not.toHaveClass(/is-open/)
 
       guard.assertClean()
     } finally {
