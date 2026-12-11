@@ -54,6 +54,10 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    server: {
+      // The dev server is previewed from other devices over Tailscale
+      allowedHosts: ['.ts.net'],
+    },
     optimizeDeps: {
       // Nuxt autoimports and lazy components expose these after the initial scan.
       // Pre-bundle the observed imports so cold navigation keeps one client graph.
