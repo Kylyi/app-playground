@@ -384,6 +384,32 @@ test.describe('Collections & Query Components (Batch 2)', () => {
         await section2.getByRole('button', { name: 'Reset order' }).click()
         await expect(section2.locator('.order-list-item').nth(0)).toContainText('1. Static analysis & lint')
 
+        // A release in the gap between two rows (on the scroller's row wrapper, outside the List row) keeps the target
+        await expect(reorderList.locator('[role="option"]').nth(0)).toContainText('1. Static analysis & lint')
+        const rowsSettled = () => expect.poll(() => reorderList.evaluate(list => {
+          return [...list.querySelectorAll('.content-row')].every(row => !row.getAnimations().length)
+        })).toBe(true)
+        await rowsSettled()
+        const gapHandleBox = await handle0.boundingBox()
+        const gapTargetBox = await option2.boundingBox()
+        await page.mouse.move(gapHandleBox.x + gapHandleBox.width / 2, gapHandleBox.y + gapHandleBox.height / 2)
+        await page.mouse.down()
+        await page.mouse.move(gapTargetBox.x + gapTargetBox.width / 2, gapTargetBox.y + gapTargetBox.height - 4, { steps: 12 })
+        // The rows slid aside; the gap is below the third row, which now sits in the second place
+        await rowsSettled()
+        const gapY = await option2.evaluate(row => {
+          const rowBox = row.getBoundingClientRect()
+          const wrapperBox = row.parentElement.getBoundingClientRect()
+
+          return rowBox.bottom < wrapperBox.bottom ? (rowBox.bottom + wrapperBox.bottom) / 2 : (wrapperBox.top + rowBox.top) / 2
+        })
+        await page.mouse.move(gapTargetBox.x + gapTargetBox.width / 2, gapY)
+        await page.mouse.up()
+
+        await expect(section2.locator('.model-readout')).toContainText('Moved "1. Static analysis & lint" to position 3')
+        await section2.getByRole('button', { name: 'Reset order' }).click()
+        await expect(section2.locator('.order-list-item').nth(0)).toContainText('1. Static analysis & lint')
+
         // Section 3: External search (regression for raw item fuse keys), loading & empty toggles
         const section3 = page.locator('#custom-rows-and-search')
         await section3.scrollIntoViewIfNeeded()
