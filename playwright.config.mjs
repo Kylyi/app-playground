@@ -21,6 +21,19 @@ const serveCommand = `node ${buildDir}/server/index.mjs`
 // Traces and videos are recorded for every test when enabled, which slows each test down
 const artifacts = process.env.E2E_ARTIFACTS === '1'
 
+// Chromium alone by default. E2E_BROWSERS=all (or a list like firefox,webkit) adds the others, and so does
+// naming a project on the command line (`--project=webkit`).
+const allProjects = [
+  { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+  { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+  { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+]
+const browsers = process.env.E2E_BROWSERS ?? 'chromium'
+const cliPicksProject = process.argv.some(arg => arg === '--project' || arg.startsWith('--project='))
+const projects = browsers === 'all' || cliPicksProject
+  ? allProjects
+  : allProjects.filter(project => browsers.split(',').map(name => name.trim()).includes(project.name))
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -40,11 +53,7 @@ export default defineConfig({
     video: artifacts ? 'retain-on-failure' : 'off',
     screenshot: 'only-on-failure',
   },
-  projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-  ],
+  projects,
   webServer: externalURL
     ? undefined
     : {

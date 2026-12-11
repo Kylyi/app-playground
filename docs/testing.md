@@ -191,7 +191,8 @@ tooling is required.
 
 | Command                                               | Purpose                                                         |
 | ----------------------------------------------------- | --------------------------------------------------------------- |
-| `bun run test:e2e`                                    | Builds Nuxt for production, serves it, runs browser tests in parallel |
+| `bun run test:e2e`                                    | Builds Nuxt for production, serves it, runs the browser tests in Chromium, in parallel |
+| `bun run test:e2e:all`                                | Same in Chromium, Firefox and WebKit (`E2E_BROWSERS=firefox,webkit` picks some) |
 | `bun run test:e2e:rerun`                              | Same, but reuses the last e2e build: only when nothing changed  |
 | `bun run test:e2e:dev`                                | Starts a Nuxt dev server instead, which adds dev-only Vue warnings |
 | `bun run typecheck`                                  | Checks the playground and its imported library source          |
@@ -208,7 +209,8 @@ The standalone native consumer (`tooling/native-consumer`, `tests/native-e2e`) a
 
 The e2e production build goes to `.nuxt-e2e` and `.output-e2e` (through the layer in
 `tests/e2e/build-layer`), so it runs beside a dev server without touching its `.nuxt`.
-Tests run fully parallel on 60% of the CPU cores (6 on an M2 Pro, one per performance core). `E2E_WORKERS` sets the worker count,
+Chromium alone takes about 2 minutes and all three browsers about 5. Naming a project (`--project=webkit`)
+also makes every browser available. Tests run fully parallel on 60% of the CPU cores (6 on an M2 Pro, one per performance core). `E2E_WORKERS` sets the worker count,
 `E2E_MAX_FAILURES=10` stops after ten failures, `E2E_PORT` moves the server off port 3021
 (3020 for dev), and `E2E_ARTIFACTS=1` records a trace and video of each failed test.
 

@@ -17,6 +17,7 @@
     "test:e2e:dev": "E2E_DEV=1 playwright test",
     "test:e2e:prod": "playwright test",
     "test:e2e:rerun": "E2E_REUSE_BUILD=1 playwright test",
+    "test:e2e:all": "E2E_BROWSERS=all playwright test",
     "test:e2e:report": "playwright show-report",
     "test:tooling": "node --test tooling/eslint/*.test.mjs",
     "test:run": "vitest run",
