@@ -1,7 +1,7 @@
 # Migrace UI a Utilities na Vapor
 
 > Pro uživatele knihovny: všechny breaking changes s postupem migrace jsou v
-> [Upgrading to 2.3-vapor](../packages/UI/docs/en-US/migration-2.3-vapor.md).
+> [Upgrading to 3.0](../packages/UI/docs/en-US/migration-3.0.md).
 > Tento dokument je pracovní záznam migrace.
 
 Pracovní checklist, aktualizováno 2026-10-25; starší záznamy níže popisují jednotlivé etapy. Hlavní místo pro průběžné odškrtávání.
@@ -1806,7 +1806,7 @@ s DOM (bez `PrimitiveContext`). Změny chování a rozhraní:
 
 UI vrstva běží na Tailwind 4 (`@tailwindcss/vite`), UnoCSS a attributify jsou
 pryč z UI, Utilities i z app-playground. Postup pro aplikace je v
-[Upgrading to 2.3-vapor](../packages/UI/docs/en-US/migration-2.3-vapor.md#unocss-is-replaced-by-tailwind-4).
+[Upgrading to 3.0](../packages/UI/docs/en-US/migration-3.0.md#unocss-is-replaced-by-tailwind-4).
 
 - Nuxt modul `packages/UI/modules/tailwind` (`configKey: uiTheme`) skládá
   jeden stylesheet: téma Tailwindu, brand barvy z `uiTheme.colors`
