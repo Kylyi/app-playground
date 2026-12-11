@@ -419,3 +419,53 @@ test('Outline opens collapsed details before placing the caret in a heading', as
   await expect(content.locator('h2')).toHaveText(/^New Native Temporal/)
   await expect(editor.locator('summary')).toHaveText('Migration notes')
 })
+
+test('striking an entire task changes the saved marker and undo restores it', async ({ page }) => {
+  await gotoHydrated(page, '/components/wysiwyg?preset=full')
+  const editor = page.locator('.tiptap[contenteditable=true]')
+  const task = editor.locator('[data-type=taskList] > li').nth(2)
+  const title = task.locator('p')
+  const model = page.getByTestId('demo-wysiwyg-value')
+  await title.click()
+  await title.selectText()
+  await expect(page.getByRole('toolbar', { name: 'Format selection' })).toBeVisible()
+  await page.keyboard.press('ControlOrMeta+Shift+s')
+  await expect(title.locator('s')).toHaveText('ImageZoomPreview drawing tools')
+  await expect(model).toContainText('- [-] ImageZoomPreview drawing tools')
+  await expect(task.getByRole('checkbox')).not.toBeChecked()
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(model).toContainText('- [ ] ImageZoomPreview drawing tools')
+  await expect(title.locator('s')).toHaveCount(0)
+})
+
+test('typing a cancelled marker strikes just this task', async ({ page }) => {
+  const editor = await openEditor(page)
+  for (const prefix of ['[-] ', '- [-] ', '1. [-] ']) {
+    await startFresh(page, editor)
+    await page.keyboard.type(`${prefix}Skip`)
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('Keep')
+    const tasks = editor.locator('[data-type=taskList] > li p')
+    await expect(tasks).toHaveText(['Skip', 'Keep'])
+    await expect(tasks.locator('s')).toHaveText('Skip')
+  }
+})
+
+test('a cancelled prefix applies to existing text and stays on its own comment task', async ({ page }) => {
+  const editor = await openEditor(page, '&preset=comment')
+  await startFresh(page, editor)
+  await page.keyboard.type('Skip')
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('ArrowLeft')
+  }
+  await page.keyboard.type('[-] ')
+  const tasks = editor.locator('[data-type=taskList] > li p')
+  await expect(tasks.locator('s')).toHaveText('Skip')
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('ArrowRight')
+  }
+  await page.keyboard.press('Shift+Enter')
+  await page.keyboard.type('Keep')
+  await expect(tasks).toHaveText(['Skip', 'Keep'])
+  await expect(tasks.locator('s')).toHaveText('Skip')
+})
