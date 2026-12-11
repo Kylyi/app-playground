@@ -158,6 +158,36 @@ test.describe('Collections & Query Components (Batch 2)', () => {
       expect(await page.evaluate(() => window.__selectorClose)).toBeLessThan(100)
     })
 
+    test('clicks on the field toggle the menu, as on DateInput', async ({ page }) => {
+      const tracker = trackErrors(page)
+
+      try {
+        await gotoHydrated(page, '/components/selector')
+
+        const control = page.getByTestId('demo-selector').locator('[data-slot="control"]').first()
+        const menu = page.locator('[data-cy="drop-down-list"]')
+
+        for (const preset of ['single', 'multi', 'no-search']) {
+          await page.getByTestId(`preset-${preset}`).click()
+
+          for (const expanded of ['true', 'false', 'true', 'false']) {
+            await control.click()
+            await expect(control, `${preset}: click -> ${expanded}`).toHaveAttribute('aria-expanded', expanded)
+
+            if (expanded === 'true') {
+              await expect(menu.first()).toBeVisible()
+            } else {
+              await expect(menu).toHaveCount(0)
+            }
+          }
+        }
+
+        tracker.assertClean()
+      } finally {
+        tracker.dispose()
+      }
+    })
+
     test('handles maxChipsRows without 2-row clipping, useScroller, async loadData paging, creatable options, and grouped options', async ({ page }) => {
       const tracker = trackErrors(page)
 
