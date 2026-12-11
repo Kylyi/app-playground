@@ -50,6 +50,11 @@ test.describe('Gentl UI Playground', () => {
     await page.getByTestId('sidebar-item-btn').click()
     await expect(page).toHaveURL(/\/components\/btn/)
     await expect(page.getByTestId('demo-btn')).toBeVisible()
+
+    // The sidebar's search has its autofocus off: a pick must not move the focus into it
+    await page.getByTestId('sidebar-item-button-group').click()
+    await expect(page).toHaveURL(/\/components\/button-group/)
+    await expect(page.getByPlaceholder('Filter components...')).not.toBeFocused()
     expect(errors).toEqual([])
   })
 
