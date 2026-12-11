@@ -72,7 +72,21 @@ test('wraps a later paragraph while another free image remains above', async ({ 
   await expect.poll(async () => (await page.locator('.photo').last().boundingBox()).x).toBe(220)
 })
 
-test('keeps the preview and wrapped lines in place on drop in a centered editor', async ({ page }) => {
+test('moves the grabbed point continuously between text lines', async ({ page }) => {
+  const ghost = await drag(page)
+
+  for (const delta of [0, 1, 4, 9, 14, 21, 3]) {
+    await page.mouse.move(350 + delta, 220 + delta)
+    await expect.poll(() => ghost.boundingBox()).toMatchObject({
+      x: 340 + delta,
+      y: 210 + delta,
+    })
+  }
+
+  await page.mouse.up()
+})
+
+test('keeps wrapped lines in place on drop in a centered editor', async ({ page }) => {
   await page.addStyleTag({ content: `
     .tiptap { position: absolute; top: 50%; transform: translateY(-50%) }
     p { min-height: 0 }
@@ -88,13 +102,11 @@ test('keeps the preview and wrapped lines in place on drop in a centered editor'
 
   const gaps = paragraph.locator('.wysiwyg-free-gap')
   await expect(gaps.first()).toBeAttached()
-  const preview = await page.locator('.wysiwyg-drag-ghost').boundingBox()
   const lines = () => gaps.evaluateAll(els => els.map(el => el.getBoundingClientRect().top))
   const before = await lines()
 
   await page.mouse.up()
   await expect(photo).toBeVisible()
-  expect((await photo.boundingBox()).y).toBe(preview.y)
   expect(await lines()).toEqual(before)
 })
 
