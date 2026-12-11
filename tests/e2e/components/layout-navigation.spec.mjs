@@ -287,6 +287,21 @@ test.describe('Gentl UI Layout & Navigation Components', () => {
       }))
       expect(resizeOverflow).toEqual(['clip'])
 
+      // With no transition (reduced motion) no `transitionend` comes: the outer panel follows its content
+      // after each change instead of keeping a stale height
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      for (const state of ['open', 'closed']) {
+        await innerHeader.click()
+        await expect(innerCollapse).toHaveAttribute('data-state', state)
+        await expect.poll(async () => {
+          return outerContent.evaluate(el => el.style.getPropertyValue('--collapse-height'))
+        }).toBe('auto')
+      }
+      await expect.poll(async () => {
+        return outerContent.evaluate(el => Math.round(el.getBoundingClientRect().height))
+      }).toBe(heightBefore)
+      await page.emulateMedia({ reducedMotion: null })
+
       guard.assertClean()
     } finally {
       guard.dispose()
