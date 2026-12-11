@@ -170,9 +170,9 @@ const ARTICLE_PARAGRAPHS = [
   + 'out of the old monorepo, and the parts that only worked there were rewritten so that any Nuxt app can use them.',
   'The biggest change is how images sit in the text. An image can still wrap on the left or on the right, as it '
   + 'always could, but it can now also go anywhere in the column, and the text runs on both of its sides, the way a '
-  + 'magazine page does. Drag it across the text: an outline shows where it will land, '
-  + 'and the text opens around it when you let go. The text is still ordinary text: the caret, the selection, formatting and mentions all work '
-  + 'as they do anywhere else, because the editor only adds an invisible gap where a line meets the image.',
+  + 'magazine page does. Drag it across the text and the text moves out of its way as it goes. The text is still '
+  + 'ordinary text: the caret, the selection, formatting and mentions all work as they do anywhere else, because the '
+  + 'editor only adds an invisible gap where a line meets the image.',
   'The board on the left is a second image, nearer the edge of the column. When one side of an image is too narrow '
   + 'for words, that side stays empty, as it does in a word processor, and the text only runs on the wider side. '
   + 'Make the editor narrower and the gaps are worked out again, line by line, from the top.',
