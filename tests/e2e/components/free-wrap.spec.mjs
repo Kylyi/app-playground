@@ -72,6 +72,32 @@ test('wraps a later paragraph while another free image remains above', async ({ 
   await expect.poll(async () => (await page.locator('.photo').last().boundingBox()).x).toBe(220)
 })
 
+test('keeps the preview and wrapped lines in place on drop in a centered editor', async ({ page }) => {
+  await page.addStyleTag({ content: `
+    .tiptap { position: absolute; top: 50%; transform: translateY(-50%) }
+    p { min-height: 0 }
+  ` })
+  const photo = page.locator('.photo').last()
+  const box = await photo.boundingBox()
+  const paragraph = page.locator('p').nth(2)
+  const target = await paragraph.boundingBox()
+
+  await page.mouse.move(box.x + 10, box.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(350, target.y + 37)
+
+  const gaps = paragraph.locator('.wysiwyg-free-gap')
+  await expect(gaps.first()).toBeAttached()
+  const preview = await page.locator('.wysiwyg-drag-ghost').boundingBox()
+  const lines = () => gaps.evaluateAll(els => els.map(el => el.getBoundingClientRect().top))
+  const before = await lines()
+
+  await page.mouse.up()
+  await expect(photo).toBeVisible()
+  expect((await photo.boundingBox()).y).toBe(preview.y)
+  expect(await lines()).toEqual(before)
+})
+
 for (const cancel of ['Escape', 'pointercancel']) {
   test(`${cancel} restores the document and removes drag gaps`, async ({ page }) => {
     const before = await page.evaluate(() => window.editor.getJSON())
