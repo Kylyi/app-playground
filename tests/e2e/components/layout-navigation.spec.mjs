@@ -214,8 +214,32 @@ test.describe('Gentl UI Layout & Navigation Components', () => {
       const innerCollapse = nestedGroup.locator('[data-slot="collapse"]').nth(1)
       const innerHeader = innerCollapse.locator('[data-slot="header"]')
 
+      // Every frame of a nested toggle, the outer panel holds the whole nested Collapse (it follows the
+      // nested animation instead of animating each step of it from a stale height)
+      const toggleNested = async () => {
+        await outerContent.evaluate(outer => {
+          const inner = outer.querySelector('[data-slot="collapse"]')
+          window.__nestedOverflow = new Promise(resolve => {
+            let worst = 0
+            const start = performance.now()
+            const frame = () => {
+              worst = Math.max(worst, inner.getBoundingClientRect().bottom - outer.getBoundingClientRect().bottom)
+              if (performance.now() - start < 500) {
+                requestAnimationFrame(frame)
+              } else {
+                resolve(Math.round(worst))
+              }
+            }
+            requestAnimationFrame(frame)
+          })
+        })
+        await innerHeader.click()
+
+        return page.evaluate(() => window.__nestedOverflow)
+      }
+
       const heightBefore = await outerContent.evaluate(el => Math.round(el.getBoundingClientRect().height))
-      await innerHeader.click()
+      expect(await toggleNested()).toBeLessThanOrEqual(0)
       await expect(innerCollapse).toHaveAttribute('data-state', 'open')
       await expect.poll(async () => {
         return outerContent.evaluate(el => ({
@@ -224,7 +248,7 @@ test.describe('Gentl UI Layout & Navigation Components', () => {
         }))
       }).toEqual({ grown: true, auto: true })
 
-      await innerHeader.click()
+      expect(await toggleNested()).toBeLessThanOrEqual(0)
       await expect(innerCollapse).toHaveAttribute('data-state', 'closed')
       await expect.poll(async () => {
         return outerContent.evaluate(el => ({
@@ -232,6 +256,12 @@ test.describe('Gentl UI Layout & Navigation Components', () => {
           auto: el.style.getPropertyValue('--collapse-height') === 'auto',
         }))
       }).toEqual({ height: heightBefore, auto: true })
+
+      // (the reopen of the bug report: expand, collapse, expand again)
+      expect(await toggleNested()).toBeLessThanOrEqual(0)
+      await expect(innerCollapse).toHaveAttribute('data-state', 'open')
+      await innerHeader.click()
+      await expect(innerCollapse).toHaveAttribute('data-state', 'closed')
 
       guard.assertClean()
     } finally {
