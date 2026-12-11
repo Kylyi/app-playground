@@ -12,6 +12,8 @@ type BtnPlaygroundState = {
   round: boolean
   stacked: boolean
   noUppercase: boolean
+  ripple: boolean
+  noPressEffect: boolean
 }
 
 const meta = PLAYGROUND_COMPONENTS.find(c => c.id === 'btn')!
@@ -35,6 +37,8 @@ const defaults: BtnPlaygroundState = {
   round: false,
   stacked: false,
   noUppercase: false,
+  ripple: false,
+  noPressEffect: false,
 }
 
 const presets: PlaygroundPreset<BtnPlaygroundState>[] = [
@@ -67,6 +71,11 @@ const presets: PlaygroundPreset<BtnPlaygroundState>[] = [
     id: 'stacked',
     label: 'Stacked',
     props: { label: 'Filter', preset: 'FILTER', stacked: true, noUppercase: true },
+  },
+  {
+    id: 'ripple',
+    label: 'Ripple',
+    props: { label: 'Save changes', preset: 'SAVE', ripple: true, noPressEffect: true },
   },
 ]
 
@@ -105,6 +114,8 @@ const controls: PlaygroundControl<BtnPlaygroundState>[] = [
   { key: 'round', type: 'boolean' },
   { key: 'stacked', type: 'boolean' },
   { key: 'noUppercase', type: 'boolean' },
+  { key: 'ripple', type: 'boolean' },
+  { key: 'noPressEffect', type: 'boolean' },
 ]
 
 const {
@@ -215,6 +226,8 @@ function handleAckAlert() {
       :round="state.round"
       :stacked="state.stacked"
       :no-uppercase="state.noUppercase"
+      :ripple="state.ripple"
+      :no-press-effect="state.noPressEffect"
       @click="logEvent('click')"
     />
 
