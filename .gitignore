@@ -38,3 +38,7 @@ test-results/
 # Generated docs artifacts
 content/docs
 public/mcp
+
+# e2e production build (tests/e2e/build-layer)
+.nuxt-e2e
+.output-e2e

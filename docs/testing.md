@@ -191,8 +191,9 @@ tooling is required.
 
 | Command                                               | Purpose                                                         |
 | ----------------------------------------------------- | --------------------------------------------------------------- |
-| `bun run test:e2e`                                    | Starts a Nuxt dev server, runs browser tests, stops it          |
-| `bun run test:e2e:prod`                               | Builds Nuxt, starts production SSR, runs the same tests         |
+| `bun run test:e2e`                                    | Builds Nuxt for production, serves it, runs browser tests in parallel |
+| `bun run test:e2e:rerun`                              | Same, but reuses the last e2e build: only when nothing changed  |
+| `bun run test:e2e:dev`                                | Starts a Nuxt dev server instead, which adds dev-only Vue warnings |
 | `bun run typecheck`                                  | Checks the playground and its imported library source          |
 | `E2E_BASE_URL=http://127.0.0.1:3011 bun run test:e2e` | Tests an already running server; caller owns its lifecycle      |
 | `bun run test:e2e:report`                             | Opens the last HTML report                                      |
@@ -205,9 +206,14 @@ The standalone native consumer (`tooling/native-consumer`, `tests/native-e2e`) a
 `app/components/testing` that the 3.0 playground rebuild removed. The sections below that cite them are history;
 `tests/e2e/components` covers the components against the playground pages.
 
+The e2e production build goes to `.nuxt-e2e` and `.output-e2e` (through the layer in
+`tests/e2e/build-layer`), so it runs beside a dev server without touching its `.nuxt`.
+Tests run fully parallel on half the CPU cores. `E2E_WORKERS` sets the worker count,
+`E2E_MAX_FAILURES=10` stops after ten failures, `E2E_PORT` moves the server off port 3021
+(3020 for dev), and `E2E_ARTIFACTS=1` records a trace and video of each failed test.
+
 Nuxt allows one dev process per checkout. If one is already running, pass its URL
-using `E2E_BASE_URL` or stop it before using the managed dev command. Run managed
-dev and production suites sequentially: they share generated Nuxt output.
+using `E2E_BASE_URL` or stop it before using the managed dev command.
 The old `node scripts/test-vapor.mjs [URL]` command delegates to Playwright Test.
 
 Development pre-bundles the 42 imports observed in Nuxt's dependency-discovery
