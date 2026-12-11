@@ -3,6 +3,12 @@ import type { IWysiwygMention, IWysiwygMentionSection } from '#layers/extended-u
 import { WYSIWYG_INLINE_SCOPE_CLASS } from '#layers/extended-ui/app/constants/wysiwyg-inline-scope.constant'
 import type { PlaygroundControl, PlaygroundPreset } from '~/types/playground.type'
 import { PLAYGROUND_COMPONENTS } from '~/constants/playground-registry.constant'
+import {
+  WYSIWYG_SAMPLE_FILE,
+  WYSIWYG_SAMPLE_HTML,
+  WYSIWYG_SAMPLE_JSON,
+  WYSIWYG_SAMPLE_MARKDOWN,
+} from '~/constants/wysiwyg-samples.constant'
 
 type WysiwygState = {
   preset: 'full' | 'inline' | 'inlineRich'
@@ -264,33 +270,12 @@ const mentions = computed<IWysiwygMention[]>(() => {
 })
 
 // Content
-// One sample per content type: the editor reads the model in the chosen format
+// One sample per content type, each with every node and mark (`constants/wysiwyg-samples.constant.ts`):
+// the editor reads the model in the chosen format
 const SAMPLES: Record<WysiwygState['contentType'], () => any> = {
-  markdown: () => [
-    '## Release notes',
-    '',
-    'The **Extended UI** layer runs on *UI 3.0* now. Drop an image or a file here, or type `@` to mention someone.',
-    '',
-    '- [x] Wysiwyg, MonacoEditor, Kanban',
-    '- [ ] ImageZoomPreview',
-    '',
-    '> Tailwind 4 instead of UnoCSS.',
-  ].join('\n'),
-  html: () => '<h2>Release notes</h2><p>The <strong>Extended UI</strong> layer runs on <em>UI 3.0</em> now.</p><ul><li><p>Wysiwyg</p></li><li><p>MonacoEditor</p></li></ul>',
-  json: () => ({
-    type: 'doc',
-    content: [
-      { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Release notes' }] },
-      {
-        type: 'paragraph',
-        content: [
-          { type: 'text', text: 'The ' },
-          { type: 'text', text: 'Extended UI', marks: [{ type: 'bold' }] },
-          { type: 'text', text: ' layer runs on UI 3.0 now.' },
-        ],
-      },
-    ],
-  }),
+  markdown: () => WYSIWYG_SAMPLE_MARKDOWN,
+  html: () => WYSIWYG_SAMPLE_HTML,
+  json: () => structuredClone(WYSIWYG_SAMPLE_JSON),
   text: () => state.preset === 'inlineRich'
     ? 'Make it <b>bold</b>, <span style="color: #2563eb">blue</span> or <i>italic</i>.'
     : state.mentions === 'template'
@@ -299,7 +284,10 @@ const SAMPLES: Record<WysiwygState['contentType'], () => any> = {
 }
 
 const model = ref<any>(SAMPLES[state.contentType]())
-const files = ref<Array<File | IFile | FileModel>>([])
+
+// The sample's attached file, so its chip shows its size
+const sampleFiles = () => [{ ...WYSIWYG_SAMPLE_FILE }]
+const files = ref<Array<File | IFile | FileModel>>(sampleFiles())
 
 // A new content type or mention style starts from its own sample
 watch(() => [state.contentType, state.mentions, state.preset], () => {
@@ -308,7 +296,7 @@ watch(() => [state.contentType, state.mentions, state.preset], () => {
 
 function resetContent() {
   model.value = SAMPLES[state.contentType]()
-  files.value = []
+  files.value = sampleFiles()
 }
 
 // Options Tiptap reads when the editor is created: a change makes a new editor
