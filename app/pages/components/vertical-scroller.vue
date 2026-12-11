@@ -45,7 +45,7 @@ const controls: PlaygroundControl<VerticalScrollerState>[] = [
       { label: 'outside', value: 'outside' },
     ],
   },
-  { key: 'itemCount', type: 'number', min: 2, max: 24, step: 1 },
+  { key: 'itemCount', type: 'number', min: 0, step: 1 },
 ]
 
 const {
@@ -69,7 +69,7 @@ const {
 })
 
 const rows = computed(() => {
-  const count = Math.max(1, Math.min(24, Number(state.itemCount) || 1))
+  const count = Math.max(0, Math.trunc(Number(state.itemCount) || 0))
 
   return Array.from({ length: count }, (_, idx) => ({
     id: idx + 1,

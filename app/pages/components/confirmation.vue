@@ -52,7 +52,7 @@ const presets: PlaygroundPreset<ConfirmationState>[] = [
 
 const controls: PlaygroundControl<ConfirmationState>[] = [
   { key: 'confirmationText', type: 'text' },
-  { key: 'delay', type: 'number', min: 0, max: 2000, step: 100 },
+  { key: 'delay', type: 'number', min: 0, step: 100 },
   { key: 'noActions', type: 'boolean' },
 ]
 

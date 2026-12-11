@@ -48,7 +48,7 @@ const presets: PlaygroundPreset<BreadcrumbsState>[] = [
 
 const controls: PlaygroundControl<BreadcrumbsState>[] = [
   { key: 'homePath', type: 'text', placeholder: '/' },
-  { key: 'itemCount', type: 'number', min: 1, max: 8, step: 1 },
+  { key: 'itemCount', type: 'number', min: 1, step: 1 },
   { key: 'showAppend', type: 'boolean' },
   { key: 'showRight', type: 'boolean' },
 ]
@@ -84,8 +84,15 @@ const allBreadcrumbs = computed<IBreadcrumb[]>(() => [
 ])
 
 const visibleBreadcrumbs = computed<IBreadcrumb[]>(() => {
-  const count = Math.max(1, Math.min(allBreadcrumbs.value.length, Number(state.itemCount) || 1))
-  const sliced = allBreadcrumbs.value.slice(0, count)
+  const count = Math.max(1, Math.trunc(Number(state.itemCount) || 1))
+  const base = allBreadcrumbs.value
+  const extra = Array.from(
+    { length: Math.max(0, count - base.length) },
+    (_, idx): IBreadcrumb => ({ label: `Level ${base.length + idx}`, to: localePath({ path: '/' }) }),
+  )
+  const sliced = extra.length
+    ? [...base.slice(0, -1), ...extra, base.at(-1)!]
+    : base.slice(0, count)
 
   return sliced.map((crumb, idx) => {
     if (idx === sliced.length - 1) {

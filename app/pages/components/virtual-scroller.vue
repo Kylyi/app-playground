@@ -67,9 +67,9 @@ const presets: PlaygroundPreset<VirtualScrollerState>[] = [
 ]
 
 const controls: PlaygroundControl<VirtualScrollerState>[] = [
-  { key: 'rowCount', type: 'number', min: 10, max: 1000, step: 10 },
-  { key: 'rowHeight', type: 'number', min: 28, max: 72, step: 4 },
-  { key: 'threshold', type: 'number', min: 10, max: 300, step: 10 },
+  { key: 'rowCount', type: 'number', min: 0, step: 10 },
+  { key: 'rowHeight', type: 'number', min: 1, step: 4 },
+  { key: 'threshold', type: 'number', min: 0, step: 10 },
   { key: 'stickyHeaders', type: 'boolean' },
   { key: 'noScrollEmit', type: 'boolean' },
 ]

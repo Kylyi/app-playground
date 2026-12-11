@@ -106,7 +106,7 @@ const controls: PlaygroundControl<IconInputState>[] = [
       { label: 'label-inside', value: 'label-inside' },
     ],
   },
-  { key: 'minSearchLength', type: 'number', min: 1, max: 5 },
+  { key: 'minSearchLength', type: 'number', min: 0 },
   { key: 'clearable', type: 'boolean' },
   { key: 'readonly', type: 'boolean' },
   { key: 'disabled', type: 'boolean' },

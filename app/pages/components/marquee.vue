@@ -93,7 +93,7 @@ const controls: PlaygroundControl<MarqueeState>[] = [
       { label: '2rem', value: '2rem' },
     ],
   },
-  { key: 'repeat', type: 'number', min: 2, max: 8, step: 1 },
+  { key: 'repeat', type: 'number', min: 2, step: 1 },
   { key: 'pauseOnHover', type: 'boolean' },
   { key: 'reverse', type: 'boolean' },
   { key: 'vertical', type: 'boolean' },

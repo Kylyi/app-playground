@@ -161,7 +161,7 @@ const controls: PlaygroundControl<TreeState>[] = [
   { key: 'multiSelect', type: 'boolean' },
   { key: 'clearable', type: 'boolean' },
   { key: 'dndEnabled', type: 'boolean' },
-  { key: 'expandedLevelOnInit', type: 'number', min: 0, max: 3, step: 1 },
+  { key: 'expandedLevelOnInit', type: 'number', min: 0, step: 1 },
   { key: 'loading', type: 'boolean' },
 ]
 

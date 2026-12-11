@@ -110,7 +110,7 @@ const controls: PlaygroundControl<SearchInputState>[] = [
       { label: 'label-inside', value: 'label-inside' },
     ],
   },
-  { key: 'debounce', type: 'number', min: 0, max: 1000, step: 100 },
+  { key: 'debounce', type: 'number', min: 0, step: 100 },
   { key: 'loading', type: 'boolean' },
   { key: 'noBorder', type: 'boolean' },
   { key: 'readonly', type: 'boolean' },

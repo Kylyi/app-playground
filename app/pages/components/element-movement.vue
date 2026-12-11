@@ -135,12 +135,12 @@ const controls: PlaygroundControl<ElementMovementState>[] = [
       { label: 'East & South (3)', value: 'east-south' },
     ],
   },
-  { key: 'initialX', label: 'Start X', type: 'number', min: 0, max: 320, step: 16 },
-  { key: 'initialY', label: 'Start Y', type: 'number', min: 0, max: 160, step: 16 },
-  { key: 'minW', type: 'number', min: 100, max: 260, step: 20 },
-  { key: 'minH', type: 'number', min: 80, max: 180, step: 20 },
-  { key: 'maxW', type: 'number', min: 220, max: 520, step: 20 },
-  { key: 'maxH', type: 'number', min: 140, max: 320, step: 20 },
+  { key: 'initialX', label: 'Start X', type: 'number', min: 0, step: 16 },
+  { key: 'initialY', label: 'Start Y', type: 'number', min: 0, step: 16 },
+  { key: 'minW', type: 'number', min: 0, step: 20 },
+  { key: 'minH', type: 'number', min: 0, step: 20 },
+  { key: 'maxW', type: 'number', min: 0, step: 20 },
+  { key: 'maxH', type: 'number', min: 0, step: 20 },
   { key: 'constrainToPage', type: 'boolean' },
 ]
 

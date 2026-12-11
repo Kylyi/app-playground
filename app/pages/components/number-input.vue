@@ -47,8 +47,8 @@ const controls: PlaygroundControl<NumberInputState>[] = [
       { label: 'lg', value: 'lg' },
     ],
   },
-  { key: 'step', type: 'number', min: 0.01, max: 100 },
-  { key: 'fractionDigits', type: 'number', min: 0, max: 6 },
+  { key: 'step', type: 'number', min: 0.01 },
+  { key: 'fractionDigits', type: 'number', min: 0 },
   { key: 'clearable', type: 'boolean' },
   { key: 'disabled', type: 'boolean' },
 ]

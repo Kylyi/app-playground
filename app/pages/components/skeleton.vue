@@ -39,7 +39,7 @@ const controls: PlaygroundControl<SkeletonState>[] = [
       { label: 'pulse', value: 'pulse' },
     ],
   },
-  { key: 'animationSpeed', type: 'number', min: 400, max: 4000, step: 100 },
+  { key: 'animationSpeed', type: 'number', min: 100, step: 100 },
   {
     key: 'width',
     type: 'select',

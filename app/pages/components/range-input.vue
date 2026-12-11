@@ -51,7 +51,7 @@ const controls: PlaygroundControl<RangeInputState>[] = [
   { key: 'label', type: 'text' },
   { key: 'min', type: 'number' },
   { key: 'max', type: 'number' },
-  { key: 'step', type: 'number', min: 0.01, max: 100 },
+  { key: 'step', type: 'number', min: 0.01 },
   {
     key: 'size',
     type: 'select',

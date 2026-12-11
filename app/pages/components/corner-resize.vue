@@ -43,9 +43,9 @@ const controls: PlaygroundControl<CornerResizeState>[] = [
       { label: 'All (8)', value: 'all' },
     ],
   },
-  { key: 'step', type: 'number', min: 0, max: 24, step: 2 },
-  { key: 'min', type: 'number', min: 0, max: 32, step: 4 },
-  { key: 'max', type: 'number', min: 16, max: 96, step: 8 },
+  { key: 'step', type: 'number', min: 0, step: 2 },
+  { key: 'min', type: 'number', min: 0, step: 4 },
+  { key: 'max', type: 'number', min: 0, step: 8 },
   { key: 'inverted', type: 'boolean' },
 ]
 

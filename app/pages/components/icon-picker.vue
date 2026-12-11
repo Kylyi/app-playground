@@ -46,7 +46,7 @@ const presets: PlaygroundPreset<IconPickerState>[] = [
 ]
 
 const controls: PlaygroundControl<IconPickerState>[] = [
-  { key: 'minSearchLength', type: 'number', min: 1, max: 5 },
+  { key: 'minSearchLength', type: 'number', min: 0 },
   { key: 'noSearch', type: 'boolean' },
   { key: 'readonly', type: 'boolean' },
 ]

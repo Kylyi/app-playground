@@ -130,7 +130,7 @@ const controls: PlaygroundControl<CurrencyInputState>[] = [
       { label: 'append', value: 'append' },
     ],
   },
-  { key: 'fractionDigits', type: 'number', min: 0, max: 4 },
+  { key: 'fractionDigits', type: 'number', min: 0 },
   {
     key: 'step',
     type: 'select',

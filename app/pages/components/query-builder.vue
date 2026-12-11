@@ -168,8 +168,8 @@ const presets: PlaygroundPreset<QueryBuilderState>[] = [
 const controls: PlaygroundControl<QueryBuilderState>[] = [
   { key: 'editable', type: 'boolean' },
   { key: 'allowNegation', type: 'boolean' },
-  { key: 'maxLevel', type: 'number', min: 0, max: 5, step: 1 },
-  { key: 'breakpoint', type: 'number', min: 0, max: 2400, step: 40 },
+  { key: 'maxLevel', type: 'number', min: 0, step: 1 },
+  { key: 'breakpoint', type: 'number', min: 0, step: 40 },
   { key: 'showColumnFilters', type: 'boolean' },
 ]
 

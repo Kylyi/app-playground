@@ -37,7 +37,7 @@ const presets: PlaygroundPreset<CircleProgressState>[] = [
 
 const controls: PlaygroundControl<CircleProgressState>[] = [
   { key: 'progress', type: 'number', min: 0, max: 100, step: 5 },
-  { key: 'size', type: 'number', min: 32, max: 160, step: 8 },
+  { key: 'size', type: 'number', min: 1, step: 8 },
   {
     key: 'color',
     type: 'select',

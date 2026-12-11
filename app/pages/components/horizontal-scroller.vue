@@ -52,7 +52,7 @@ const controls: PlaygroundControl<HorizontalScrollerState>[] = [
       { label: 'outside', value: 'outside' },
     ],
   },
-  { key: 'itemCount', type: 'number', min: 2, max: 20, step: 1 },
+  { key: 'itemCount', type: 'number', min: 0, step: 1 },
   { key: 'noWheelScroll', type: 'boolean' },
 ]
 
@@ -77,7 +77,7 @@ const {
 })
 
 const cards = computed(() => {
-  const count = Math.max(1, Math.min(20, Number(state.itemCount) || 1))
+  const count = Math.max(0, Math.trunc(Number(state.itemCount) || 0))
 
   return Array.from({ length: count }, (_, idx) => `Tile ${idx + 1}`)
 })

@@ -149,7 +149,7 @@ const controls: PlaygroundControl<PivotState>[] = [
   { key: 'rowClickable', type: 'boolean' },
   { key: 'cellClickable', type: 'boolean' },
   { key: 'loading', type: 'boolean' },
-  { key: 'expandedLevelOnInit', type: 'number', min: 0, max: 2, step: 1 },
+  { key: 'expandedLevelOnInit', type: 'number', min: 0, step: 1 },
 ]
 
 const {

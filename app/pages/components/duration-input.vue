@@ -122,7 +122,7 @@ const controls: PlaygroundControl<DurationInputState>[] = [
       { label: 'extended (hr/day/wk/mo)', value: 'extended' },
     ],
   },
-  { key: 'fractionDigits', type: 'number', min: 0, max: 4 },
+  { key: 'fractionDigits', type: 'number', min: 0 },
   { key: 'min', type: 'number' },
   { key: 'max', type: 'number' },
   {

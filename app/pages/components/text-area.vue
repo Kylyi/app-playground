@@ -35,7 +35,7 @@ const presets: PlaygroundPreset<TextAreaState>[] = [
 const controls: PlaygroundControl<TextAreaState>[] = [
   { key: 'label', type: 'text' },
   { key: 'placeholder', type: 'text' },
-  { key: 'rows', type: 'number', min: 1, max: 12 },
+  { key: 'rows', type: 'number', min: 1 },
   { key: 'autogrow', type: 'boolean' },
   { key: 'clearable', type: 'boolean' },
   { key: 'disabled', type: 'boolean' },

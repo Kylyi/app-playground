@@ -126,7 +126,7 @@ const controls: PlaygroundControl<NotificationsState>[] = [
   },
   { key: 'title', type: 'text' },
   { key: 'subtitle', type: 'text' },
-  { key: 'timeout', type: 'number', min: 0, max: 15000, step: 500 },
+  { key: 'timeout', type: 'number', min: 0, step: 500 },
   { key: 'removeNotificationsAfterSuccess', type: 'boolean' },
 ]
 

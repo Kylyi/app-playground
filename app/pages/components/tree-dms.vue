@@ -163,7 +163,7 @@ const controls: PlaygroundControl<TreeDmsState>[] = [
   { key: 'dndEnabled', type: 'boolean' },
   { key: 'noNodeIcon', type: 'boolean' },
   { key: 'connectors', type: 'boolean' },
-  { key: 'expandedLevelOnInit', type: 'number', min: 0, max: 3, step: 1 },
+  { key: 'expandedLevelOnInit', type: 'number', min: 0, step: 1 },
 ]
 
 const {

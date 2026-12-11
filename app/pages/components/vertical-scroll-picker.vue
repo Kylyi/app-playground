@@ -68,8 +68,8 @@ const controls: PlaygroundControl<VerticalScrollPickerState>[] = [
     ],
   },
   { key: 'title', type: 'text', placeholder: 'Optional title' },
-  { key: 'maxVisible', type: 'number', min: 3, max: 7, step: 2 },
-  { key: 'itemHeight', type: 'number', min: 28, max: 56, step: 4 },
+  { key: 'maxVisible', type: 'number', min: 1, step: 2 },
+  { key: 'itemHeight', type: 'number', min: 1, step: 4 },
 ]
 
 const {

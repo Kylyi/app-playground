@@ -129,7 +129,7 @@ const controls: PlaygroundControl<FileInputSimpleState>[] = [
   },
   { key: 'multi', type: 'boolean' },
   { key: 'useScroller', type: 'boolean' },
-  { key: 'maxChipsRows', type: 'number', min: 1, max: 6 },
+  { key: 'maxChipsRows', type: 'number', min: 1 },
   { key: 'noDownloadButton', type: 'boolean' },
   { key: 'readonly', type: 'boolean' },
   { key: 'disabled', type: 'boolean' },

@@ -56,7 +56,7 @@ const presets: PlaygroundPreset<ScrollAreaState>[] = [
 ]
 
 const controls: PlaygroundControl<ScrollAreaState>[] = [
-  { key: 'itemCount', type: 'number', min: 2, max: 40, step: 2 },
+  { key: 'itemCount', type: 'number', min: 0, step: 2 },
   {
     key: 'orientation',
     type: 'select',
@@ -100,7 +100,7 @@ const {
 })
 
 const items = computed(() => {
-  const count = Math.max(1, Math.min(40, Number(state.itemCount) || 1))
+  const count = Math.max(0, Math.trunc(Number(state.itemCount) || 0))
 
   return Array.from({ length: count }, (_, idx) => ({
     id: idx + 1,

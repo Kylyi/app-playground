@@ -113,7 +113,7 @@ const controls: PlaygroundControl<DrawerState>[] = [
       { label: 'relative', value: 'relative' },
     ],
   },
-  { key: 'width', type: 'number', min: 200, max: 600, step: 20 },
+  { key: 'width', type: 'number', min: 0, step: 20 },
   { key: 'fullHeight', type: 'boolean' },
   { key: 'absolute', type: 'boolean' },
   { key: 'resizable', type: 'boolean' },
