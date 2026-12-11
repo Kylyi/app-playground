@@ -47,10 +47,19 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('p').nth(4).locator('.wysiwyg-free-gap').first()).toBeAttached()
 })
 
-async function drag(page) {
+async function grabPhoto(page) {
   const box = await page.locator('.photo').last().boundingBox()
-  await page.mouse.move(box.x + 10, box.y + 10)
+  // Playwright sends integer mouse coordinates in Firefox, while text lines
+  // (and thus the image) can start on a half pixel.
+  const y = Math.floor(box.y) + 10
+  await page.mouse.move(box.x + 10, y)
   await page.mouse.down()
+
+  return y - box.y
+}
+
+async function drag(page) {
+  await grabPhoto(page)
   await page.mouse.move(350, 220)
 
   return page.locator('.wysiwyg-drag-ghost')
@@ -73,13 +82,14 @@ test('wraps a later paragraph while another free image remains above', async ({ 
 })
 
 test('moves the grabbed point continuously between text lines', async ({ page }) => {
-  const ghost = await drag(page)
+  const grabY = await grabPhoto(page)
+  const ghost = page.locator('.wysiwyg-drag-ghost')
 
   for (const delta of [0, 1, 4, 9, 14, 21, 3]) {
     await page.mouse.move(350 + delta, 220 + delta)
     await expect.poll(() => ghost.boundingBox()).toMatchObject({
       x: 340 + delta,
-      y: 210 + delta,
+      y: 220 + delta - grabY,
     })
   }
 
@@ -92,15 +102,13 @@ test('moving down past an earlier image keeps the gap under the pointer', async 
     view.dispatch(view.state.tr.insertText('one two three four five '.repeat(24), 2))
   })
   const photo = page.locator('.photo').last()
-  const box = await photo.boundingBox()
-  await page.mouse.move(box.x + 10, box.y + 10)
-  await page.mouse.down()
+  const grabY = await grabPhoto(page)
 
   const ghost = page.locator('.wysiwyg-drag-ghost')
   const gaps = page.locator('.wysiwyg-free-gap')
   for (const top of [62, 102, 162, 222, 282]) {
     await page.mouse.move(350, top + 10)
-    await expect.poll(async () => (await ghost.boundingBox()).y).toBe(top)
+    await expect.poll(async () => (await ghost.boundingBox()).y).toBe(top + 10 - grabY)
 
     // The first image sits on the left. Only the moving image needs gaps
     // spanning the middle of the column.
@@ -135,6 +143,9 @@ test('keeps wrapped lines in place on drop in a centered editor', async ({ page 
   await expect(gaps.first()).toBeAttached()
   const lines = () => gaps.evaluateAll(els => els.map(el => el.getBoundingClientRect().top))
   const before = await lines()
+  // Let any resizing caused by the preview feed back into the editor.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  expect(await lines()).toEqual(before)
 
   await page.mouse.up()
   await expect(photo).toBeVisible()

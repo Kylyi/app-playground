@@ -39,7 +39,7 @@ const defaults: WysiwygState = {
   contentType: 'markdown',
   sample: 'release',
   mentions: 'all',
-  placeholder: 'Write something, type @ or # to mention…',
+  placeholder: 'Write something, type / for commands or @ to mention…',
   readonly: false,
   singleLine: false,
   allowFiles: true,
@@ -80,7 +80,7 @@ const presets: PlaygroundPreset<WysiwygState>[] = [
   {
     id: 'inline-rich',
     label: 'Inline rich text',
-    props: { ...defaults, preset: 'inlineRich', contentType: 'text', mentions: 'off', singleLine: true },
+    props: { ...defaults, preset: 'inlineRich', contentType: 'text', mentions: 'off', singleLine: true, placeholder: 'Write something…' },
   },
   { id: 'readonly', label: 'Read-only', props: { ...defaults, readonly: true } },
   { id: 'text-around-images', label: 'Text around images', props: { ...defaults, sample: 'article' } },
