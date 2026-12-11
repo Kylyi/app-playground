@@ -231,7 +231,6 @@ const actions = computed<Partial<Record<CrudAction, boolean>> | undefined>(() =>
   border-radius: 0.75rem;
   border: 1px solid var(--color-line-soft);
   background-color: var(--color-surface);
-  padding: 0 1rem;
 }
 
 .slot-caption {
