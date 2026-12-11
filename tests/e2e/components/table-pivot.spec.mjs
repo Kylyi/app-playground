@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { gotoHydrated } from '../navigation.mjs'
 
 function attachErrorCollector(page) {
   const pageErrors = []
@@ -22,11 +23,6 @@ function attachErrorCollector(page) {
       expect(consoleErrors, 'Unexpected console error/warning(s)').toEqual([])
     },
   }
-}
-
-async function gotoHydrated(page, path) {
-  await page.goto(path)
-  await page.locator('[data-hydrated="true"]').waitFor()
 }
 
 test.describe('Table Component E2E', () => {

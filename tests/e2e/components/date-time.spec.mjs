@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { gotoHydrated } from '../navigation.mjs'
 
 test.use({
   trace: 'off',
@@ -16,11 +17,6 @@ const BATCH_SLUGS = [
   'month-selector-grid',
   'year-month-selector',
 ]
-
-async function gotoHydrated(page, path) {
-  await page.goto(path)
-  await page.locator('[data-hydrated="true"]').waitFor()
-}
 
 function attachRuntimeGuards(page) {
   const pageErrors = []

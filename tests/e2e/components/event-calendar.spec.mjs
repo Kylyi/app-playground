@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { gotoHydrated as gotoHydratedPage } from '../navigation.mjs'
 
 test.use({
   trace: 'off',
@@ -10,9 +11,8 @@ const PATH = '/components/event-calendar'
 // The demo shows 8:00-18:00 at 56px an hour in Europe/Prague, the week of 2026-03-09, weekends left out
 const HOUR = 56
 
-async function gotoHydrated(page, path = PATH) {
-  await page.goto(path)
-  await page.locator('[data-hydrated="true"]').waitFor()
+function gotoHydrated(page, path = PATH) {
+  return gotoHydratedPage(page, path)
 }
 
 function attachRuntimeGuards(page) {

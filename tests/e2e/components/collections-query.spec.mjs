@@ -1,15 +1,11 @@
 import { expect, test } from '@playwright/test'
+import { gotoHydrated } from '../navigation.mjs'
 
 // Known cross-cutting bug outside Batch 2 scope:
 // packages/UI/app/components/Table/TableHeader/TableHeaderColumnFiltering/TableHeaderColumnFilteringValue.vue:154
 // has a root-level HTML comment making the Vapor template a fragment, which triggers a hydration mismatch
 // on /components/query-builder's ChipInput (ComparatorEnum.IN) row.
 const KNOWN_CROSS_CUTTING_QB_HYDRATION_ERROR = 'Hydration completed but contains mismatches.'
-
-async function gotoHydrated(page, path) {
-  await page.goto(path)
-  await page.locator('[data-hydrated="true"]').waitFor()
-}
 
 function trackErrors(page, options = {}) {
   const { allowKnownQbHydration = false } = options

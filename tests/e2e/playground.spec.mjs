@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
+import { gotoHydrated } from './navigation.mjs'
 
 function loadRegisteredComponents() {
   const dir = resolve(process.cwd(), 'app/constants/registry')
@@ -27,11 +28,6 @@ function loadRegisteredComponents() {
 
 const ALL_COMPONENTS = loadRegisteredComponents()
 const CATEGORIES = [...new Set(ALL_COMPONENTS.map(item => item.category))]
-
-async function gotoHydrated(page, path) {
-  await page.goto(path)
-  await page.locator('[data-hydrated="true"]').waitFor()
-}
 
 test.describe('Gentl UI Playground', () => {
   test('renders home catalog, navigates via List sidebar, and filters components', async ({ page }) => {

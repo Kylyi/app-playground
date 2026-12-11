@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { gotoHydrated } from '../navigation.mjs'
 
 /** Waits until the scroll picker's list has stopped scrolling (a smooth scroll or a settle can still be running) */
 async function waitForPickerRest(scroller) {
@@ -17,11 +18,6 @@ test.use({
   video: 'off',
   screenshot: 'off',
 })
-
-async function gotoHydrated(page, path) {
-  await page.goto(path)
-  await page.locator('[data-hydrated="true"]').waitFor()
-}
 
 function attachRuntimeGuards(page) {
   const pageErrors = []

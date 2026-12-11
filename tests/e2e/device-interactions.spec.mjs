@@ -1,4 +1,5 @@
 import { expect as baseExpect, test } from '@playwright/test'
+import { gotoHydrated as gotoHydratedPage } from './navigation.mjs'
 
 const expect = baseExpect.configure({ timeout: 4000 })
 
@@ -90,9 +91,8 @@ async function createDevicePage(browser, baseURL, profile) {
   return { context, page, errors }
 }
 
-async function gotoHydrated(page, path) {
-  await page.goto(path)
-  await page.locator('[data-hydrated="true"]').waitFor({ timeout: 15000 })
+function gotoHydrated(page, path) {
+  return gotoHydratedPage(page, path, { timeout: 15000 })
 }
 
 async function press(locator, profile) {

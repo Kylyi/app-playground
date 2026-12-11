@@ -1,16 +1,12 @@
 import { Buffer } from 'node:buffer'
 import { expect, test } from '@playwright/test'
+import { gotoHydrated } from '../navigation.mjs'
 
 test.use({
   trace: 'off',
   video: 'off',
   screenshot: 'off',
 })
-
-async function gotoHydrated(page, path) {
-  await page.goto(path)
-  await page.locator('[data-hydrated="true"]').waitFor()
-}
 
 function attachRuntimeGuards(page, options = {}) {
   const { ignoreConsolePatterns = [] } = options
