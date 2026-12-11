@@ -60,7 +60,6 @@ const groupedCategories = computed(() =>
               :class="item.icon"
             />
             <span class="catalog-card-name">{{ item.name }}</span>
-            <span class="catalog-card-tag">{{ item.tag }}</span>
           </div>
           <p class="catalog-card-desc">
             {{ item.description }}
@@ -134,6 +133,7 @@ const groupedCategories = computed(() =>
 }
 
 .catalog-card {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -163,18 +163,10 @@ const groupedCategories = computed(() =>
 }
 
 .catalog-card-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 600;
   color: var(--color-ink);
-}
-
-.catalog-card-tag {
-  margin-left: auto;
-  border-radius: 0.25rem;
-  background-color: var(--color-surface-muted);
-  padding: 0.125rem 0.375rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
-  color: var(--color-subtle);
 }
 
 .catalog-card-desc {
