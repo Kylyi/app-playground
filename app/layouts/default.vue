@@ -10,6 +10,7 @@ const localePath = useLocalePath()
 const route = useRoute()
 
 const navigationOpen = ref(false)
+const changelogOpen = ref(false)
 const search = ref('')
 const isHydrated = ref(false)
 
@@ -94,6 +95,15 @@ watch(() => route.fullPath, () => {
       </div>
 
       <div class="playground-actions">
+        <Btn
+          data-testid="changelog-trigger"
+          icon="i-material-symbols:history-rounded"
+          size="sm"
+          round
+          :tooltip="{ label: 'Changelog' }"
+          :aria-expanded="changelogOpen"
+          @click="changelogOpen = !changelogOpen"
+        />
         <ThemeConfigMenu />
         <Btn
           data-testid="theme-toggle"
@@ -151,6 +161,8 @@ watch(() => route.fullPath, () => {
         </div>
       </main>
     </div>
+
+    <ChangelogDrawer v-model="changelogOpen" />
   </div>
 </template>
 
