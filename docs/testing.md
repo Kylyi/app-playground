@@ -208,7 +208,7 @@ The standalone native consumer (`tooling/native-consumer`, `tests/native-e2e`) a
 
 The e2e production build goes to `.nuxt-e2e` and `.output-e2e` (through the layer in
 `tests/e2e/build-layer`), so it runs beside a dev server without touching its `.nuxt`.
-Tests run fully parallel on half the CPU cores. `E2E_WORKERS` sets the worker count,
+Tests run fully parallel on 60% of the CPU cores (6 on an M2 Pro, one per performance core). `E2E_WORKERS` sets the worker count,
 `E2E_MAX_FAILURES=10` stops after ten failures, `E2E_PORT` moves the server off port 3021
 (3020 for dev), and `E2E_ARTIFACTS=1` records a trace and video of each failed test.
 

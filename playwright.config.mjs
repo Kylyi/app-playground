@@ -25,7 +25,7 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
   // A count (8) or a share of the CPU cores (75%)
-  workers: /^\d+$/.test(process.env.E2E_WORKERS ?? '') ? Number(process.env.E2E_WORKERS) : (process.env.E2E_WORKERS ?? '50%'),
+  workers: /^\d+$/.test(process.env.E2E_WORKERS ?? '') ? Number(process.env.E2E_WORKERS) : (process.env.E2E_WORKERS ?? '60%'),
   maxFailures: Number(process.env.E2E_MAX_FAILURES ?? 0),
   forbidOnly: !!process.env.CI,
   retries: 0,
