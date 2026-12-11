@@ -1,0 +1,53 @@
+import type { PlaygroundComponentMeta } from '~/types/playground.type'
+
+/** Components of the Extended UI layer (packages/ExtendedUI) */
+export const EXTENDED_COMPONENTS: PlaygroundComponentMeta[] = [
+  {
+    id: 'wysiwyg',
+    name: 'Wysiwyg',
+    tag: '<Wysiwyg />',
+    category: 'extended',
+    categoryLabel: 'Extended UI',
+    path: '/components/wysiwyg',
+    description: 'Tiptap rich-text editor with a command toolbar, markdown, HTML or JSON content, mentions, images and files.',
+    icon: 'i-lucide:pilcrow',
+    keywords: ['editor', 'rich text', 'tiptap', 'markdown', 'wysiwyg', 'mention', 'toolbar'],
+    related: ['monaco-editor', 'text-area'],
+  },
+  {
+    id: 'monaco-editor',
+    name: 'MonacoEditor',
+    tag: '<MonacoEditor />',
+    category: 'extended',
+    categoryLabel: 'Extended UI',
+    path: '/components/monaco-editor',
+    description: 'Monaco code editor with Shiki themes that follow the app theme, languages, declarations and a YAML schema.',
+    icon: 'i-lucide:code-xml',
+    keywords: ['code', 'editor', 'monaco', 'typescript', 'json', 'yaml', 'syntax'],
+    related: ['wysiwyg'],
+  },
+  {
+    id: 'kanban',
+    name: 'Kanban',
+    tag: '<Kanban />',
+    category: 'extended',
+    categoryLabel: 'Extended UI',
+    path: '/components/kanban',
+    description: 'Board of columns whose cards move by drag and drop (SortableJS), with reorderable columns and selection.',
+    icon: 'i-lucide:square-kanban',
+    keywords: ['kanban', 'board', 'columns', 'cards', 'drag', 'drop', 'sortable'],
+    related: ['draggable-container'],
+  },
+  {
+    id: 'image-zoom-preview',
+    name: 'ImageZoomPreview',
+    tag: '<ImageZoomPreview />',
+    category: 'extended',
+    categoryLabel: 'Extended UI',
+    path: '/components/image-zoom-preview',
+    description: 'Full-screen image preview with pinch and wheel zoom, and optional drawing (pen, arrow, text) saved as a PNG.',
+    icon: 'i-lucide:zoom-in',
+    keywords: ['image', 'zoom', 'preview', 'lightbox', 'draw', 'annotate'],
+    related: ['wysiwyg', 'dialog'],
+  },
+]

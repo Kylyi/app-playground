@@ -6,11 +6,15 @@ const connectedLibs = connectLibs()
 
 const { resolve } = createResolver(import.meta.url)
 const hasLocalLayers = ['UI', 'Utilities'].every(name => existsSync(resolve(`./packages/${name}/nuxt.config.ts`)))
+const hasExtendedUI = existsSync(resolve('./packages/ExtendedUI/nuxt.config.ts'))
 
 export default defineNuxtConfig({
-  extends: hasLocalLayers
-    ? ['./packages/UI', './packages/Utilities']
-    : ['github:gentlsro/UI#0dafd5d8abe58e1c3880d563d14806839e51a3c7'],
+  extends: [
+    ...(hasExtendedUI ? ['./packages/ExtendedUI'] : []),
+    ...(hasLocalLayers
+      ? ['./packages/UI', './packages/Utilities']
+      : ['github:gentlsro/UI#0dafd5d8abe58e1c3880d563d14806839e51a3c7']),
+  ],
 
   ssr: true,
 

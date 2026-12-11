@@ -4,3 +4,7 @@
 [submodule "packages/Utilities"]
 	path = packages/Utilities
 	url = git@github.com:gentlsro/utilities.git
+[submodule "packages/ExtendedUI"]
+	path = packages/ExtendedUI
+	url = git@github.com:gentlsro/extended-ui.git
+	branch = 3.0

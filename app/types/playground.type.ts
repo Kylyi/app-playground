@@ -6,6 +6,7 @@ export type PlaygroundCategoryId
     | 'layout'
     | 'feedback'
     | 'utilities'
+    | 'extended'
 
 export type PlaygroundCategoryMeta = {
   id: PlaygroundCategoryId
