@@ -340,8 +340,12 @@ test.describe('Gentl UI Utility Components', () => {
         const maxWInput = page.getByTestId('control-maxW').locator('input')
         await maxWInput.fill('300')
         await maxWInput.press('Enter')
-        await dragBy(page, box.locator('[data-resize-corner="e"]'), 300, 0)
-        await expect(readout).toContainText('300 × 100 px')
+        // The control commits its value asynchronously; a drag before that still clamps to the previous limits.
+        // Dragging further than the new limit is idempotent, so retry until the new maxW applies.
+        await expect(async () => {
+          await dragBy(page, box.locator('[data-resize-corner="e"]'), 300, 0)
+          await expect(readout).toContainText('300 × 100 px', { timeout: 1000 })
+        }).toPass({ timeout: 10000 })
 
         // Reset restores initial dimensions
         await page.getByRole('button', { name: 'Reset box' }).click()
@@ -751,7 +755,8 @@ test.describe('Gentl UI Utility Components', () => {
           return {
             w: Math.round(rect.width),
             h: Math.round(rect.height),
-            hasMask: (cs.maskImage || cs.webkitMaskImage).includes('data:image/svg+xml'),
+            // Dev inlines the SVG as a data URI; production builds serve it from /_icons/
+            hasMask: /url\("(?:data:image\/svg\+xml|[^"]*\/_icons\/[^"]+\.svg)/.test(cs.maskImage || cs.webkitMaskImage),
             inheritsColor: cs.backgroundColor === cs.color,
           }
         })

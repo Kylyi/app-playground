@@ -9,7 +9,7 @@ Follow the repository ESLint configuration and nearby code. When conventions are
 
 This is a standalone Nuxt app. Run Bun and root package scripts here. UI and Utilities live in `packages/UI` and `packages/Utilities` as Git submodules. Keep application → UI → Utilities dependencies; layers declare their dependencies and remain consumable with Nuxt `extends`. Product policy stays in the application. For other consumers, resolve installed/configured layer locations.
 
-For Vapor components, renderer helpers, or migration tests, read [vapor.md](vapor.md). Preserve the navigation completion requirement in the root AGENTS.md.
+For any package code (it compiles as VDOM for now and must stay usable by Vapor), renderer helpers, or migration tests, read [vapor.md](vapor.md). Preserve the navigation completion requirement in the root AGENTS.md.
 
 ## Affected validation
 

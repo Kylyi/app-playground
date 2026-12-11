@@ -31,10 +31,6 @@ export default defineNuxtConfig({
     ],
   },
 
-  vue: {
-    vapor: true,
-  },
-
   future: {
     compatibilityVersion: 5,
   },

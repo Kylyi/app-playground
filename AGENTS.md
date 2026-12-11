@@ -2,8 +2,9 @@
 
 When writing or materially editing code, read and follow
 [code standards](.agents/skills/code-standards/SKILL.md).
-For Vapor components, shared renderer helpers, or migration tests, also read
-[Vapor migration conventions](.agents/skills/code-standards/vapor.md).
+For any code in the packages (UI, Utilities, ExtendedUI), also read
+[Vapor migration conventions](.agents/skills/code-standards/vapor.md): the
+packages compile as VDOM for now, but their code must stay usable by Vapor.
 
 This is a standalone Nuxt application. UI and Utilities are reusable Git
 submodules; preserve existing changes in each checkout and keep imports directed

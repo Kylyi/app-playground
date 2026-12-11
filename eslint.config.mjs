@@ -41,6 +41,11 @@ export default createConfigForNuxt(
     rules: { 'vapor/renderer-independent': 'error' },
   })
   .append({
+    // The packages compile as VDOM for now, but their code must stay usable by Vapor.
+    files: ['packages/{UI,Utilities,ExtendedUI}/**/*.{vue,ts,js,mjs}'],
+    rules: { 'vapor/renderer-independent': ['error', { everyFile: true }] },
+  })
+  .append({
     files: ['tooling/**/*.test.mjs'],
     // Rule tests run with Node, without booting Nuxt/Vitest.
     rules: { 'test/no-import-node-test': 'off' },

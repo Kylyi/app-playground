@@ -2,7 +2,11 @@
 export const rendererIndependent = {
   meta: {
     type: 'problem',
-    schema: [],
+    schema: [{
+      type: 'object',
+      properties: { everyFile: { type: 'boolean' } },
+      additionalProperties: false,
+    }],
     messages: {
       instance: 'Pass model refs, emit callbacks or DOM refs explicitly; Vapor has no VDOM instance.',
       member: 'VDOM member {{name}} is not a portable Vapor contract. Expose a specific API.',
@@ -14,11 +18,18 @@ export const rendererIndependent = {
     const source = context.sourceCode
     const services = source.parserServices
     const document = services.getDocumentFragment?.()
-    const marked = document?.children.some(node =>
+    const comments = source.getAllComments()
+    // A file that must stay renderer-specific says why: `@vapor-exempt <reason>`.
+    if (comments.some(comment => /@vapor-exempt\b/.test(comment.value))) {
+      return {}
+    }
+    // Package code is checked whether or not it compiles as Vapor today; elsewhere a
+    // `vapor` SFC block or a `@vapor-ready` comment opts the file in.
+    const marked = context.options[0]?.everyFile || document?.children.some(node =>
       node.type === 'VElement'
       && ['script', 'template'].includes(node.name)
       && node.startTag.attributes.some(attr => !attr.directive && attr.key.name === 'vapor'),
-    ) || source.getAllComments().some(comment => /@vapor-ready\b/.test(comment.value))
+    ) || comments.some(comment => /@vapor-ready\b/.test(comment.value))
     if (!marked) {
       return {}
     }
