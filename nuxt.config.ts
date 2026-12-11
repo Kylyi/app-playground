@@ -86,6 +86,8 @@ export default defineNuxtConfig({
       ],
     },
     resolve: {
+      // Keep the native bridge for vue-tsc. Monaco needs the browser-compatible compiler at runtime.
+      alias: { typescript: 'typescript-browser' },
       // Both renderers compare shared sentinels by identity (e.g. template refs).
       dedupe: ['vue', '@vue/shared', '@vue/reactivity', '@vue/runtime-core', '@vue/runtime-dom', '@vue/runtime-vapor'],
     },

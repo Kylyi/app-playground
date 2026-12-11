@@ -77,6 +77,7 @@
         "@vueuse/integrations": "15.1.0",
         "@vueuse/math": "15.1.0",
         "@vueuse/nuxt": "15.1.0",
+        "esbuild": "0.28.2",
         "eslint": "10.16.0",
         "eslint-plugin-format": "2.0.1",
         "fast-check": "4.11.0",
@@ -84,6 +85,7 @@
         "sass-embedded": "1.108.2",
         "tailwindcss": "4.3.5",
         "typescript": "npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2",
+        "typescript-browser": "npm:typescript@6.0.3",
         "utility-types": "3.11.0",
         "vitest": "5.1.2",
         "vue-eslint-parser": "10.4.2",
@@ -2269,6 +2271,8 @@
     "type-level-regexp": ["type-level-regexp@0.1.17", "", {}, "sha512-wTk4DH3cxwk196uGLK/E9pE45aLfeKJacKmcEgEOA/q5dnPGNxXt0cfYdFxb57L+sEpf1oJH4Dnx/pnRcku9jg=="],
 
     "typescript": ["typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2", "", { "optionalDependencies": { "@typescript-native-bridge/darwin-arm64": "6.0.3-bridge.23.tsgo.7.0.2", "@typescript-native-bridge/darwin-x64": "6.0.3-bridge.23.tsgo.7.0.2", "@typescript-native-bridge/linux-arm": "6.0.3-bridge.23.tsgo.7.0.2", "@typescript-native-bridge/linux-arm64": "6.0.3-bridge.23.tsgo.7.0.2", "@typescript-native-bridge/linux-x64": "6.0.3-bridge.23.tsgo.7.0.2", "@typescript-native-bridge/win32-arm64": "6.0.3-bridge.23.tsgo.7.0.2", "@typescript-native-bridge/win32-x64": "6.0.3-bridge.23.tsgo.7.0.2" }, "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-xd7YbXtl9CT3OlEUJHjcnuVIwEIRmEMRRek0prB5X26u/dbwM2DPOZ6dRq2vFp+lYmeBZfNm0s9UlVq5tYs5Dw=="],
+
+    "typescript-browser": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
     "uc.micro": ["uc.micro@3.0.0", "", {}, "sha512-U3PppEkleoTnIfi8BozMx3yju3qc/L6SwqWo2Sw+54PX+PX0q9I+r1Um5HCmqD7n9VDX5/v3vQH/AjA6deDdtw=="],
 
