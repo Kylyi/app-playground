@@ -5,6 +5,7 @@ import { PLAYGROUND_COMPONENTS } from '~/constants/playground-registry.constant'
 type ListState = {
   dense: boolean
   searchable: boolean
+  highlight: boolean
   grouped: boolean
   multi: boolean
   useCheckbox: boolean
@@ -65,6 +66,7 @@ const selection = ref<string | string[] | undefined>('1')
 const defaults: ListState = {
   dense: false,
   searchable: true,
+  highlight: true,
   grouped: false,
   multi: false,
   useCheckbox: false,
@@ -81,6 +83,7 @@ const presets: PlaygroundPreset<ListState>[] = [
 const controls: PlaygroundControl<ListState>[] = [
   { key: 'dense', type: 'boolean' },
   { key: 'searchable', type: 'boolean' },
+  { key: 'highlight', type: 'boolean' },
   { key: 'grouped', type: 'boolean' },
   { key: 'multi', type: 'boolean' },
   { key: 'useCheckbox', type: 'boolean' },
@@ -92,7 +95,6 @@ const {
   activePresetId,
   isIsolated,
   events,
-  codeSnippet,
   syncedUrl,
   applyPreset,
   setProp,
@@ -106,6 +108,19 @@ const {
   presets,
   controls,
 })
+
+const codeSnippet = computed(() => [
+  '<List',
+  '  :items="demoItems"',
+  '  item-key="id"',
+  '  item-label="name"',
+  `  :search-config="{ enabled: ${state.searchable}, highlight: ${state.highlight} }"`,
+  `  :selection-config="{ enabled: true, emitKey: true, multi: ${state.multi}, useCheckbox: ${state.useCheckbox} }"`,
+  state.grouped && '  :group-by="groupBy"',
+  state.dense && '  dense',
+  state.loading && '  loading',
+  '/>',
+].filter(Boolean).join('\n'))
 
 const groupBy = computed(() =>
   state.grouped
@@ -289,6 +304,7 @@ function getInitials(name: string): string {
           }"
           :search-config="{
             enabled: state.searchable,
+            highlight: state.highlight,
             inputProps: { placeholder: 'Search items...' },
           }"
           item-key="id"

@@ -1,14 +1,24 @@
-# Install deps
-
-```
-bun install
-```
-
-# Get submodule
+# Set up the playground
 
 ```bash
-git submodule update --init --recursive --remote
+git submodule update --init --recursive
+bun install
+bun run deps:check
 ```
+
+## Updating reusable layers
+
+Edit a production dependency where it first appears in Utilities → UI →
+ExtendedUI → playground. Run `bun run deps:sync` to propagate it downstream,
+then `bun install` and `bun run test:consumers`. Review removals manually.
+
+Run `bun run test:consumers:candidate` to exercise the Git download path with
+local sources before publishing. See the [release checks](docs/testing.md#layer-release-checks)
+for updating and testing published revisions.
+
+Run `bun run test:performance` to check List, Tree, Table and Kanban with
+large datasets. See the [collection benchmarks](docs/testing.md#collection-benchmarks)
+for workloads, timing limits and raw reports.
 
 # TypeScript 7
 

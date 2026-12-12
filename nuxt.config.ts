@@ -5,16 +5,20 @@ import { createResolver } from 'nuxt/kit'
 const connectedLibs = connectLibs()
 
 const { resolve } = createResolver(import.meta.url)
+const uiRevision = '667eb6c92d44b30fb1a01d5d09c7813c9b1d496a'
 const hasLocalLayers = ['UI', 'Utilities'].every(name => existsSync(resolve(`./packages/${name}/nuxt.config.ts`)))
 const hasExtendedUI = existsSync(resolve('./packages/ExtendedUI/nuxt.config.ts'))
 
 export default defineNuxtConfig({
-  extends: [
-    ...(hasExtendedUI ? ['./packages/ExtendedUI'] : []),
-    ...(hasLocalLayers
-      ? ['./packages/UI', './packages/Utilities']
-      : ['github:gentlsro/UI#0dafd5d8abe58e1c3880d563d14806839e51a3c7']),
-  ],
+  extends: hasExtendedUI || hasLocalLayers
+    ? [
+        ...(hasExtendedUI ? ['./packages/ExtendedUI'] : []),
+        ...(hasLocalLayers ? ['./packages/UI', './packages/Utilities'] : []),
+      ]
+    : [[
+        `github:gentlsro/UI#${uiRevision}`,
+        { giget: { dir: resolve(`./.cache/gentl/ui-${uiRevision}`), force: true } },
+      ]],
 
   ssr: true,
 
@@ -86,8 +90,6 @@ export default defineNuxtConfig({
       ],
     },
     resolve: {
-      // Keep the native bridge for vue-tsc. Monaco needs the browser-compatible compiler at runtime.
-      alias: { typescript: 'typescript-browser' },
       // Both renderers compare shared sentinels by identity (e.g. template refs).
       dedupe: ['vue', '@vue/shared', '@vue/reactivity', '@vue/runtime-core', '@vue/runtime-dom', '@vue/runtime-vapor'],
     },
@@ -110,13 +112,6 @@ export default defineNuxtConfig({
     },
   },
 
-  eslint: {
-    config: {
-      standalone: false,
-      stylistic: true,
-    },
-  },
-
   fonts: {
     defaults: {
       weights: [400, 600, 700],
@@ -133,7 +128,7 @@ export default defineNuxtConfig({
 
   // Build-time icons keep hashed assets; bundle only our runtime datasets.
   icon: {
-    serverBundle: { collections: ['lucide', 'solar'] },
+    serverBundle: { collections: ['lucide', 'material-symbols'] },
     customCollections: [{ prefix: 'playground', dir: resolve('./app/assets/testing-icons') }],
     aliases: { nativeAlias: 'playground:runtime-mark' },
     clientBundle: { scan: false, includeCustomCollections: false },

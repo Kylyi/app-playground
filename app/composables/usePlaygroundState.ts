@@ -217,7 +217,7 @@ export function usePlaygroundState<T extends Record<string, unknown>>(
     for (const control of options.controls) {
       const value = state[control.key]
       const initial = options.defaults[control.key]
-      if (isNil(value) || value === '' || value === false) {
+      if (isNil(value) || value === '') {
         continue
       }
       if (value === initial && control.type !== 'text') {
@@ -226,11 +226,12 @@ export function usePlaygroundState<T extends Record<string, unknown>>(
 
       const attrName = kebabCase(control.key)
       if (value === true) {
-        attrs.push(attrName)
-      } else if (typeof value === 'number') {
+        attrs.push(control.snippetAttribute ?? attrName)
+      } else if (value === false || typeof value === 'number') {
         attrs.push(`:${attrName}="${value}"`)
       } else {
-        attrs.push(`${attrName}="${String(value)}"`)
+        const escaped = String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+        attrs.push(`${attrName}="${escaped}"`)
       }
     }
 

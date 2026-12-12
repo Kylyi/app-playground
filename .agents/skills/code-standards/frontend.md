@@ -7,18 +7,18 @@
 
 ### Styling UI components: the `ui` prop
 
-- **Most UI components expose a `ui` prop** (see prop types under each component’s `types/` folder, e.g. [`btn-props.type.ts`](../../../packages/UI/app/components/Button/types/btn-props.type.ts)) for **visual overrides**: nested `*Class` / `*Style` callbacks such as `containerClass`, `labelClass`, `iconClass`, etc., merged with defaults via `getComponentMergedProps` / layer config ([`packages/UI/app/config.ts`](../../../packages/UI/app/config.ts)).
-- **Prefer `:ui="…"` for those overrides** instead of slapping **`class` or `style` on the component root** to restyle internals you do not control. Root `class`/`style` may not target the right node or may fight internal structure; `ui` is the supported extension point.
-- **Exception**: when you only need a **layout wrapper** (e.g. flex/grid on an outer shell) and the component has no relevant `ui` override key, a **wrapper element** or **attributify/class on a parent** is fine—still avoid ad hoc root styling on the UI component when `ui` can express it.
+Check the component’s props type before choosing a customization API. The migration is incremental.
 
-**Example snippets** (wrong vs correct, plus a wrapper pattern): [reference.md — UI library and `ui` prop (examples)](reference.md#ui-library-and-ui-prop-examples).
-
+- New components use Tailwind 4 theme slots. For example, `<Checkbox :ui="{ box: 'rounded-full' }" />` replaces the default radius. Use `ui.base` for the root when supported.
+- Prefer `Btn` slot strings such as `ui.base` and `ui.label`. Existing typed callbacks such as `labelClass` still work. Preserve their supplied defaults when extending them. See [examples](reference.md#component-customization).
+- Use wrappers for external layout. For new UI work follow the [UI component pattern](../../../packages/UI/AGENTS.md). Keep compatibility when editing a component with an existing callback API.
 
 ## Vue SFCs
 
 - Block order: **`<script>` → `<template>` → `<style>`** (commonly `script setup lang="ts"`, then template, then `style` often `lang="scss"` + `scoped`).
-- Prefer **CSS (and `@apply`) over JS** for styling when practical. For **`packages/UI` components**, prefer the **`ui` prop** for component-owned surfaces (see [Styling UI components](#styling-ui-components-the-ui-prop)); use scoped CSS / Uno on wrappers or non-UI markup as usual.
+- Prefer **CSS (and `@apply`) over JS** for styling when practical. For **`packages/UI` components**, prefer the **`ui` prop** for component-owned surfaces (see [Styling UI components](#styling-ui-components-the-ui-prop)); use Tailwind classes or scoped CSS on wrappers.
 - **SSR**: Nuxt SSR is the default; support it or guard browser-only APIs so SSR does not throw.
+- **Icons** use complete Lucide classes like `i-lucide:folder-open` by default. Use Material Symbols for specialized or filled glyphs, VSCode Icons for file formats and Emojione for flags. Pass dynamic names to `IconRenderer` or a component's `icon` prop.
 - Prefer **`defineModel`** for two-way bindings (see [reference.md](reference.md) for pattern).
 - Prefer **shorthand props** when the variable name matches the prop: `:user` instead of `:user="user"` (see [reference.md](reference.md)).
 
@@ -36,12 +36,6 @@
 - **Types** may still need explicit **`import type`** where ESLint expects it (see the TypeScript rules in [SKILL.md](SKILL.md)); prefer dropping redundant **value** imports when Nuxt already provides the symbol.
 
 
-## UnoCSS attributify
+## Tailwind 4
 
-- **Prefer attributify** on plain markup (layout wrappers, shells, non-`@gentl/ui` containers) when styling stays **simple**: a few utilities and **at most 3 attributify attributes per element**. That is usually better than a one-off named **`class`** for the same small set of rules—unless the exact bundle is reused widely (then a shared class or component is clearer).
-- **Count attributes, not utilities**: one HTML attribute is one slot. Bundling is encouraged—e.g. `flex="~ col gap-2 items-center"` is **one** attributify attribute (this pattern appears across `packages/UI`, widgets, and `app/components`).
-- **Over the limit**: if you need a fourth attributify attribute (or the template becomes hard to scan), use a **`class`** and **`@apply`** in scoped `<style>` instead. Examples: [reference.md — Uno attributify](reference.md#uno-attributify-max-three-attributes-per-tag).
-- **Keep utility namespace and attribute namespace aligned**: do not embed another utility prefix inside an attributify value. Example: use `font="rem-11"` (and `text="caption"` when needed), **not** `text="font-rem-11"`.
-- **Do not mix style systems on one element**: if an element has a styling `class`, move all styling utilities for that element into the class (`@apply`) instead of keeping extra attributify style attributes beside it. Pick one style source per element for readability and maintainability.
-- **One selector, one `@apply`**: when using scoped classes, keep a single `@apply` declaration per selector and group all utilities there.
-- **Avoid overlapping semantic classes for different variants**: if two cards/blocks diverge in layout or responsibilities, define separate classes (for example, `*-stat-card` vs `*-day-card`) rather than stacking a shared base plus per-variant overrides that fight each other.
+Use complete, static utility names in `class` and semantic role tokens such as `text-ink`, `bg-surface` and `border-line`. Avoid attributify syntax and dynamically assembled tokens. For state-dependent styles, select complete strings or use theme variants. Component state is exposed through `data-slot`, `data-state` and accessibility attributes.

@@ -1,0 +1,153 @@
+import { Buffer } from 'node:buffer'
+import { expect, test } from '@playwright/test'
+import { gotoHydrated } from '../navigation.mjs'
+
+test('mixed Zod fields focus in order, accept a file by keyboard and reset', async ({ page }) => {
+  await gotoHydrated(page, '/components/form')
+  const section = page.getByTestId('section-validated-form')
+  const submit = section.locator('[data-cy="save-button"]')
+  const name = section.locator('input[name="name"]')
+  const country = section.getByRole('combobox', { name: 'Country' })
+  const file = section.getByRole('group', { name: 'Supporting document' })
+  const errors = section.locator('[data-slot="error"]')
+  await expect(section.locator('[data-slot="label"][data-required]')).toHaveCount(3)
+  await expect(errors).toHaveCount(0)
+  await submit.click()
+  await expect(name).toBeFocused()
+  await expect(errors).toHaveText(['Enter your name.', 'Choose a country.', 'Attach a document.'])
+  await name.fill('Ada')
+  await expect(errors).toHaveCount(2)
+  await submit.click()
+  await expect(country).toHaveAttribute('aria-expanded', 'true')
+  await page.getByRole('option', { name: 'Czechia' }).click()
+  await expect(errors).toHaveCount(1)
+  const dialogs = []
+  page.on('filechooser', chooser => dialogs.push(chooser))
+  await submit.click()
+  await expect(file).toBeFocused()
+  expect(dialogs).toHaveLength(0)
+  await section.locator('input[type="file"]').setInputFiles({
+    name: 'empty.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.alloc(0),
+  })
+  await expect(errors).toHaveText(['Choose a non-empty document.'])
+  await submit.click()
+  await expect(file).toBeFocused()
+  await expect(file).toHaveAttribute('aria-invalid', 'true')
+  const opening = page.waitForEvent('filechooser')
+  await file.press('Enter')
+  const chooser = await opening
+  await chooser.setFiles({ name: 'profile.txt', mimeType: 'text/plain', buffer: Buffer.from('Profile') })
+  await expect(errors).toHaveCount(0)
+  await submit.click()
+  await expect(section.getByText('Profile is valid.')).toBeVisible()
+  await section.getByRole('button', { name: 'Start over' }).click()
+  await expect(name).toHaveValue('')
+  await expect(errors).toHaveCount(0)
+  await expect(section.getByText('Profile is valid.')).toHaveCount(0)
+})
+
+test('the localized sidebar finds the mixed form by its schema library', async ({ page }) => {
+  await gotoHydrated(page, '/cs-CZ/components/text-input')
+  await page.getByTestId('playground-sidebar').getByPlaceholder('Filter components...').fill('Zod')
+  await page.getByTestId('sidebar-item-form').click()
+  await expect(page).toHaveURL(/\/cs-CZ\/components\/form$/)
+  await expect(page.getByTestId('section-validated-form')).toBeVisible()
+})
+
+test('the server renders required fields and keeps validation messages hidden', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  try {
+    await page.goto('/components/form')
+    const section = page.getByTestId('section-validated-form')
+    await expect(section.locator('[data-slot="label"][data-required]')).toHaveCount(3)
+    await expect(section.locator('[aria-invalid="true"]')).toHaveCount(0)
+  } finally {
+    await page.close()
+  }
+})
+
+test('Selector uses the same ArkType check for offering a tag and adding it', async ({ page }) => {
+  await gotoHydrated(page, '/components/selector')
+  const section = page.locator('#add-config')
+  await section.getByRole('combobox', { name: 'Validated tags' }).click()
+  const menu = page.locator('[data-cy="drop-down-list"]:visible').first()
+  const search = menu.locator('input[data-cy="list-search"]')
+  await expect(search).not.toHaveAttribute('aria-invalid', 'true')
+  await search.fill('$$')
+  await expect(search).toHaveAttribute('aria-invalid', 'true')
+  await expect(menu.locator('[data-slot="error"]')).toBeVisible()
+  await expect(menu.getByRole('option', { name: 'Release' })).toBeVisible()
+  await expect(menu.getByRole('option', { name: /\$\$/ })).toHaveCount(0)
+  await search.fill('dark mode')
+  await expect(menu.locator('[data-slot="error"]')).toHaveCount(0)
+  await menu.locator('[data-cy="item-selectable"]', { hasText: 'dark mode' }).click()
+  await expect(section).toContainText('custom-dark-mode')
+})
+
+test('Table reveals an invalid condition when applying a collapsed group', async ({ page }) => {
+  await gotoHydrated(page, '/components/table')
+  await page.getByTestId('demo-table').locator('.qb-dialog-btn').first().click()
+  const dialog = page.locator('dialog[open]').last()
+  const group = dialog.locator('[data-slot="group"]').first()
+  await group.locator('[data-slot="controls"] button').first().click()
+  await page.keyboard.press('Escape')
+  const collapse = group.locator('[data-slot="actions"] [aria-expanded]').first()
+  await collapse.click()
+  await expect(group.locator('[data-slot="item"]').first()).toBeHidden()
+  await dialog.locator('[data-cy="save-button"]').click()
+  await expect(dialog).toBeVisible()
+  await expect(collapse).toHaveAttribute('aria-expanded', 'true')
+  await expect(group.locator('[role="alert"]').first()).toBeVisible()
+})
+
+test('Table requires at least one entry for an In filter', async ({ page }) => {
+  await gotoHydrated(page, '/components/table')
+  await page.getByTestId('demo-table').locator('.qb-dialog-btn').first().click()
+  const dialog = page.locator('dialog[open]').last()
+  const group = dialog.locator('[data-slot="group"]').first()
+  await group.locator('[data-slot="controls"] button').first().click()
+  await page.keyboard.press('Escape')
+  await group.locator('[data-cy="comparator"]').first().click()
+  await page.getByRole('option', { name: 'In', exact: true }).click()
+  await dialog.locator('[data-cy="save-button"]').click()
+  await expect(dialog).toBeVisible()
+  await expect(group.locator('[role="alert"]').first()).toBeVisible()
+})
+
+test('FileInputSimple append action clears without opening a picker', async ({ page }) => {
+  await gotoHydrated(page, '/components/file-input-simple')
+  const section = page.locator('#mixed-gallery')
+  const clear = section.locator('.file-input-simple').getByRole('button', { name: 'Clear all' })
+  let pickers = 0
+  page.on('filechooser', () => pickers++)
+  await clear.click()
+  await expect(section.locator('.manifest-row')).toHaveCount(0)
+  await expect(section.getByRole('group', { name: 'Mixed attachments' })).not.toBeFocused()
+  await section.getByRole('button', { name: 'Restore gallery' }).click()
+  await expect(section.locator('.manifest-row')).toHaveCount(3)
+  expect(pickers).toBe(0)
+})
+
+test('Table explains an unanswered Boolean condition and accepts No', async ({ page }) => {
+  await gotoHydrated(page, '/components/table')
+  await page.getByTestId('demo-table').locator('.qb-dialog-btn').first().click()
+  const dialog = page.locator('dialog[open]').last()
+  const group = dialog.locator('[data-slot="group"]').first()
+  await group.locator('[data-slot="controls"] button').first().click()
+  await page.keyboard.press('Escape')
+  await group.locator('.qb-item__content-field [data-slot="control"]').first().click()
+  await page.locator('[data-cy="drop-down-list"]:visible [data-cy="item-selectable"]').filter({ hasText: 'Active' }).first().click()
+  const control = group.locator('[data-slot="boolean-input"]')
+  await expect(control).toBeVisible()
+  await dialog.locator('[data-cy="save-button"]').click()
+  await expect(control).toHaveAttribute('aria-invalid', 'true')
+  await expect(control).toHaveAccessibleName('Active')
+  await expect(control).toHaveAccessibleDescription('Required')
+  await expect(group.getByRole('alert')).toHaveText('Required')
+  await control.getByRole('button', { name: 'No', exact: true }).click()
+  await expect(group.getByRole('alert')).toHaveCount(0)
+  await dialog.locator('[data-cy="save-button"]').click()
+  await expect(dialog).toBeHidden()
+})

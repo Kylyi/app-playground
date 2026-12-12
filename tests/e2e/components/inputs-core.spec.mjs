@@ -309,6 +309,17 @@ test.describe('Core Inputs & Form Components', () => {
     const guards = attachRuntimeGuards(page)
 
     try {
+      await gotoHydrated(page, '/components/search-input?clearable=false')
+      const search = page.getByTestId('demo-search-input')
+      await expect(search.locator('input')).toHaveValue('gentl')
+      await expect(search.locator('[data-slot="clear"]')).toHaveCount(0)
+
+      const snippet = page.getByTestId('playground-code')
+      await expect(snippet).toContainText(':clearable="false"')
+      await gotoHydrated(page, '/components/search-input?placeholder=Say%20%22hey%22%20%26%20go')
+      await expect(snippet).toContainText('placeholder="Say &quot;hey&quot; &amp; go"')
+      await expect(snippet).not.toContainText('clearable')
+
       // Direct debounced query parameter verifies debounce timing cleanly
       await gotoHydrated(page, '/components/search-input?debounce=300')
 

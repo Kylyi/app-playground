@@ -232,10 +232,6 @@ function appendSampleAttachment() {
   ]
 }
 
-function clearQueue() {
-  queueFiles.value = []
-}
-
 function restoreQueue() {
   queueFiles.value = [...MIXED_QUEUE_DEFAULTS]
 }
@@ -314,14 +310,6 @@ function restoreQueue() {
               @click="appendSampleAttachment"
             />
             <Btn
-              label="Clear all"
-              size="xs"
-              outlined
-              no-uppercase
-              :disabled="!queueFiles.length"
-              @click="clearQueue"
-            />
-            <Btn
               label="Restore gallery"
               size="xs"
               outlined
@@ -342,7 +330,18 @@ function restoreQueue() {
             multi
             :use-scroller="queueUseScroller"
             :autofocus="false"
-          />
+          >
+            <template #append="{ clear }">
+              <Btn
+                label="Clear all"
+                size="xs"
+                outlined
+                no-uppercase
+                :disabled="!queueFiles.length"
+                @click="clear(false)"
+              />
+            </template>
+          </FileInputSimple>
 
           <ul
             v-if="queueFiles.length"

@@ -1,5 +1,5 @@
 export default defineEventHandler(() => {
-  // These values arrive over HTTP and are intentionally outside Uno's client
+  // These values arrive over HTTP and are intentionally outside the client
   // scan. Runtime rendering must work without adding icon names to a safelist.
   return {
     mask: 'lucide:telescope',
@@ -8,7 +8,7 @@ export default defineEventHandler(() => {
     alias: 'nativeAlias',
     legacy: 'i-lucide-telescope',
     missing: 'lucide:playground-icon-does-not-exist',
-    alternate: 'solar:planet-bold-duotone',
+    alternate: 'material-symbols:planet-rounded',
     slow: 'playground:runtime-slow',
     failed: 'playground:runtime-failed',
   }

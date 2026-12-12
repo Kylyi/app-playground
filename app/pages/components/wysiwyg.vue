@@ -229,9 +229,9 @@ const groupedSections: IWysiwygMentionSection[] = [
   {
     type: 'task',
     label: 'Tasks',
-    icon: 'i-carbon:task',
+    icon: 'i-lucide:clipboard-check',
     moreLabel: 'All tasks',
-    loadData: ({ search: term, limit }) => later(search(TASKS, term, limit).map(task => ({ ...task, icon: 'i-carbon:task' }))),
+    loadData: ({ search: term, limit }) => later(search(TASKS, term, limit).map(task => ({ ...task, icon: 'i-lucide:clipboard-check' }))),
   },
   {
     type: 'doc',
