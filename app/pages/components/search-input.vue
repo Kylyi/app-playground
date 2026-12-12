@@ -9,6 +9,7 @@ type SearchInputState = {
   size: 'xs' | 'sm' | 'md' | 'lg'
   layout: 'regular' | 'inline' | 'label-inside'
   debounce: number
+  clearable: boolean
   loading: boolean
   noBorder: boolean
   disabled: boolean
@@ -28,6 +29,7 @@ const defaults: SearchInputState = {
   size: 'md',
   layout: 'regular',
   debounce: 0,
+  clearable: true,
   loading: false,
   noBorder: false,
   disabled: false,
@@ -111,6 +113,7 @@ const controls: PlaygroundControl<SearchInputState>[] = [
     ],
   },
   { key: 'debounce', type: 'number', min: 0, step: 100 },
+  { key: 'clearable', type: 'boolean' },
   { key: 'loading', type: 'boolean' },
   { key: 'noBorder', type: 'boolean' },
   { key: 'readonly', type: 'boolean' },
@@ -229,6 +232,7 @@ function clearCatalogFilter() {
         :size="state.size"
         :layout="state.layout"
         :debounce="state.debounce"
+        :clearable="state.clearable"
         :loading="state.loading"
         :no-border="state.noBorder"
         :disabled="state.disabled"

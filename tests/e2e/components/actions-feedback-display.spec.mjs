@@ -49,6 +49,21 @@ test.describe('Gentl UI Actions, Feedback & Display Components', () => {
   // 1. Btn (+ BtnConfirmation & CopyBtn)
   // =========================================================================
   test.describe('Btn', () => {
+    test('the theme preset changes the demo and copies reusable slot classes', async ({ page }) => {
+      await gotoHydrated(page, '/components/btn')
+      const button = page.getByTestId('demo-btn')
+      const label = button.locator('[data-slot="label"]')
+      const originalPadding = await button.evaluate(el => getComputedStyle(el).paddingLeft)
+      await page.getByTestId('preset-theme-slots').click()
+      await expect(button).toHaveCSS('padding-left', '20px')
+      await expect(label).toHaveCSS('text-transform', 'none')
+      await expect(button.locator('[data-slot="icon"]')).toHaveCSS('width', '20px')
+      await expect(page.getByTestId('playground-code')).toContainText(':ui="{ base:')
+      await expect(page.getByTestId('playground-code')).not.toContainText(' themed')
+      await page.getByTestId('preset-primary').click()
+      await expect(button).toHaveCSS('padding-left', originalPadding)
+    })
+
     test('handles click, keyboard Enter/Space, focus visibility, loading guard, and disabled state', async ({ page, browserName }) => {
       const guard = attachRuntimeGuards(page)
 

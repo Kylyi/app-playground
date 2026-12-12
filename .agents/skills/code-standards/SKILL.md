@@ -31,5 +31,5 @@ Use `bunx --no-install eslint <affected-files>` and `bun run typecheck` for affe
 
 ## Task-specific guidance
 
-For Vue, Nuxt, UI components, i18n, or styling, read [frontend.md](frontend.md). It covers supported `ui` overrides, autoimports, SSR, SFC order, and the maximum of 3 attributify attributes.
+For Vue, Nuxt, UI components, i18n, or styling, read [frontend.md](frontend.md). It covers supported `ui` overrides, autoimports, SSR, SFC order, and Tailwind 4 styling.
 For substantial examples and the accepted brace exception, consult [reference.md](reference.md) only as needed.

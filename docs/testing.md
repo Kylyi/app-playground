@@ -640,41 +640,34 @@ keys, local state with omitted/null keys, remount, reload, and SSR without JavaS
 This validates store identity/persistence, not the complete Table renderer.
 Persistence diagnostics are rendered after mount because localStorage is client-only.
 
-## Vapor registration lifecycle
+## Form validation and scope isolation
 
-`tests/e2e/vapor-scopes.spec.mjs` exercises two concurrent native Vapor owners
-using `useArk`, `useZod` and `useFiles`. It covers unique registrations, shared
-validation scope, file aggregation, visibility cleanup and removal/remount of
-one owner without deleting the other owner's data. A separate no-JavaScript
-case verifies SSR. Aggregate diagnostic counters are published after mount;
-child setup registration is not used as parent hydration text.
+Run the mounted Zod and ArkType suites and the catalog examples from the host.
 
-## Form, nested ArkType/Zod paths and scope isolation
+```sh
+bun run test:run validation-engine validation-contract catalog-recipes
+bun run typecheck
+bun run test:e2e tests/e2e/components/validated-form.spec.mjs
+```
 
-`/vapor-form` contains two independently submitted UI Forms with identical
-`name`, `address.city` and `address.zip` paths. The default `base` scope uses
-string `validation-path`; `billing` uses `{ scope, path }`. Each schema owner
-and its nested address component run in Vapor; Form and TextInput currently
-exercise VDOM interop. Both owners share the same validation store provider.
+[Validation engine tests](../packages/UI/test/nuxt/validation-engine.test.ts)
+mount real inputs and independent Lists under a shared provider. They cover
+falsy values, nested refs, field getters, reactive schema changes, local errors,
+scope-wide submission, disposal and remounts. Regression cases cover thrown
+transforms, ArkType morphs, callback data, array item messages in ChipInput,
+live List rules and isolated QueryBuilder editors. Invocation counts check that reading a field
+or submitting one scope leaves unrelated schemas idle. The
+[type fixture](../packages/UI/test/nuxt/validation-types.ts) checks transformed
+inputs, parent and array paths, and both submit result shapes.
 
-`/vapor-form-zod` repeats the same form scenario using `useZod` and a nested
-`z.object` schema (`min(2)` for name/city, five-digit regex for ZIP). It shares
-the nested address component and the same scope/path contract.
-
-`tests/e2e/vapor-form.spec.mjs` runs the same three scenarios for both engines
-(six tests total). It verifies initially hidden errors, visible inline
-messages after invalid submit, live field correction, unchanged sibling errors,
-scope isolation, successful submission with the actual nested payload, scoped
-visibility reset without data loss, repeated unmount/remount without duplicate
-registrations, and server-rendered fields without JavaScript. The parent keeps
-billing values across unmount; resetting validation hides errors without
-resetting those values. This fixture covers separate scopes, not multiple
-independent schemas using the same paths within one scope.
-
-Run against an existing dev server:
-`E2E_BASE_URL=http://127.0.0.1:3000 bun run test:e2e tests/e2e/vapor-form.spec.mjs`.
-For a managed production build (stop the dev server first):
-`bun run test:e2e:prod tests/e2e/vapor-form.spec.mjs`.
+[Recipe tests](../tests/nuxt/catalog-recipes.spec.ts) exercise nested ArkType
+fields and a mixed Zod form. The [browser suite](../tests/e2e/components/validated-form.spec.mjs)
+checks required labels with JavaScript disabled, focus order, keyboard file
+selection, reset, localized navigation and ArkType tag creation in Selector.
+It also covers FileInputSimple append actions and invalid Table filters in
+collapsed groups or with an empty list of values.
+It also applies a collapsed incomplete Table filter and checks that the
+dialog stays open and reveals the invalid condition.
 
 ## Menu and Tooltip anchors
 
@@ -1306,3 +1299,124 @@ dependency does not add another. Typecheck retains 39 baseline
 diagnostics, down from 42 after three fixture fixes, with no new file/error-code
 diagnostics. These checks do not close the remaining migration gates in the
 [checklist](vapor-migration.md).
+
+## Isolated Nuxt consumers
+
+Run `bun run test:consumers` from the playground root with Node and Bun installed.
+It creates temporary apps outside this checkout for Utilities, UI and ExtendedUI.
+Each app extends only its top layer. The script installs that layer's production
+dependencies, Vue with the playground's overrides and the catalog compiler. It runs Nuxt
+prepare and typechecks a sample Utilities config extension. It copies each
+installed recipe into the host and runs `vue-tsc` over the consumer app and layer
+sources. UI and ExtendedUI include a host component that uses a tuple default,
+a callback and a registered theme slot. The copied
+layers exclude their tests and benchmarks. It checks component discovery
+and verifies that setup leaves the host's ESLint and Nuxt Scripts modules alone.
+
+Nuxt's Git download brings in source files without installing each parent's packages.
+The first layer that declares a production dependency owns its version in
+Utilities → UI → ExtendedUI → playground. Run `bun run deps:check` to check the
+manifests and pin consistency offline. Each consumer suite also runs this check.
+
+After editing the owning manifest, run `bun run deps:sync` to copy additions and
+version changes through the chain and update the playground lockfile. Run
+`bun install` to refresh installed packages. A reusable layer must ship all
+inherited dependencies. The playground can keep its existing build tools in
+`devDependencies`. Review deletions manually because a child can use a package
+independently of its parent. Run `bun run test:layers` for the tooling tests.
+
+Run `bun run test:run tests/nuxt/layer-icons.spec.ts` to check the static icons in the
+playground and layers. The test checks the four supported collections and renders
+each icon from installed data. Consumer applications can install additional sets.
+
+## Layer release checks
+
+The default consumer suite uses local sibling checkouts. Two additional suites
+copy only the top layer (UI or ExtendedUI) and let Nuxt download its parents.
+Both verify Nuxt's resolved paths, parent dependencies, catalog ownership and
+host configuration. Each fixture has a private download cache. All suites need
+registry access on a cold install.
+
+1. Run `bun run test:consumers:candidate` before publishing. It uses `tar` and a
+   temporary loopback server to serve the current parent sources to giget.
+   Include new source files in each release commit since this test includes
+   uncommitted changes.
+2. Publish Utilities on `3.0`, then run `bun run deps:pin Utilities` to update UI.
+3. Publish UI on `3.0`, then run `bun run deps:pin UI` to update ExtendedUI and
+   the playground together. Each pin command requires the selected checkout
+   to be clean and at the tip of `origin/3.0`. It only edits local Nuxt configs.
+4. Run `bun run test:consumers:remote` to fetch the actual pinned commits from
+   GitHub. Resolve any failures before releasing ExtendedUI and the playground.
+
+Older Utilities commits register `@nuxt/scripts` and `@nuxt/eslint`. Keep those
+dependencies until the pins advance, then review their removal. Older UI commits
+also require `@iconify/json` for static icons. Use siblings during development
+until the published UI supports the smaller icon install.
+
+## Collection benchmarks
+
+Run `bun run test:performance` from the playground root. Install Chromium once
+with `bunx --no-install playwright install chromium` if needed. The command builds
+an isolated production Nuxt app against the local layers, then runs the four
+workloads serially in headless Chromium on port 3147. Each gets a fresh page
+at 1280 × 800. The app lives under `tooling/performance/collections` and adds
+no playground routes. Keep other builds and test runs idle while measuring.
+
+| Component | Dataset | Timed update | Mount limit | Update limit |
+| --- | --- | --- | ---: | ---: |
+| List | 10,000 tickets | Alternate between two local queries with 100 matches each | 45 ms | 12 ms |
+| Tree | 100 expanded parents and 10,000 leaves | Search leaves while retaining parents | 55 ms | 15 ms |
+| Table | 10,000 rows and three columns | Replace all rows with new labels and amounts | 45 ms | 25 ms |
+| Kanban | 1,000 cards across eight columns | Move one card between columns via the items prop | 45 ms | 22 ms |
+
+The timer starts just before a Vue state change and stops once the expected
+content appears and a layout read completes. Mount measures creating a new
+component in a running app. Update measures the mounted component with prepared
+inputs. These runs exclude data generation, page load, hydration, network time,
+input debounce, pointer gestures and paint. Two more animation frames allow
+observers to settle before the test rechecks the result and counts rendered rows.
+Each virtualized component must render 5–40 rows in this viewport. Kanban must
+retain all 1,000 cards and show the moved card in its destination.
+
+Each operation gets two warmups and eleven measured trials. The median gates
+the run. The report includes the 90th percentile for diagnosis. Every trial,
+including warmups, must pass the DOM checks. Inspect the raw samples, browser
+version and CPU in `generated/performance/{list,tree,table,kanban}.json`.
+Reports are local and replaced on each successful measurement, including
+measurements that exceed a limit.
+
+The limits allow roughly twice the observed medians across three runs
+on an Apple M2 Pro with Chromium 159. The List limits guard against repeating
+the initial transform and delaying local filtering with a timer. The mounted List tests
+also check that an initial query builds one index and that local results are
+available after Vue flushes the prop change. Timing depends on the runner. For a
+failure, repeat on an idle machine and compare the same workload on the same
+hardware before changing [the budgets](../tooling/performance/collections/budgets.mjs).
+Run `bun run test:tooling` to test the budget calculations independently.
+
+## Production bundle budgets
+
+Run `bun run test:bundles` to build four minimal production apps. To check a
+subset, run `bun run test:bundles UI ExtendedUI`. Each app uses the same
+static template and the playground's installed dependencies. The fixtures
+copy local layer sources into temporary directories and leave a JSON report
+per app in `generated/bundles/`. The apps extend only the selected top layer.
+Nuxt alone is the control. Each additional layer includes its dependencies.
+
+The report measures client assets under `.output/public/_nuxt` in bytes,
+gzipping each file independently.
+
+- `entryJS` includes the client entry and its static imports, counted once.
+  A browser can request additional chunks during startup, for example locale
+  data or the Temporal polyfill. This metric is independent of network timing.
+- `allJS` and `allCSS` include all emitted JavaScript and CSS chunks, even
+  those loaded on demand. They exclude server code, HTML and other assets.
+- `entryModules` and `modules` identify contributing modules in the entry
+  graph and across all client chunks. Inspect these lists when a budget fails.
+
+The initial budgets in [report.mjs](../tooling/bundle/report.mjs) allow
+roughly 5% headroom around the measured builds. Empty hosts must also keep
+editor, drag-and-drop, carousel and fuzzy search dependencies out of the
+client build. The table measurement and notification row components may
+load on demand. Review the module lists and first-use behavior before
+changing a limit or accepting a new eager dependency.

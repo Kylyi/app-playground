@@ -37,6 +37,8 @@ export type PlaygroundControl<T extends Record<string, unknown>> = {
   label?: string
   type: 'text' | 'number' | 'boolean' | 'select'
   options?: PlaygroundSelectOption[]
+  /** Attribute emitted for a demo toggle that configures a nested prop. */
+  snippetAttribute?: string
   placeholder?: string
   min?: number
   max?: number

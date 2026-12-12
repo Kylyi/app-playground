@@ -87,7 +87,7 @@ export const INPUTS_COMPONENTS: PlaygroundComponentMeta[] = [
     path: '/components/form',
     description: 'Form container with edit/cancel/submit controls, confirmation menu, keyboard shortcuts, and error summary.',
     icon: 'i-lucide:clipboard-list',
-    keywords: ['form', 'submit', 'cancel', 'edit', 'validation', 'errors'],
+    keywords: ['form', 'submit', 'cancel', 'edit', 'validation', 'errors', 'Zod', 'validationPath'],
     related: ['text-input', 'number-input', 'checkbox'],
   },
   {

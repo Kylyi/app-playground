@@ -184,6 +184,8 @@ test.describe('Table Component E2E', () => {
     await expect(section.locator('.section-readout')).toContainText('levels: city:value')
 
     await page.locator('[data-slot="group-by-add"]').click()
+    const column = page.locator('li:has(> [data-slot="group-by-option"])').first()
+    await expect(column).toHaveCSS('list-style-type', 'none')
     await page.locator('[data-slot="group-by-option"]').filter({ hasText: 'Salary' }).click()
     await page.locator('[data-slot="group-by-confirm"]').click()
     await expect(section.locator('.section-readout')).toContainText('levels: city:value › salary:tier')

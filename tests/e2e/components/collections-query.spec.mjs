@@ -320,6 +320,8 @@ test.describe('Collections & Query Components (Batch 2)', () => {
 
         // Search filtering & empty state
         const primarySearch = demoList.locator('[data-cy="list-search"] input, input[data-cy="list-search"]').first()
+        await primarySearch.fill('input')
+        await expect(demoList.locator('[data-slot="match"]')).toHaveText(['Input', 'Input'])
         await primarySearch.fill('Pivot')
         await expect(demoList.locator('[role="option"]')).toHaveCount(1)
         await expect(demoList.locator('[role="option"]').first()).toContainText('Pivot')

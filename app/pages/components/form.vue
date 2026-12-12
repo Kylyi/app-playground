@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { z } from 'zod'
+import ValidatedForm from '#layers/ui/recipes/validated-form.vue'
 import type { PlaygroundControl, PlaygroundPreset } from '~/types/playground.type'
 import { PLAYGROUND_COMPONENTS } from '~/constants/playground-registry.constant'
 
@@ -172,6 +173,7 @@ function handleUpdateErrors(nextErrors: string[]) {
 }
 
 const sectionLinks = [
+  { id: 'validated-form', title: 'Mixed field validation' },
   { id: 'zod-validation', title: 'Zod schema validation' },
   { id: 'edit-mode-confirmation', title: 'Edit mode & confirmation' },
 ]
@@ -357,6 +359,14 @@ function handleProfileReset() {
     </div>
 
     <template #sections>
+      <PlaygroundSection
+        id="validated-form"
+        title="Mixed field validation"
+        description="Submit an empty profile to see the first invalid field take focus. Files stay on this device."
+      >
+        <ValidatedForm />
+      </PlaygroundSection>
+
       <PlaygroundSection
         id="zod-validation"
         title="Zod schema validation"

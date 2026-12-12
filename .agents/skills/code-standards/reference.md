@@ -23,7 +23,7 @@ Use `bunx --no-install eslint <affected-files>` and `bun run typecheck` for affe
 ## Vue + TypeScript (expanded)
 
 - SFC order: **script → template → style**.
-- Prefer **CSS** (including Uno `@apply` in `<style>`) over **JS** for styling.
+- Prefer **CSS** (including scoped styles) over **JS** for styling.
 - **SSR** should work, or use **guards** so server render does not hit browser-only APIs.
 - Prefer **TypeScript inferring** types; explicit types are fine when they help. **`any`** is discouraged; prefer **`unknown`** when a loose top type is needed.
 - **Max three** function parameters (prefer two); beyond that use an **`options`** object.
@@ -49,52 +49,6 @@ function doSomething(
   options?: { arg2?: string; arg3?: number; arg4?: boolean },
 ) {
   // ...
-}
-```
-
-### Uno attributify: max three attributes per tag
-
-Multi-value props still count as **one** attribute (e.g. `flex="~ col gap-2"` → one).
-
-**Preferred** (simple layout + color—three attributify attributes, no extra class):
-
-```html
-<div
-  flex="~ col gap-2"
-  bg="red"
-  color="white"
->
-  …
-</div>
-```
-
-In real features, prefer **theme tokens** where the design system defines them (e.g. `bg="secondary"`, `color="ca"`) as in [`TableLayoutSelector.vue`](../../../packages/UI/app/components/Table/TableLayoutSelector.vue) and neighboring components.
-
-**Wrong** (four+ separate attributify props):
-
-```html
-<div
-  flex="~ col"
-  color="blue"
-  border="1 black"
-  bg="red"
-  font="rem-20"
->
-  Something
-</div>
-```
-
-**Correct** — use a class and `@apply`:
-
-```html
-<div class="custom-class">
-  Something
-</div>
-```
-
-```css
-.custom-class {
-  @apply flex flex-col color-blue border-1 border-black bg-red font-rem-20;
 }
 ```
 
@@ -219,43 +173,21 @@ Use **`Btn`**, **`Field`**, **`Dialog`**, and other **`@gentl/ui`** components w
 </template>
 ```
 
-### UI components: style with `ui`, not root `class` / `style`
+### Component customization
 
-Most UI components accept **`ui`** with `*Class` / `*Style` callbacks. Merge with **`defaults.all`** (or the payload your prop type documents) so you extend—not replace—theme defaults.
-
-**Wrong** (trying to style inner pieces from the root):
-
-```vue
-<Btn
-  label="Status"
-  class="hidden md:flex font-rem-14"
-/>
-```
-
-**Correct** — target the surface the component exposes (here, label):
-
-```vue
-<Btn
-  label="Status"
-  :ui="{ labelClass: ({ defaults }) => `${defaults.all} hidden md:flex font-rem-14` }"
-/>
-```
-
-**Acceptable** — layout around the control (wrapper / parent), not fighting internal nodes:
+Use the slot keys or callbacks declared in the component’s props type. A wrapper controls layout independently.
 
 ```vue
 <template>
-  <div flex="~ justify-end gap-2">
-    <Btn label="Cancel" />
+  <div class="flex items-center justify-end gap-2">
+    <Checkbox v-model="enabled" :ui="{ box: 'rounded-full' }" />
     <Btn
       label="Save"
-      preset="SAVE"
+      :ui="{ base: 'rounded-full', label: 'hidden text-sm md:flex' }"
     />
   </div>
 </template>
 ```
-
-**Real usage in-repo** (same `labelClass` + `defaults` pattern): [`TableToolbar.vue`](../../../packages/UI/app/components/Table/TableToolbar.vue) (`Btn` with `:ui="{ labelClass: … }"`), and the component prop types for other supported surfaces.
 
 ---
 

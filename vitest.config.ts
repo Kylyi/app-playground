@@ -1,8 +1,39 @@
 import { defineVitestConfig } from '@nuxt/test-utils/config'
 import { configDefaults } from 'vitest/config'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 export default defineVitestConfig({
+  // Let Nuxt and Vue compile the actual catalog snippets as consumer SFCs.
+  plugins: [{
+    name: 'catalog-examples',
+    enforce: 'pre',
+    resolveId(id) {
+      if (id.startsWith('catalog-example:')) {
+        return fileURLToPath(new URL(`./tests/nuxt/examples/${id.slice('catalog-example:'.length)}.vue`, import.meta.url))
+      }
+    },
+    load(id) {
+      const match = id.match(/\/tests\/nuxt\/examples\/(\w+)(?:\/(\w+))?\.vue$/)
+      if (!match) {
+        return
+      }
+      const [, layer, name] = match
+      const file = fileURLToPath(new URL(`./packages/${layer}/catalog.json`, import.meta.url))
+      this.addWatchFile(file)
+      const catalog = JSON.parse(readFileSync(file, 'utf8'))
+      if (layer === 'Utilities') {
+        return `<script setup lang="ts">
+${catalog.generateUUID.usage}
+${catalog.useSearching.usage}
+</script>
+          <template><span>{{ id }} {{ matches[0].item.name }}</span></template>`
+      }
+      const usage = catalog[name].usage
+
+      return usage.startsWith('<script') ? usage : `<template>${usage}</template>`
+    },
+  }],
   // happy-dom uses Nuxt's client environment, which otherwise selects production branches.
   environments: {
     client: { define: { 'process.env.NODE_ENV': JSON.stringify('test') } },
@@ -32,7 +63,7 @@ export default defineVitestConfig({
     hookTimeout: 60000,
     // Inline Vue consumers so Node/CJS cannot create a second reactivity graph.
     server: {
-      deps: { inline: [/\/(?:vue|vue-demi|pinia|@vue|@vueuse)\//] },
+      deps: { inline: [/\/(?:vue|vue-demi|pinia|@vue|@vueuse|@tiptap\/vue-3)\//] },
     },
     exclude: [...configDefaults.exclude, '.cache/**', 'tests/e2e/**', 'tooling/**'],
     environment: 'nuxt',

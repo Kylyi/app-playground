@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { IBtnUi } from '$uiProps'
 import type { PlaygroundControl, PlaygroundPreset } from '~/types/playground.type'
 import { PLAYGROUND_COMPONENTS } from '~/constants/playground-registry.constant'
 
@@ -14,6 +15,7 @@ type BtnPlaygroundState = {
   noUppercase: boolean
   ripple: boolean
   noPressEffect: boolean
+  themed: boolean
 }
 
 const meta = PLAYGROUND_COMPONENTS.find(c => c.id === 'btn')!
@@ -39,6 +41,7 @@ const defaults: BtnPlaygroundState = {
   noUppercase: false,
   ripple: false,
   noPressEffect: false,
+  themed: false,
 }
 
 const presets: PlaygroundPreset<BtnPlaygroundState>[] = [
@@ -46,6 +49,11 @@ const presets: PlaygroundPreset<BtnPlaygroundState>[] = [
     id: 'primary',
     label: 'Primary',
     props: { label: 'Save changes', preset: 'SAVE' },
+  },
+  {
+    id: 'theme-slots',
+    label: 'Theme slots',
+    props: { preset: 'SAVE', themed: true },
   },
   {
     id: 'outlined',
@@ -79,6 +87,14 @@ const presets: PlaygroundPreset<BtnPlaygroundState>[] = [
   },
 ]
 
+const themedUi = {
+  base: 'rounded-full bg-primary px-5 text-on-primary disabled:bg-hover disabled:text-faint',
+  icon: 'size-5',
+  label: 'font-semibold normal-case tracking-normal',
+  loading: 'bg-surface',
+  loader: 'size-5',
+} satisfies IBtnUi
+
 const controls: PlaygroundControl<BtnPlaygroundState>[] = [
   { key: 'label', type: 'text', placeholder: 'Button label' },
   {
@@ -107,6 +123,12 @@ const controls: PlaygroundControl<BtnPlaygroundState>[] = [
       { label: 'md', value: 'md' },
       { label: 'lg', value: 'lg' },
     ],
+  },
+  {
+    key: 'themed',
+    type: 'boolean',
+    label: 'Theme slots',
+    snippetAttribute: `:ui="{ ${Object.entries(themedUi).map(([key, value]) => `${key}: '${value}'`).join(', ')} }"`,
   },
   { key: 'outlined', type: 'boolean' },
   { key: 'loading', type: 'boolean' },
@@ -220,6 +242,7 @@ function handleAckAlert() {
       :label="state.label"
       :preset="state.preset"
       :size="state.size"
+      :ui="state.themed ? themedUi : undefined"
       :outlined="state.outlined"
       :loading="state.loading"
       :disabled="state.disabled"
