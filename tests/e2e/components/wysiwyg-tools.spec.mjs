@@ -174,25 +174,44 @@ test('typing immediately after a replacement has its own undo step', async ({ pa
 
 test('a centered article keeps the drop close to the pointer after wrapping', async ({ page }) => {
   await page.setViewportSize({ width: 1050, height: 1040 })
-  const editor = await openEditor(page, '&preset=text-around-images')
-  const image = editor.getByAltText('Release dashboard')
-  await expect(editor.locator('.wysiwyg-free-gap').first()).toBeAttached()
-  const box = await image.boundingBox()
-  const paragraph = await editor.locator('p').nth(1).boundingBox()
-  const grabX = Math.floor(box.x) + 50
-  await page.mouse.move(grabX, Math.floor(box.y) + 40)
-  await page.mouse.down()
-  await page.mouse.move(450, Math.round(paragraph.y + 52))
-  const ghost = page.locator('.wysiwyg-drag-ghost')
-  await expect(ghost).toBeVisible()
-  await expect.poll(async () => (await ghost.boundingBox()).x).toBeCloseTo(450 - grabX + box.x, 1)
-  const preview = await ghost.boundingBox()
-  await page.mouse.up()
-  await expect(image).toBeVisible()
-  const dropped = await image.boundingBox()
-  const lineHeight = await editor.evaluate(el => Number.parseFloat(getComputedStyle(el).lineHeight))
-  expect(Math.abs(dropped.y - preview.y)).toBeLessThan(lineHeight / 2)
-  expect(Math.abs(dropped.x - preview.x)).toBeLessThan(1)
+
+  async function drop(offset) {
+    const editor = await openEditor(page, '&preset=text-around-images')
+    const image = editor.getByAltText('Release dashboard')
+    await expect(editor.locator('.wysiwyg-free-gap').first()).toBeAttached()
+    const box = await image.boundingBox()
+    const paragraph = await editor.locator('p').nth(1).boundingBox()
+    const grabX = Math.floor(box.x) + 50
+    await page.mouse.move(grabX, Math.floor(box.y) + 40)
+    await page.mouse.down()
+    await page.mouse.move(450, Math.round(paragraph.y + 52 + offset))
+    const ghost = page.locator('.wysiwyg-drag-ghost')
+    await expect(ghost).toBeVisible()
+    await expect.poll(async () => (await ghost.boundingBox()).x).toBeCloseTo(450 - grabX + box.x, 1)
+    const preview = await ghost.boundingBox()
+    await page.mouse.up()
+    await expect(image).toBeVisible()
+    const dropped = await image.boundingBox()
+    const lineHeight = await editor.evaluate(el => Number.parseFloat(getComputedStyle(el).lineHeight))
+    expect(Math.abs(dropped.x - preview.x)).toBeLessThan(1)
+
+    return { y: dropped.y, target: preview.y, lineHeight }
+  }
+
+  const { y, target, lineHeight } = await drop(0)
+  const distance = Math.abs(y - target)
+  expect(distance).toBeLessThan(lineHeight)
+
+  // In a centered editor, moving the image by one line can change the
+  // article height and move both lines away from the pointer. If the
+  // half-line bound is impossible, verify the closest reachable drop.
+  if (distance >= lineHeight / 2) {
+    const above = await drop(-lineHeight / 2)
+    const below = await drop(lineHeight / 2)
+    expect(above.y).toBeLessThan(target)
+    expect(below.y).toBeGreaterThan(target)
+    expect(distance).toBeLessThanOrEqual(Math.min(target - above.y, below.y - target))
+  }
 })
 
 test('returning to a dismissed slash command keeps it literal', async ({ page }) => {

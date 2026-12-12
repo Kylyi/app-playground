@@ -536,6 +536,19 @@ test.describe('Date, Time & Calendar Components', () => {
   })
 
   test.describe('DateTimeFullInput', () => {
+    test('uses the calendar surface behind the time wheels in dark mode', async ({ page }) => {
+      await gotoHydrated(page, '/components/date-time-full-input')
+      await page.getByTestId('theme-toggle').click()
+      await expect(page.locator('html')).toHaveClass(/dark/)
+      await page.getByTestId('demo-date-time-full-input').locator('input').click()
+      const picker = page.locator('[data-slot="datetime-full-picker"]:visible').first()
+      const calendar = picker.locator('.date-picker')
+      await expect(calendar).toBeVisible()
+      const surface = await calendar.evaluate(el => getComputedStyle(el).backgroundColor)
+      await expect(picker.locator('.time-picker')).toHaveCSS('background-color', surface)
+      await expect(picker.locator('.scroll-picker__shade').first()).toHaveCSS('background-color', surface)
+    })
+
     test('picks date & time side-by-side on desktop, handles autoClose, Remove/Now, manual entry, and Local vs UTC', async ({ page }) => {
       const guards = attachRuntimeGuards(page)
 
