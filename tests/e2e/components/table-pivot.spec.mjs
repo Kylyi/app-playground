@@ -729,3 +729,36 @@ test.describe('Pivot Component E2E', () => {
     collector.assertClean()
   })
 })
+
+test.describe('pivot touch configuration', () => {
+  test.use({ hasTouch: true, viewport: { width: 844, height: 430 } })
+
+  test('dragging a row reorders it without panning the drawer or page', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Touch swipes use the Chromium DevTools protocol')
+    await gotoHydrated(page, '/components/pivot')
+    const pivot = page.locator('#configuration [data-slot="pivot"]')
+    await pivot.locator('[data-slot="title"] button').first().tap()
+
+    const roles = pivot.locator('.pivot-configuration__roles')
+    const rows = roles.locator('.pivot-configuration__item[data-role="row"]')
+    await expect(rows).toHaveText(['Region', 'City'])
+    await expect(rows.first()).toBeInViewport({ ratio: 1 })
+    const scrollPosition = () => roles.evaluate(el => [el.scrollTop, window.scrollY])
+    const before = await scrollPosition()
+    const source = await rows.last().boundingBox()
+    const target = await rows.first().boundingBox()
+    const session = await page.context().newCDPSession(page)
+    const touch = (type, y) => session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: type === 'touchEnd' ? [] : [{ x: source.x + 12, y }],
+    })
+
+    await touch('touchStart', source.y + source.height / 2)
+    await touch('touchMove', source.y - 4)
+    await touch('touchMove', target.y + 5)
+    await expect(roles.locator('.pivot-configuration__drop-line')).toBeVisible()
+    await touch('touchEnd')
+    await expect(rows).toHaveText(['City', 'Region'])
+    expect(await scrollPosition()).toEqual(before)
+  })
+})
