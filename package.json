@@ -22,7 +22,7 @@
     "test:e2e:rerun": "E2E_REUSE_BUILD=1 playwright test",
     "test:e2e:all": "E2E_BROWSERS=all playwright test",
     "test:e2e:report": "playwright show-report",
-    "test:tooling": "node --test tooling/eslint/*.test.mjs tooling/layers/*.test.mjs tooling/performance/collections/*.test.mjs",
+    "test:tooling": "node --test tooling/eslint/*.test.mjs tooling/migration/*.test.mjs tooling/layers/*.test.mjs tooling/performance/collections/*.test.mjs",
     "test:performance": "nuxt build tooling/performance/collections && playwright test -c tooling/performance/collections/playwright.config.mjs",
     "test:run": "vitest run",
     "guard:attributify": "bun packages/UI/scripts/guards/attributify.ts",

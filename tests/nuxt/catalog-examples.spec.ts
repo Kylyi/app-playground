@@ -3,6 +3,7 @@ import { expect, it } from 'vitest'
 
 import ButtonExample from 'catalog-example:UI/Btn'
 import CheckboxExample from 'catalog-example:UI/Checkbox'
+import DialogExample from 'catalog-example:UI/Dialog'
 import FileExample from 'catalog-example:UI/FileInput'
 import BoardExample from 'catalog-example:ExtendedUI/Kanban'
 import UtilitiesExample from 'catalog-example:Utilities'
@@ -49,4 +50,15 @@ it('runs the utility examples with the Nuxt host auto-imports', async ({ onTestF
   const example = await mountSuspended(UtilitiesExample)
   onTestFinished(() => example.unmount())
   expect(example.text()).toMatch(/^[a-f0-9-]{36} Praha$/)
+})
+
+it('opens and closes the controlled Dialog example', async ({ onTestFinished }) => {
+  const example = await mountSuspended(DialogExample)
+  onTestFinished(() => example.unmount())
+  await example.get('button').trigger('click')
+  const dialog = document.querySelector<HTMLDialogElement>('dialog[open]')
+  expect(dialog?.getAttribute('aria-label')).toBe('Member profile')
+  dialog?.querySelector<HTMLButtonElement>('[data-slot="content"] button')?.click()
+  await nextTick()
+  expect(dialog?.open).toBe(false)
 })

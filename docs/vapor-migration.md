@@ -1987,3 +1987,31 @@ QueryBuilder components; it is not a claim of completing their native Vapor migr
       Viz [oprava a historická reprodukce](research/tree-hydration.md) a
       [finální validační záznam](testing.md). E01 zůstává samostatný dokončený
       bod; jeho TanStack Grid důkaz nenahrazuje Tree testy.
+
+### UI 3.0 — explicit Dialog triggers (2026-12-12)
+
+- [x] Supersede C02a's implicit parent and manual mode. Dialog accepts
+  `v-model`, exposed methods, an explicit `target` or a bound `#trigger`.
+  The host getter only scopes explicit target lookup. D02's DialogHost
+  restores focus even when the owner removes the entry on hide.
+- [x] Migrate table column selection, query builder, layout and options,
+  file previews, ExtendedUI image zoom and WYSIWYG file/image commands.
+  MenuProxy keeps its own manual mode across breakpoints. Reviewed the three
+  remaining Dialog object bindings in DialogHost, MenuProxy and column selection.
+- [x] Extend the [popup codemod and guard](../packages/UI/docs/en-US/migration-3.0.md#dialog-no-longer-takes-manual),
+  the consumer audit and `bun run test:tooling`. Regenerate the API guidance
+  with `bun run catalog:guides`. The workspace dry run proposes zero edits.
+- [x] Verify the directory regression past the leave transition, unrelated
+  heading clicks, Close, keyboard focus, ARIA, DialogHost and editor commands
+  in Chromium, Firefox and WebKit. Chromium also covers nested overlays,
+  outside presses, responsive MenuProxy and both table openers. Check explicit
+  target replacement and exposed methods in the Nuxt suite.
+- [ ] Downstream rollout in the separate mono_new-ui3-e2e checkout. Running
+  `node tooling/migration/audit-consumers.mjs <consumer-app> <report.json>`
+  read-only against packages/DynamicGrid/packages/DynamicGrid/app found
+  12 manual removals and four button conversions. Review the HTML, image and
+  video edit helpers and DynamicGridJsonData (controlled inside a button).
+  apps/platform/app has 27 removals and one button conversion. Update the
+  API's DynamicGridCustomWidgetItem custom-widget-authoring-guide.ts examples
+  and generation rules alongside the consumer upgrade. Recheck generated
+  widgets and run the guard against the upgraded apps.

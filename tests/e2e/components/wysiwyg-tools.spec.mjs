@@ -469,3 +469,18 @@ test('a cancelled prefix applies to existing text and stays on its own comment t
   await expect(tasks).toHaveText(['Skip', 'Keep'])
   await expect(tasks.locator('s')).toHaveText('Skip')
 })
+
+test('file and image commands open one dialog each without changing the document', async ({ page }) => {
+  const editor = await openEditor(page)
+  const original = await editor.textContent()
+
+  for (const [command, title] of [['Attach a file', 'Upload files'], ['Insert an image', 'Add image']]) {
+    await editor.focus()
+    await page.getByRole('button', { name: command, exact: true }).click()
+    await expect(page.getByRole('dialog', { name: title })).toBeVisible()
+    await expect(page.locator('dialog')).toHaveCount(1)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('dialog')).toHaveCount(0)
+    await expect(editor).toHaveText(original)
+  }
+})
