@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import process from 'node:process'
 import { babelParse, parse } from '@vue/compiler-sfc'
+import { rewriteSfc } from '../../packages/UI/scripts/codemods/popup-trigger.lib.ts'
 
 // Audit application-owned calls, rather than counting copied UI/Utilities layers
 // as consumers of themselves. No consumer checkout is modified.
@@ -12,9 +13,10 @@ const excludedProjectRoots = new Set(process.argv.slice(4))
 const workspace = resolve(import.meta.dirname, '../..')
 const files = execFileSync('rg', ['--files', root, '-g', '*.vue', '-g', '*.ts', '-g', '*.tsx', '-g', '!node_modules', '-g', '!.nuxt', '-g', '!.output', '-g', '!dist', '-g', '!coverage', '-g', '!vendor', '-g', '!*.d.ts', '-g', '!*.spec.ts', '-g', '!*.test.ts'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }).trim().split('\n')
 const excluded = /\/(?:libs|layers|packages)\/(?:UI|Utilities)\//
-const relevant = /\b(?:initRef|initLegacyRef|useRefReset|useDialogLayout|createComponent)\b|\$hide\b|<Table\b|<table\b/
+const relevant = /\b(?:initRef|initLegacyRef|useRefReset|useDialogLayout|createComponent)\b|\$hide\b|<Dialog\b|<Table\b|<table\b/
 const calls = []
 const tables = []
+const dialogs = []
 const unresolved = []
 const parseErrors = []
 const templates = []
@@ -88,8 +90,8 @@ function inspectScript(source, context) {
       call.contract = 'hide-instance-needs-explicit-target'
     } else if (name === 'useRefReset' && options?.includes('emitName')) {
       call.contract = 'reset-emit-name-needs-callback'
-    } else if (name === 'useDialogLayout' && node.arguments.length < 3) {
-      call.contract = 'dialog-layout-needs-host'
+    } else if (name === 'useDialogLayout') {
+      call.contract = 'dialog-layout-check-explicit-target'
     }
     if (name !== 'useDialogLayout' && node.arguments.length && !options && name !== 'useRefReset') {
       unresolved.push(call)
@@ -124,6 +126,14 @@ for (const file of files) {
       if (errors.length) {
         throw new Error(errors.map(String).join('; '))
       }
+      if (/<Dialog\b/.test(source)) {
+        const { moved, unsafe } = rewriteSfc(source)
+        for (const finding of [...moved, ...unsafe]) {
+          if (finding.popup === 'Dialog') {
+            dialogs.push({ ...context, ...finding, review: unsafe.includes(finding) })
+          }
+        }
+      }
       for (const script of [descriptor.script, descriptor.scriptSetup].filter(Boolean)) {
         inspectScript(script.content, { ...context, offset: script.loc.start.line - 1 })
       }
@@ -156,6 +166,7 @@ const report = {
   projects: Object.fromEntries([...projects].sort()),
   sourceFiles: [...projects.values()].reduce((total, count) => total + count, 0),
   calls,
+  dialogs,
   tables,
   unresolved,
   parseErrors,
@@ -169,6 +180,8 @@ console.log(JSON.stringify({
   calls: calls.length,
   contracts: Object.fromEntries([...new Set(calls.map(call => call.contract).filter(Boolean))]
     .map(contract => [contract, calls.filter(call => call.contract === contract).length])),
+  dialogEdits: dialogs.filter(item => !item.review).length,
+  dialogReviews: dialogs.filter(item => item.review).length,
   tables: tables.length,
   withoutExplicitStorage: tables.filter(table => !table.explicitStorage).length,
   unresolved: unresolved.length,

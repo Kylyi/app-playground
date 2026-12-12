@@ -17,7 +17,17 @@ useHead({ title: meta.name })
 
 const isOpen = ref(false)
 
+const profileOpen = ref(false)
+const member = ref('')
+const { createDialog, dialogs } = useDialog()
+
+function showProfile() {
+  member.value = 'Alex Morgan'
+  profileOpen.value = true
+}
+
 const sectionLinks = [
+  { id: 'directory', title: 'Team directory' },
   { id: 'stacking', title: 'Nested dialogs & menu' },
   { id: 'form-and-scroll', title: 'Scrollable form' },
 ]
@@ -99,7 +109,7 @@ const {
   activePresetId,
   isIsolated,
   events,
-  codeSnippet,
+  codeSnippet: dialogTag,
   syncedUrl,
   applyPreset,
   setProp,
@@ -114,10 +124,11 @@ const {
   controls,
 })
 
-function handleToggle(open: boolean) {
-  isOpen.value = open
-  logEvent(open ? 'show' : 'hide')
-}
+const codeSnippet = computed(() => dialogTag.value.replace(' />', `>
+  <template #trigger="{ props }">
+    <Btn label="Open Dialog" v-bind="props" />
+  </template>
+</Dialog>`))
 
 function handleStackMenuAction(label: string, hide: () => void) {
   stackLastAction.value = `Menu: ${label}`
@@ -158,15 +169,6 @@ function handleReleaseSubmit() {
     @toggle-isolated="toggleIsolated"
     @clear-events="clearEvents"
   >
-    <Btn
-      data-testid="open-dialog-btn"
-      label="Open Dialog"
-      preset="LAUNCH"
-      outlined
-      no-uppercase
-      @click="handleToggle(true)"
-    />
-
     <Dialog
       v-model="isOpen"
       data-testid="demo-dialog"
@@ -176,9 +178,20 @@ function handleReleaseSubmit() {
       :dense="state.dense"
       :no-close="state.noClose"
       :no-overlay="state.noOverlay"
-      manual
+      @show="logEvent('show')"
       @hide="logEvent('hide')"
     >
+      <template #trigger="{ props }">
+        <Btn
+          data-testid="open-dialog-btn"
+          label="Open Dialog"
+          preset="LAUNCH"
+          outlined
+          no-uppercase
+          v-bind="props"
+        />
+      </template>
+
       <div class="dialog-body">
         <p class="dialog-text">
           This modal is rendered using Gentl UI's Dialog component. Adjust position, persistence, and padding in the controls panel.
@@ -189,20 +202,65 @@ function handleReleaseSubmit() {
             size="sm"
             outlined
             no-uppercase
-            @click="handleToggle(false)"
+            @click="isOpen = false"
           />
           <Btn
             label="Confirm"
             preset="SAVE"
             size="sm"
             no-uppercase
-            @click="handleToggle(false)"
+            @click="isOpen = false"
           />
         </div>
       </div>
     </Dialog>
 
     <template #sections>
+      <PlaygroundSection
+        id="directory"
+        title="Team directory"
+        description="Details sets the selected member and opens a controlled dialog. Team info uses DialogHost."
+      >
+        <div class="section-row">
+          <h4>Design team</h4>
+          <span>Alex Morgan</span>
+          <Btn
+            label="Details"
+            size="sm"
+            @click="showProfile"
+          />
+          <Btn
+            label="Team info"
+            size="sm"
+            outlined
+            @click="createDialog({ title: 'Team info', ui: { base: 'h-auto' } })"
+          />
+          <Dialog
+            v-model="profileOpen"
+            title="Member profile"
+            :ui="{ base: 'h-auto' }"
+          >
+            <p>{{ member }} · Product designer</p>
+            <Btn
+              label="Close profile"
+              class="mt-4 self-end"
+              outlined
+              size="sm"
+              @click="profileOpen = false"
+            />
+          </Dialog>
+          <DialogHost :dialogs>
+            <template #default="{ hide }">
+              <p>Design team · 1 member</p>
+              <Btn
+                label="Done"
+                @click="hide()"
+              />
+            </template>
+          </DialogHost>
+        </div>
+      </PlaygroundSection>
+
       <PlaygroundSection
         id="stacking"
         title="Nested dialogs & menu stacking"
@@ -225,7 +283,6 @@ function handleReleaseSubmit() {
         <Dialog
           v-model="stackPrimaryOpen"
           title="Edit workspace member"
-          manual
         >
           <div class="stack-dialog-body">
             <p class="dialog-text">
@@ -291,7 +348,6 @@ function handleReleaseSubmit() {
           v-model="stackNestedOpen"
           title="Confirm ownership transfer"
           persistent
-          manual
         >
           <div class="stack-dialog-body">
             <p class="dialog-text">
@@ -342,7 +398,6 @@ function handleReleaseSubmit() {
           title="Release deployment checklist"
           max-height="26rem"
           dense
-          manual
         >
           <form
             class="scroll-form-shell"

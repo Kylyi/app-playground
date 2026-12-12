@@ -87,6 +87,57 @@ test.describe('Gentl UI Overlay & Notification Components', () => {
   // 1. Dialog
   // =========================================================================
   test.describe('Dialog', () => {
+    test('Details stays open after bubbling and exit, while heading clicks do nothing', async ({ page }) => {
+      await gotoHydrated(page, '/components/dialog')
+      const heading = page.getByRole('heading', { name: 'Design team' })
+      const profile = page.getByRole('dialog', { name: 'Member profile' })
+      await heading.click()
+      await expect(page.locator('dialog')).toHaveCount(0)
+      const details = page.getByRole('button', { name: 'Details', exact: true })
+      await details.click()
+      await expect(profile).toContainText('Alex Morgan')
+      // A second toggle used to leave a visible but closing panel for 250 ms.
+      await page.waitForTimeout(400)
+      await expect(profile).toBeVisible()
+      await profile.getByRole('button', { name: 'Close profile' }).click()
+      await expect(page.locator('dialog')).toHaveCount(0)
+      await heading.click()
+      await expect(page.locator('dialog')).toHaveCount(0)
+    })
+
+    test('slot trigger reports the native dialog and regains keyboard focus', async ({ page }) => {
+      await gotoHydrated(page, '/components/dialog')
+      const trigger = page.getByTestId('open-dialog-btn')
+      await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+      await trigger.press('Enter')
+      const dialog = page.locator('dialog[open]')
+      await expect(dialog).toBeVisible()
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+      await expect(trigger).toHaveAttribute('aria-controls', await dialog.getAttribute('id'))
+      await expect(dialog).toHaveAccessibleName(/.+/)
+      await page.keyboard.press('Escape')
+      await expect(page.locator('dialog')).toHaveCount(0)
+      await expect(trigger).toBeFocused()
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+      await expect(trigger).not.toHaveAttribute('aria-controls')
+    })
+
+    test('DialogHost cleans up programmatic dialogs after slot hide and Escape', async ({ page }) => {
+      await gotoHydrated(page, '/components/dialog')
+      const open = page.getByRole('button', { name: 'Team info' })
+      const dialog = page.getByRole('dialog', { name: 'Team info' })
+      await open.press('Enter')
+      await expect(dialog).toContainText('1 member')
+      await dialog.getByRole('button', { name: 'Done' }).click()
+      await expect(page.locator('dialog')).toHaveCount(0)
+      await expect(open).toBeFocused()
+      await open.press('Enter')
+      await expect(dialog).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.locator('dialog')).toHaveCount(0)
+    })
+
     test('opens and closes via trigger, close button, Escape, and backdrop; respects persistent bounce and noOverlay/noClose', async ({ page }) => {
       const guard = attachRuntimeGuards(page)
 

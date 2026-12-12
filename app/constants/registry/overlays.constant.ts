@@ -8,7 +8,7 @@ export const OVERLAYS_COMPONENTS: PlaygroundComponentMeta[] = [
     category: 'overlays',
     categoryLabel: 'Overlays',
     path: '/components/dialog',
-    description: 'Modal dialog supporting positioning, persistent backdrop, dense padding, and header/footer slots.',
+    description: 'Open a dialog with v-model, a #trigger slot, an explicit target or useDialog() and DialogHost.',
     icon: 'i-material-symbols:dialogs-outline',
     keywords: ['modal', 'dialog', 'popup', 'overlay'],
   },
